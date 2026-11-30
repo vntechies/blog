@@ -220,6 +220,10 @@ export default function Pricing() {
                 Nhận ngay toàn bộ ưu đãi combo, không phí phụ trội, truy cập ngay lập tức
               </p>
             </div>
+            <p className="mx-auto mt-4 max-w-2xl text-sm text-gray-700 dark:text-gray-300">
+              <strong>Riêng khóa AWS Data Engineer Associate (DEA-C01):</strong> trả góp chỉ dành
+              cho sinh viên; người đi làm không áp dụng trả góp.
+            </p>
           </div>
 
           <div className="grid gap-6 md:grid-cols-2">

@@ -71,7 +71,8 @@ export const courseLanding = {
   },
   'aws/dea': {
     title: 'AWS Data Engineer Associate',
-    headline: 'Khoá học AWS Data Engineer Associate (DEA-C01): xây data pipeline trên AWS',
+    eyebrow: 'Associate · Online',
+    headline: 'Làm Data Engineer trên AWS, học từ người đang vận hành pipeline dữ liệu ngân hàng.',
     summary:
       'Lộ trình 12 module với data lake, Glue, Athena, EMR, Redshift và xử lý luồng dữ liệu, hướng tới DEA-C01.',
     fit: 'Dành cho engineer và analyst có nền tảng SQL hoặc Cloud muốn đi sâu vào data engineering.',

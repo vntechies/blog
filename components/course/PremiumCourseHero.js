@@ -13,7 +13,9 @@ import { trackCourseAction } from '@/lib/course-analytics'
 // Courses that show the per-audience Early Bird pricing UI (individual tiers + selector).
 const CAMPAIGN_COURSES = new Set(['aws/saa', 'devops'])
 
-export default function PremiumCourseHero({ courseKey }) {
+// `instructor` sits under the headline; `spotlight` is a full-width block that stays ahead
+// of the tuition card on mobile.
+export default function PremiumCourseHero({ courseKey, instructor, spotlight }) {
   const course = courseLanding[courseKey]
   const catalog = premiumCatalog.find((entry) => entry.slug === `${courseKey}/gioi-thieu`)
   const [audience, setAudience] = useState('working')
@@ -49,16 +51,19 @@ export default function PremiumCourseHero({ courseKey }) {
       >
         <div className="min-w-0 py-2">
           <p className="page-eyebrow">
-            {catalog.code} · {catalog.level} · Online
+            {course.eyebrow || `${catalog.code} · ${catalog.level} · Online`}
           </p>
           <p className="mt-5 text-sm font-semibold text-brand-strong">{course.title}</p>
           <h1
             id="course-heading"
-            className="mt-3 text-3xl font-extrabold leading-tight tracking-tight text-fg sm:text-4xl lg:text-5xl"
+            className={`mt-3 text-3xl font-extrabold leading-tight tracking-tight text-fg sm:text-4xl ${
+              instructor ? '' : 'lg:text-5xl'
+            }`}
           >
             {course.headline}
           </h1>
           <p className="mt-5 max-w-xl text-lg leading-relaxed text-fg-muted">{course.summary}</p>
+          {instructor}
           <p className="mt-4 border-l-2 border-brand pl-4 text-sm leading-relaxed text-fg-muted">
             {course.fit}
           </p>
@@ -97,7 +102,13 @@ export default function PremiumCourseHero({ courseKey }) {
           </dl>
         </div>
 
-        <aside className="self-start border border-line bg-surface-muted">
+        {spotlight && <div className="min-w-0 lg:order-last lg:col-span-2">{spotlight}</div>}
+
+        <aside
+          className={`self-start border border-line bg-surface-muted ${
+            spotlight ? 'order-last lg:order-none' : ''
+          }`}
+        >
           <Image
             src={courseSocialImages[courseKey]}
             alt={course.title}
