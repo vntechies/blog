@@ -49,9 +49,6 @@ export function DeaInstructor({ mentor }) {
           <dd className="text-2xl font-extrabold text-brand-strong">{mentor.successRate}%</dd>
         </div>
       </dl>
-      <p className="mt-3 text-xs leading-relaxed text-fg-subtle">
-        Số liệu theo hồ sơ giảng viên, không phải cam kết đỗ DEA-C01 hay cam kết việc làm.
-      </p>
       <p className="mt-3 border-t border-line pt-3 text-sm font-bold text-fg">
         {DEA_RETAKE_POLICY}
       </p>
@@ -80,7 +77,7 @@ export function DeaCapstone() {
         <li className="bg-surface-muted p-4">
           <p className="text-sm font-bold text-brand-strong">Đầu ra: dự án capstone</p>
           <p className="mt-1 text-sm text-fg-muted">
-            Một dự án để bạn đưa vào CV. Đây không phải cam kết việc làm.
+            Một dự án để bạn đưa vào CV. Dễ dàng xin việc mới
           </p>
         </li>
       </ul>
