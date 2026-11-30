@@ -1,4 +1,5 @@
 import PremiumCourseHero from '@/components/course/PremiumCourseHero'
+import { DeaCapstone, DeaInstructor, DEA_RETAKE_POLICY } from '@/components/course/DeaHighlights'
 import React from 'react'
 import Image from '../components/Image'
 import {
@@ -239,8 +240,8 @@ const audience = {
     <>
       <Link href="/pricing#tra-gop" className="underline underline-offset-2">
         Trả góp 2–3 đợt
-      </Link>
-      , chỉ cần cọc từ 40% khi đăng ký
+      </Link>{' '}
+      chỉ dành cho sinh viên, cọc từ 40% khi đăng ký
     </>,
     'Phù hợp khi bạn đã có nền tảng SQL hoặc cloud',
     '12 module + capstone để đưa vào CV',
@@ -250,6 +251,7 @@ const audience = {
     'Pipeline thực tế với S3, Glue, Athena, EMR, Redshift, Kinesis, Step Functions',
     'Ưu đãi nhóm 2+ người, giảm thêm 500.000₫ khi giới thiệu học viên mới',
     'Bận đột xuất? Xem lại video record, truy cập trọn đời',
+    'Trả góp chỉ dành cho sinh viên; người đi làm không áp dụng trả góp',
   ],
 }
 
@@ -311,14 +313,19 @@ const faq = [
     q: 'Có trả góp không?',
     a: (
       <>
-        Có. Gói Comfort 2 đợt (cọc 50%, phí hỗ trợ 3%) hoặc gói Flexible 3 đợt (cọc 40%, phí hỗ trợ
-        5%), áp dụng cho khoá từ 3.000.000₫. Chi tiết tại{' '}
+        Chỉ dành cho sinh viên; người đi làm không áp dụng trả góp. Sinh viên chọn gói Comfort 2 đợt
+        (cọc 50%, phí hỗ trợ 3%) hoặc gói Flexible 3 đợt (cọc 40%, phí hỗ trợ 5%), áp dụng cho khoá
+        từ 3.000.000₫. Chi tiết tại{' '}
         <Link href="/pricing#tra-gop" className="underline underline-offset-2">
           chính sách trả góp
         </Link>
         .
       </>
     ),
+  },
+  {
+    q: 'Không theo kịp thì sao?',
+    a: DEA_RETAKE_POLICY,
   },
   {
     q: 'Nếu học thử thấy không phù hợp thì sao?',
@@ -371,7 +378,11 @@ export default function CourseDEA({ frontMatter, mentorDetails, otherCourses = [
         }
       `}</style>
 
-      <PremiumCourseHero courseKey="aws/dea" />
+      <PremiumCourseHero
+        courseKey="aws/dea"
+        instructor={<DeaInstructor mentor={mentors.find((m) => m.slug === 'anmai')} />}
+        spotlight={<DeaCapstone />}
+      />
       <CourseRegistrationForm
         courseTitle="AWS Certified Data Engineer – Associate (DEA-C01)"
         theme="purple"
@@ -694,40 +705,8 @@ export default function CourseDEA({ frontMatter, mentorDetails, otherCourses = [
             <h2 className="mb-4 text-center text-3xl font-bold text-gray-900 dark:text-gray-100">
               Đội ngũ Mentor
             </h2>
-            <p className="mx-auto mb-12 max-w-3xl text-center text-xl text-gray-600 dark:text-gray-300">
-              100% là chuyên gia AWS tại các công ty nước ngoài (MNC), giàu kinh nghiệm dự án thực
-              tế
-            </p>
-
-            <div className="mb-12 grid grid-cols-2 gap-8 md:grid-cols-4">
-              <div className="text-center">
-                <div className="mb-2 text-3xl font-bold text-blue-600 dark:text-blue-400">9+</div>
-                <div className="text-sm text-gray-600 dark:text-gray-400">
-                  Mentor tham gia giảng dạy
-                </div>
-              </div>
-              <div className="text-center">
-                <div className="mb-2 text-3xl font-bold text-green-600 dark:text-green-400">
-                  100%
-                </div>
-                <div className="text-sm text-gray-600 dark:text-gray-400">
-                  Mentor giữ vị trí Senior/Lead/Manager
-                </div>
-              </div>
-              <div className="text-center">
-                <div className="mb-2 text-3xl font-bold text-purple-600 dark:text-purple-400">
-                  9+
-                </div>
-                <div className="text-sm text-gray-600 dark:text-gray-400">Năm kinh nghiệm AWS</div>
-              </div>
-              <div className="text-center">
-                <div className="mb-2 text-3xl font-bold text-orange-600 dark:text-orange-400">
-                  100%
-                </div>
-                <div className="text-sm text-gray-600 dark:text-gray-400">
-                  Mentor có AWS Certification Professional level
-                </div>
-              </div>
+            <div className="mx-auto mb-12 max-w-xl">
+              <DeaInstructor mentor={mentors.find((m) => m.slug === 'anmai')} />
             </div>
 
             <div className="grid grid-cols-1 gap-6 md:grid-cols-4">
