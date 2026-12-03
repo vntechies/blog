@@ -1,0 +1,277 @@
+---
+title: 'Ngày 39 - Thực hành HashiCorp Vault trên Kubernetes'
+images: ['/static/images/ogps/90daysofdevopsv2d39.png']
+summary: 'Triển khai Vault với Raft trên Minikube và dùng Vault Agent Injector đưa secret vào ứng dụng.'
+date: '2026-12-03'
+index: 39
+chapter: 'Tuần 6'
+---
+
+<TOCInline toc={props.toc} asDisclosure />
+
+## Thực hành Vault trên Kubernetes
+
+Sau phần giới thiệu và các ví dụ của Bryan Krausen, bài gốc ngày hôm nay do Michael Cade tiếp nối với một bài lab tích hợp.
+Chúng ta sẽ triển khai Vault, tạo secret và đưa secret đó vào một Pod ứng dụng.
+
+Nhiều bước dựa trên [các hướng dẫn của HashiCorp](https://developer.hashicorp.com/vault).
+Chúng ta dùng Minikube để có môi trường học tập local; Vault không bị giới hạn ở Kubernetes và còn có nhiều lựa chọn triển khai khác.
+
+> **Bối cảnh lab:** Bài giữ kiến trúc và phiên bản minh họa của nguồn 2023, gồm Kubernetes `1.26.0`. Một số lệnh dùng chart không cố định phiên bản, nên cần kiểm tra tương thích khi tái hiện với công cụ hiện tại. Cấu hình HTTP, một unseal key share và các Pod cùng Minikube dưới đây chỉ phục vụ lab, không phải mẫu production.
+
+## Cài Vault CLI
+
+Trên macOS, ví dụ dùng Homebrew:
+
+`brew tap hashicorp/tap`
+
+`brew install hashicorp/tap/vault`
+
+Sau khi cài, chạy lệnh `vault` để kiểm tra binary và các subcommand.
+Với nền tảng khác, xem [hướng dẫn cài đặt CLI](https://developer.hashicorp.com/vault/tutorials/getting-started/getting-started-install).
+
+![Kiểm tra các lệnh Vault CLI](/static/images/90-ngay-devops-v2/day39-1.png)
+
+## Triển khai Vault trên Minikube
+
+Tác giả dùng câu lệnh sau cho cluster demo:
+
+`minikube start --addons volumesnapshots,csi-hostpath-driver --apiserver-port=6443 --container-runtime=containerd -p demo --kubernetes-version=1.26.0`
+
+Nếu chỉ cần một cluster cơ bản, Minikube cũng có lệnh `minikube start`; ở đây chúng ta giữ cấu hình của lab gốc.
+
+Cần có Helm trên máy.
+Ví dụ cài trên macOS:
+
+`brew install helm`
+
+Thêm Helm repository của HashiCorp:
+
+`helm repo add hashicorp https://helm.releases.hashicorp.com`
+
+Bạn có thể xem các chart bằng `helm search repo hashicorp`.
+
+![Tìm các Helm chart trong repo HashiCorp](/static/images/90-ngay-devops-v2/day39-2.png)
+
+Phần còn lại dựa trên [hướng dẫn Vault với integrated storage](https://developer.hashicorp.com/vault/tutorials/kubernetes/kubernetes-minikube-raft), nhưng đặt Vault trong namespace `vault` thay vì `default`.
+
+### Tạo file Helm values
+
+Tạo file `helm-vault-raft-values.yml`:
+
+```
+cat > helm-vault-raft-values.yml <<EOF
+server:
+  affinity: ""
+  ha:
+    enabled: true
+    raft:
+      enabled: true
+EOF
+```
+
+File bật chế độ HA và Raft integrated storage.
+`affinity: ""` trong lab cho phép đặt các Pod lên môi trường Minikube hạn chế node; không nên nhầm điều đó với thiết kế phân tán theo miền lỗi.
+
+Cài Vault:
+
+`helm install vault hashicorp/vault --namespace vault --values helm-vault-raft-values.yml --create-namespace`
+
+Kiểm tra bằng `kubectl get pods -n vault`.
+Ở giai đoạn này, các Pod có thể đang chạy nhưng chưa ready vì Vault chưa được khởi tạo và unseal.
+
+![Ba Pod Vault trước khi khởi tạo và unseal](/static/images/90-ngay-devops-v2/day39-3.png)
+
+### Khởi tạo vault-0
+
+Chạy lệnh sau để khởi tạo với một key share và ngưỡng unseal là một:
+
+```
+kubectl exec vault-0 -n vault -- vault operator init \
+    -key-shares=1 \
+    -key-threshold=1 \
+    -format=json > cluster-keys.json
+```
+
+Đầu ra JSON được lưu vào `cluster-keys.json` trên máy đang chạy lệnh.
+File này chứa dữ liệu đặc quyền của **cluster lab vừa tạo**, gồm unseal key và initial root token; không commit file vào repository.
+
+Dùng `jq` để đọc unseal key.
+Nếu cần cài `jq` trên macOS, ví dụ nguồn dùng `brew install jq`.
+
+`jq -r ".unseal_keys_b64[]" cluster-keys.json`
+
+![Cấu trúc đầu ra khởi tạo trong ảnh lab gốc](/static/images/90-ngay-devops-v2/day39-4.png)
+
+Lưu key vào biến shell:
+
+`VAULT_UNSEAL_KEY=$(jq -r ".unseal_keys_b64[]" cluster-keys.json)`
+
+Unseal Pod đầu tiên:
+
+`kubectl exec vault-0 -n vault -- vault operator unseal $VAULT_UNSEAL_KEY`
+
+![Trạng thái Vault sau khi unseal node đầu tiên](/static/images/90-ngay-devops-v2/day39-5.png)
+
+Kiểm tra lại `kubectl get pods -n vault`; Pod `vault-0` sẽ có thể chuyển sang trạng thái ready khi các điều kiện đã đáp ứng.
+
+### Thêm hai node còn lại vào Raft
+
+Cho `vault-1` và `vault-2` tham gia cluster:
+
+```
+kubectl exec -ti vault-1 -n vault -- vault operator raft join http://vault-0.vault-internal:8200
+
+kubectl exec -ti vault-2 -n vault -- vault operator raft join http://vault-0.vault-internal:8200
+```
+
+Sau đó unseal hai node:
+
+```
+kubectl exec vault-1 -n vault -- vault operator unseal $VAULT_UNSEAL_KEY
+
+kubectl exec vault-2 -n vault -- vault operator unseal $VAULT_UNSEAL_KEY
+```
+
+Kiểm tra trạng thái bằng `kubectl get pods -n vault`.
+
+![Kết quả join và unseal các node Vault trong lab](/static/images/90-ngay-devops-v2/day39-6.png)
+
+## Bật KV secrets engine
+
+Để cấu hình ban đầu, chúng ta sử dụng initial root token đã được tạo cùng file JSON.
+Đọc token bằng:
+
+`jq -r ".root_token" cluster-keys.json`
+
+Mở shell trong Pod `vault-0`:
+
+`kubectl exec --stdin=true --tty=true vault-0 -n vault -- /bin/sh`
+
+![Mở shell bên trong Pod Vault](/static/images/90-ngay-devops-v2/day39-7.png)
+
+> **Bổ sung bước bị thiếu:** Trước khi bật engine, client Vault cần đăng nhập. Chạy lệnh dưới đây trong shell của Pod và nhập initial root token của chính cluster lab khi được hỏi. Không dùng lại token/key nhìn thấy trong ảnh hoặc file demo của tác giả. Bước này cũng có trong [hướng dẫn chính thức](https://developer.hashicorp.com/vault/tutorials/kubernetes/kubernetes-minikube-raft).
+
+```bash
+vault login
+```
+
+Bật KV v2 ở đường dẫn `secret`:
+
+`vault secrets enable -path=secret kv-v2`
+
+## Tạo secret và quyền cho ứng dụng
+
+Ứng dụng sẽ chạy trong namespace riêng, còn Vault chạy trong namespace `vault`.
+Điều đó giúp bài lab thể hiện rõ ranh giới giữa các workload thay vì đưa tất cả vào `default`.
+
+Ghi secret minh họa:
+
+`vault kv put secret/devwebapp/config username='90DaysOfDevOps' password='90DaysOfDevOps'`
+
+Đọc lại để xác nhận:
+
+`vault kv get secret/devwebapp/config`
+
+![Tạo và đọc lại secret devwebapp](/static/images/90-ngay-devops-v2/day39-8.png)
+
+Bật phương thức đăng nhập Kubernetes:
+
+`vault auth enable kubernetes`
+
+Cấu hình địa chỉ API server:
+
+```
+vault write auth/kubernetes/config \
+    kubernetes_host="https://$KUBERNETES_PORT_443_TCP_ADDR:443"
+```
+
+> **Điều kiện tích hợp:** Kubernetes auth còn phụ thuộc cấu hình CA/token reviewer và quyền TokenReview của ServiceAccount Vault, tùy phiên bản và cách triển khai. Ví dụ dựa trên chart chạy bên trong cluster; khi thay chart hoặc môi trường, cần đối chiếu hướng dẫn chính thức thay vì chỉ sao chép địa chỉ API.
+
+Tạo policy `devwebapp`, chỉ cho phép đọc đúng secret của ứng dụng:
+
+```
+vault policy write devwebapp - <<EOF
+path "secret/data/devwebapp/config" {
+  capabilities = ["read"]
+}
+EOF
+```
+
+Tạo role Kubernetes auth `devweb-app`:
+
+```
+vault write auth/kubernetes/role/devweb-app \
+        bound_service_account_names=internal-app \
+        bound_service_account_namespaces=devwebapp \
+        policies=devwebapp \
+        ttl=24h
+```
+
+Role ràng buộc với ServiceAccount `internal-app` trong namespace `devwebapp` và gắn policy vừa tạo.
+
+> **Hiệu đính namespace:** Nguồn gõ `webdevapp` trong role nhưng lại tạo namespace và Pod ở `devwebapp`. Bản dịch thống nhất thành `devwebapp` để điều kiện đăng nhập khớp workload.
+
+Thoát shell của Pod Vault bằng `exit`.
+
+## Triển khai ứng dụng
+
+Trên máy có `kubectl`, tạo namespace:
+
+`kubectl create ns devwebapp`
+
+Tạo ServiceAccount mà Vault role vừa ràng buộc:
+
+`kubectl create sa internal-app -n devwebapp`
+
+Tạo file `devwebapp.yaml`:
+
+```
+cat > devwebapp.yaml <<EOF
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: devwebapp
+  labels:
+    app: devwebapp
+  annotations:
+    vault.hashicorp.com/agent-inject: "true"
+    vault.hashicorp.com/role: "devweb-app"
+    vault.hashicorp.com/agent-inject-secret-credentials.txt: "secret/data/devwebapp/config"
+spec:
+  serviceAccountName: internal-app
+  containers:
+    - name: devwebapp
+      image: jweissig/app:0.0.1
+EOF
+```
+
+Các annotation yêu cầu Vault Agent Injector đưa secret được chỉ định vào file `credentials.txt`.
+Pod dùng `serviceAccountName: internal-app` để đăng nhập qua role `devweb-app`.
+
+Triển khai vào đúng namespace:
+
+`kubectl create -f devwebapp.yaml -n devwebapp`
+
+Kiểm tra các Pod:
+
+`kubectl get pods -n devwebapp`
+
+Cuối cùng, đọc file đã được inject từ container ứng dụng:
+
+`kubectl exec --stdin=true --tty=true devwebapp -n devwebapp -c devwebapp -- cat /vault/secrets/credentials.txt`
+
+![Secret được cung cấp cho container ứng dụng qua file](/static/images/90-ngay-devops-v2/day39-9.png)
+
+Ảnh là kết quả lab công khai của nguồn; dữ liệu ở môi trường của bạn được tạo ở các bước riêng phía trên.
+
+## Tóm tắt
+
+Hôm nay, chúng ta đã đi từ một cluster Vault có Raft tới ứng dụng lấy secret thông qua Kubernetes auth, policy và Vault Agent Injector.
+Bạn đã thấy cách namespace, ServiceAccount, Vault role và đường dẫn KV v2 cần khớp với nhau.
+
+Nguồn giới thiệu thêm [bài viết của Nathanael Frappart về Vault Kubernetes auth](https://nfrappart.github.io/2023/07/20/kubernetes-auth-aks.html) để đọc sâu hơn.
+Hẹn gặp lại bạn vào [Ngày 40](https://vntechies.dev/courses/90-ngay-devops-v2/ngay-40-tim-hieu-kubernetes-secrets), với chủ đề Kubernetes Secrets.
+
+> Bài viết được chuyển ngữ từ [Day 39 — 90DaysOfDevOps 2023](https://github.com/MichaelCade/90DaysOfDevOps/blob/main/2023/day39.md), thuộc dự án 90DaysOfDevOps; ghi công Michael Cade. Bản tiếng Việt có hiệu đính, bổ sung ghi chú và được chia sẻ theo giấy phép [Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International](https://creativecommons.org/licenses/by-nc-sa/4.0/). Các ảnh thực hành được lấy từ bài gốc.
