@@ -1,7 +1,7 @@
 ---
 name: Hung Vu
 avatar: /static/images/authors/hungran.png
-occupation: Senior DevOps Engineer & AWS Authorized Instructor
+occupation: Lead DevOps Engineer & AWS Authorized Instructor
 company: PLAYSTUDIOS ASIA
 email: hung@vntechies.dev
 startYear: 2015
