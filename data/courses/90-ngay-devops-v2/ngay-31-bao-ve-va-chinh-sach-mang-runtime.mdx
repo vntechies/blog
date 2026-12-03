@@ -1,0 +1,174 @@
+---
+title: 'Ngày 31 - Bảo vệ và chính sách mạng runtime'
+images: ['/static/images/ogps/90daysofdevopsv2d31.png']
+summary: 'Tìm hiểu bảo mật mạng Kubernetes, NetworkPolicy, zero trust và các công cụ quan sát lưu lượng.'
+date: '2026-12-03'
+index: 31
+chapter: 'Tuần 5'
+---
+
+<TOCInline toc={props.toc} asDisclosure />
+
+## Bảo mật mạng khi ứng dụng đang chạy
+
+Sau khi tìm hiểu phát hiện hành vi đáng ngờ trong [Ngày 30](https://vntechies.dev/courses/90-ngay-devops-v2/ngay-30-phat-hien-hanh-vi-ung-dung-dang-ngo), hôm nay chúng ta chuyển sang bảo vệ các kênh giao tiếp giữa những thành phần của hệ thống.
+
+Trong kiến trúc microservices, một ứng dụng được chia thành nhiều dịch vụ nhỏ và chúng liên lạc với nhau qua mạng.
+Nếu kẻ tấn công chen vào được các kết nối đó, chúng có thể nghe lén thông tin hoặc sửa đổi dữ liệu trao đổi.
+Bảo mật mạng vì thế là một phần quan trọng của phòng thủ runtime.
+
+Các cơ chế bảo vệ mạng còn giúp giảm nguy cơ kẻ tấn công di chuyển giữa các thành phần sau khi xâm nhập một điểm ban đầu.
+Firewall, hệ thống phát hiện/ngăn chặn xâm nhập (IDS/IPS) và các thành phần cân bằng tải cũng có thể góp phần giảm tác động của lưu lượng độc hại hoặc tấn công DDoS khi được thiết kế phù hợp.
+
+Bảo vệ dữ liệu trên đường truyền cũng có liên quan tới những yêu cầu tuân thủ như PCI DSS, GDPR hoặc HIPAA, tùy loại dữ liệu và phạm vi áp dụng.
+Tuy nhiên, chỉ bật một tính năng mạng không đồng nghĩa hệ thống đã đáp ứng đầy đủ một tiêu chuẩn.
+
+## Những kiến thức nền tảng cần nắm
+
+Bảo mật mạng là một lĩnh vực rộng.
+Trước khi đi sâu vào Kubernetes, chúng ta cần hiểu các khái niệm cơ bản như:
+
+- Mô hình và cách tổ chức mạng.
+- Các giao thức, chẳng hạn TCP/IP.
+- Firewall và các cơ chế kiểm soát truy cập như ACL, RBAC.
+- Mô hình OSI và vai trò của từng lớp khi xử lý sự cố hoặc thiết kế biện pháp bảo vệ.
+
+Những kiến thức này giúp chúng ta biết một chính sách đang kiểm soát điều gì và điều gì nằm ngoài phạm vi của nó.
+
+## Kiến trúc mạng Kubernetes
+
+Ở mức khái quát, Kubernetes có mạng dành cho Pod và cơ chế Service để các workload giao tiếp với nhau.
+
+Mạng Pod cho phép các Pod trao đổi lưu lượng.
+Service cung cấp một cách truy cập ổn định tới một nhóm Pod, thường thông qua IP và tên DNS.
+
+Ingress có thể được dùng để định tuyến lưu lượng HTTP/HTTPS từ bên ngoài vào các dịch vụ trong cluster.
+TLS giúp bảo vệ dữ liệu trên đường truyền; cơ chế xác thực client có thể được bổ sung theo nhu cầu và khả năng của Ingress controller.
+
+Hiểu các đường đi này là bước đầu để xác định nơi cần đặt chính sách bảo vệ.
+
+## Chính sách mạng
+
+[NetworkPolicy](https://kubernetes.io/docs/concepts/services-networking/network-policies/) cho phép kiểm soát các kết nối tới và đi từ những Pod được chọn.
+Chẳng hạn, bạn có thể giới hạn nguồn được phép truy cập một nhóm Pod để thu hẹp bề mặt tấn công.
+
+Chính sách có thể sử dụng label selector, namespace selector, IP, cổng và giao thức để xác định các kết nối được phép.
+
+> **Hiệu đính phạm vi:** NetworkPolicy tiêu chuẩn chọn **Pod**, không chọn trực tiếp đối tượng Service. Hiệu lực thực tế còn phụ thuộc vào network plugin có hỗ trợ thực thi NetworkPolicy hay không.
+
+## Mạng container
+
+Container được cách ly theo nhiều cơ chế, nhưng không vì thế mà tự động bị chặn mọi kết nối mạng.
+Trong Kubernetes, các Pod thường có thể liên lạc với nhau nếu chưa có chính sách hoặc cấu hình mạng hạn chế.
+
+Các giải pháp mạng được bài gốc giới thiệu gồm Calico, Weave Net và Flannel.
+Chúng hỗ trợ những mô hình và khả năng khác nhau, nên chúng ta cần kiểm tra cách plugin cụ thể triển khai mạng và chính sách.
+
+> **Bối cảnh công cụ:** Danh sách trong bài phản ánh nguồn năm 2023; không phải mọi plugin đều có cùng tính năng NetworkPolicy hoặc còn cùng trạng thái bảo trì. Hãy kiểm tra tài liệu của giải pháp bạn đang sử dụng.
+
+## Bảo mật service mesh
+
+Các service mesh như Istio và Linkerd cung cấp thêm những khả năng điều phối và bảo vệ lưu lượng giữa các dịch vụ.
+Tùy sản phẩm, bạn có thể sử dụng các tính năng như cân bằng tải, điều phối lưu lượng, circuit breaking, xác thực TLS hai chiều (mTLS) và phân quyền cho các kết nối.
+
+Khi áp dụng, cần hiểu cách cấu hình cũng như quản lý danh tính và chính sách của từng công cụ.
+Service mesh bổ sung một lớp bảo vệ, không thay thế việc cấu hình mạng nền tảng.
+
+## Giám sát và ghi log mạng
+
+Giám sát, ghi log và cảnh báo giúp đội ngũ nhận ra các sự kiện mạng bất thường rồi điều tra chúng.
+
+Trong những ngày trước, chúng ta đã dùng Falco để quan sát hành vi runtime, cùng Prometheus và Grafana để thu thập metrics và hiển thị kết quả.
+Những thành phần này có thể phối hợp với dữ liệu từ lớp mạng để cung cấp bức tranh đầy đủ hơn về hệ thống.
+
+## Mạng theo mô hình zero trust
+
+Zero trust là cách tiếp cận không mặc định tin cậy một kết nối chỉ vì nó xuất phát từ bên trong mạng.
+Thay vào đó, việc giao tiếp cần được xác thực và phân quyền phù hợp.
+
+Trong Kubernetes, những công cụ như Istio có thể hỗ trợ xây dựng mô hình này bằng mTLS và các chính sách phân quyền.
+Chúng ta vẫn phải thiết kế danh tính, phạm vi truy cập và các ngoại lệ cho đúng nhu cầu thực tế.
+
+## NetworkPolicy gốc của Kubernetes
+
+NetworkPolicy là một cơ chế phân đoạn mạng và kiểm soát kết nối giữa các Pod.
+Label được dùng để xác định nhóm Pod mà chính sách áp dụng cũng như các nguồn hoặc đích được phép kết nối.
+
+> **Hiệu đính quan trọng:** Bài gốc ghi rằng Kubernetes mặc định chặn mọi lưu lượng giữa các Pod. Thực tế, Pod không bị cách ly theo một hướng cho tới khi có NetworkPolicy chọn Pod đó và áp dụng cho hướng tương ứng. Các chính sách cho phép có tính cộng gộp; tạo một policy không tự động chặn toàn cluster. Xem [hành vi mặc định và tính cộng gộp của NetworkPolicy](https://kubernetes.io/docs/concepts/services-networking/network-policies/).
+
+### Ingress
+
+Ingress trong NetworkPolicy là hướng lưu lượng **đi vào** Pod được chọn.
+Chính sách xác định nguồn nào được phép truy cập, qua các cổng và giao thức nào.
+
+Đây là khái niệm hướng lưu lượng, cần phân biệt với tài nguyên `Ingress` dùng để định tuyến HTTP/HTTPS.
+
+### Egress
+
+Egress là hướng lưu lượng **đi ra** từ Pod được chọn.
+Chính sách có thể giới hạn các Pod đó được kết nối tới đâu và qua những cổng, giao thức nào.
+
+### Tạo một chính sách
+
+Chúng ta bắt đầu bằng một file YAML xác định Pod đích và các kết nối được cho phép.
+Ví dụ được giữ nguyên từ bài gốc:
+
+```yaml
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: frontend-policy
+spec:
+  podSelector:
+    matchLabels:
+      app: frontend
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - podSelector: {}
+```
+
+Trong ví dụ này:
+
+- `podSelector.matchLabels` chọn các Pod có label `app=frontend` trong namespace của policy.
+- `policyTypes: Ingress` áp dụng chính sách cho hướng đi vào.
+- `from.podSelector: {}` cho phép kết nối từ **mọi Pod trong cùng namespace**.
+
+> **Hiệu đính cách đọc ví dụ:** YAML trên không giới hạn nguồn chỉ còn những Pod có label `app=frontend`, cũng không chặn toàn bộ các Pod khác trong cluster như mô tả ban đầu của nguồn. Nó chọn frontend làm đích và cho phép mọi Pod cùng namespace truy cập đích đó; các policy khác cũng có thể bổ sung quyền truy cập. Ví dụ không đặt giới hạn egress.
+
+Áp dụng file cấu hình bằng:
+
+```bash
+kubectl apply -f <filename>.yaml
+```
+
+Thay `<filename>` bằng tên file YAML của bạn.
+Network plugin sẽ thực thi chính sách nếu nó hỗ trợ NetworkPolicy.
+Những lựa chọn được nguồn giới thiệu gồm Calico, Cilium và Weave Net.
+
+Nếu thử trên Minikube, cần dùng CNI có hỗ trợ cơ chế này.
+Ví dụ bài gốc là `minikube start --cni calico`; ở ngày 33, chúng ta sẽ dùng Cilium.
+
+Như vậy, quá trình cơ bản là chọn Pod, mô tả kết nối được phép bằng YAML, áp dụng chính sách rồi kiểm tra lưu lượng thực tế.
+
+## Quan sát mạng trong Kubernetes
+
+Dưới đây là một số công cụ được giới thiệu trong nguồn năm 2023:
+
+- **Cilium:** cung cấp chức năng mạng, bảo mật và khả năng quan sát; sử dụng eBPF cho nhiều tác vụ ở lớp kernel. Có thể kết hợp các khả năng quan sát để hiểu luồng giao tiếp giữa các workload.
+- **Istio:** service mesh cung cấp quản lý lưu lượng, bảo mật và khả năng quan sát. Trong mô hình sidecar được bài gốc mô tả, proxy Envoy tham gia xử lý lưu lượng giữa các dịch vụ, hỗ trợ metrics và tracing.
+- **Calico:** giải pháp mạng và bảo mật có khả năng thực thi chính sách cho Pod/namespace; các khả năng quan sát phụ thuộc vào thành phần và phiên bản triển khai.
+- **Weave Scope:** công cụ quan sát, trực quan hóa ứng dụng và luồng mạng được bài gốc đưa ra làm ví dụ.
+
+Đây chỉ là một vài lựa chọn, không phải danh sách đầy đủ hay bảng xếp hạng.
+Khi chọn công cụ, hãy đối chiếu nhu cầu ứng dụng, hạ tầng, khả năng thực thi chính sách và trạng thái hỗ trợ hiện tại.
+
+## Tóm tắt
+
+Bảo mật mạng runtime cần kết hợp cách tổ chức kết nối, chính sách truy cập và khả năng quan sát.
+Hôm nay, chúng ta đã xem các lớp bảo vệ thường gặp và đọc một NetworkPolicy cụ thể để hiểu chính xác những kết nối mà nó cho phép.
+
+Hẹn gặp lại bạn vào [Ngày 32](https://vntechies.dev/courses/90-ngay-devops-v2/ngay-32-quan-ly-lo-hong-va-ban-va), với chủ đề quản lý lỗ hổng và bản vá.
+
+> Bài viết được chuyển ngữ từ [Day 31 — 90DaysOfDevOps 2023](https://github.com/MichaelCade/90DaysOfDevOps/blob/main/2023/day31.md), do Ben Hirschberg đóng góp trong dự án của Michael Cade và các cộng tác viên. Bản tiếng Việt có hiệu đính, bổ sung ghi chú và được chia sẻ theo giấy phép [Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International](https://creativecommons.org/licenses/by-nc-sa/4.0/). Các ảnh minh họa thực hành được lấy theo liên kết trong bài gốc.

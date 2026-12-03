@@ -9,7 +9,7 @@ chapter: 'Tuần 4'
 
 <TOCInline toc={props.toc} asDisclosure />
 
-# Ký xác thực (Signing)
+## Ký xác thực (Signing)
 
 Quá trình ký xác thực bao gồm... việc ký một artifact (thành phần phần mềm) bằng một khóa (key), và sau đó xác minh xem artifact này có bị giả mạo hay không.
 
@@ -26,13 +26,13 @@ Quy trình làm việc (workflow) của CI sẽ trông như thế này:
 
 0. Lập trình viên đẩy mã nguồn lên Git.
 1. CI đóng gói (build) mã nguồn thành một container.
-2. **CI ký container bằng khóa riêng tư (private key) của chúng ta.
+2. **CI ký container bằng khóa riêng tư (private key) của chúng ta.**
 3. CI đẩy container đã được ký lên registry của chúng ta.
 
 Và sau đó, khi chúng ta muốn triển khai (deploy) image này:
 
 1. Pull image về.
-2. **Xác minh chữ ký bằng khóa công khai (public key) của chúng ta.
+2. **Xác minh chữ ký bằng khóa công khai (public key) của chúng ta.**
    1. Nếu chữ ký không khớp, dừng việc triển khai - image rất có thể đã bị xâm phạm.
 3. Nếu chữ ký khớp, tiến hành triển khai.
 
@@ -56,20 +56,22 @@ Vì vậy, hãy cùng xem cách chúng ta có thể thực hiện điều này t
 
 ## Ký các container image
 
-Trước tiên, hãy tải xuống công cụ, làm theo hướng dẫn dành cho hệ điều hành của bạn tại đây.
+Trước tiên, hãy tải xuống công cụ, làm theo hướng dẫn dành cho hệ điều hành của bạn [tại đây](https://docs.sigstore.dev/cosign/system_config/installation/).
+
+> **Bối cảnh ví dụ:** Các lệnh và output dưới đây được giữ theo bài gốc năm 2023. Khi thực hành, hãy thay `asankov/signed` bằng image trong registry mà bạn có quyền push; output có thể khác tùy phiên bản Cosign. Lệnh xác minh dùng thêm công cụ `jq` để định dạng JSON.
 
 Tạo một cặp khóa (key-pair) nếu bạn chưa có:
 
 ```shell
-consign generate-key-pair
+cosign generate-key-pair
 ```
 
 Lệnh này sẽ tạo ra hai file trong thư mục hiện tại:
 
-- `cosign.key` -  khóa riêng tư (Private Key) của bạn.
-KHÔNG CHIA SẺ VỚI BẤT KỲ AI.
+- `cosign.key` - khóa riêng tư (Private Key) của bạn.
+  KHÔNG CHIA SẺ VỚI BẤT KỲ AI.
 - `cosign.pub` - khóa công khai (Public Key) của bạn.
-Chia sẻ với bất kỳ ai cần nó.
+  Chia sẻ với bất kỳ ai cần nó.
 
 Chúng ta có thể sử dụng khóa riêng tư để ký một image:
 
@@ -79,6 +81,7 @@ Enter password for private key:
 
 Pushing signature to: index.docker.io/asankov/signed
 ```
+
 Lệnh này đã ký container image `asankov/signed` và đẩy chữ ký lên container repo.
 
 ## Xác minh chữ ký
@@ -111,8 +114,10 @@ The following checks were performed on each of these signatures:
 ```
 
 Đầu ra (output) của lệnh này cho chúng ta thấy rằng image đã được ký bởi đúng khóa mà chúng ta mong đợi.
-Vì chúng ta là những người duy nhất có quyền truy cập vào khóa riêng tư của mình, điều này có nghĩa là không ai khác ngoài chúng ta có thể đẩy image và chữ ký này lên container repo.
-Do đó, nội dung của image này không hề bị giả mạo kể từ khi chúng ta đẩy nó lên.
+Nếu khóa riêng tư được bảo vệ và khóa công khai dùng để xác minh là khóa chúng ta tin cậy, kết quả này cho thấy chữ ký hợp lệ đối với nội dung image được kiểm tra.
+Người khác vẫn có thể đẩy một image lên registry nếu họ có quyền truy cập, nhưng không thể tạo chữ ký hợp lệ bằng khóa của chúng ta khi không có khóa riêng tư.
+
+> **Ghi chú biên tập:** Chữ ký xác nhận tính toàn vẹn và nguồn ký theo khóa tin cậy; nó không chứng minh image không có mã độc hoặc lỗ hổng. Xem [tài liệu xác minh chữ ký của Sigstore](https://docs.sigstore.dev/cosign/verifying/verify/).
 
 Hãy thử xác minh một image mà chúng ta CHƯA từng ký.
 
@@ -122,6 +127,7 @@ Error: no matching signatures:
 
 main.go:62: error during command execution: no matching signatures:
 ```
+
 Đúng như dự đoán, `cosign` không thể xác minh chữ ký của image này (bởi vì làm gì có chữ ký nào).
 
 Trong ví dụ này, image (`asankov/not-signed`) hoàn toàn không được ký, nhưng chúng ta cũng sẽ nhận được lỗi tương tự nếu ai đó đã ký image này bằng một khóa khác với khóa mà chúng ta đang sử dụng để xác minh.
@@ -137,7 +143,7 @@ May mắn thay, có rất nhiều tiện ích tích hợp (integration) của `c
 
 Ví dụ: nếu đang sử dụng Kubernetes, chúng ta có thể triển khai một validating webhook để kiểm tra (audit) tất cả các bản triển khai mới và xác minh rằng các container image mà chúng sử dụng đều đã được ký.
 
-Đối với Kubernetes, bạn có thể chọn từ 3 tích hợp hiện có - [Gatekeeper](https://github.com/sigstore/cosign-gatekeeper-provider), [Kyverno](https://kyverno.io/docs/writing-policies/verify-images/) or [Conaisseur](https://github.com/sse-secure-systems/connaisseur#what-is-connaisseur).
+Đối với Kubernetes, bạn có thể tham khảo 3 tích hợp được giới thiệu trong bài gốc - [Gatekeeper](https://github.com/sigstore/cosign-gatekeeper-provider), [Kyverno](https://kyverno.io/docs/writing-policies/verify-images/) hoặc [Conaisseur](https://github.com/sse-secure-systems/connaisseur#what-is-connaisseur).
 Bạn có thể chọn một trong ba tùy thuộc vào sở thích của mình hoặc nếu bạn đã sử dụng chúng cho mục đích khác.
 
 ## Những rủi ro cần lưu ý
@@ -154,6 +160,6 @@ Việc ký xác thực các [Artifact](https://vntechies.dev/courses/90-ngay-dev
 
 [Sigstore](https://sigstore.dev/) và [cosign](https://docs.sigstore.dev/cosign/overview/) là những công cụ hữu ích để ký các artifact của bạn và chúng đi kèm với nhiều tiện ích tích hợp để bạn lựa chọn.
 
-Hẹn gặp lại bạn ở Ngày 25.
+Hẹn gặp lại bạn vào [Ngày 25](https://vntechies.dev/courses/90-ngay-devops-v2/ngay-25-quet-lo-hong-he-thong).
 
-> Các bài viết là bản tiếng Việt của tài liệu [90DaysOfDevOps](https://github.com/MichaelCade/90DaysOfDevOps/tree/main/2023/Days) của [Micheal Cade](https://twitter.com/MichaelCade1) và có qua sửa đổi, bổ sung. Tất cả đều có license [Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International License][cc-by-nc-sa].
+> Bài viết được chuyển ngữ từ [Day 24 — Signing](https://github.com/MichaelCade/90DaysOfDevOps/blob/main/2023/day24.md), thuộc dự án [90DaysOfDevOps](https://github.com/MichaelCade/90DaysOfDevOps) của Michael Cade và các cộng tác viên. Bản tiếng Việt có hiệu đính, bổ sung ghi chú và được chia sẻ theo giấy phép [Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International](https://creativecommons.org/licenses/by-nc-sa/4.0/).

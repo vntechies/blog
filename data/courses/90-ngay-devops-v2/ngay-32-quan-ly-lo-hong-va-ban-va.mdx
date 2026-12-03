@@ -1,0 +1,155 @@
+---
+title: 'Ngày 32 - Quản lý lỗ hổng và bản vá'
+images: ['/static/images/ogps/90daysofdevopsv2d32.png']
+summary: 'Theo dõi lỗ hổng ở host, Kubernetes và ứng dụng bằng Lynis, Kubescape và Trivy Operator.'
+date: '2026-12-03'
+index: 32
+chapter: 'Tuần 5'
+---
+
+<TOCInline toc={props.toc} asDisclosure />
+
+## Quản lý lỗ hổng và bản vá
+
+Trong [Ngày 31](https://vntechies.dev/courses/90-ngay-devops-v2/ngay-31-bao-ve-va-chinh-sach-mang-runtime), chúng ta đã tìm hiểu cách bảo vệ các kết nối mạng khi ứng dụng đang chạy.
+Hôm nay, chúng ta tiếp tục với việc phát hiện, ưu tiên và xử lý những điểm yếu trong phần mềm, cấu hình và các thành phần hạ tầng.
+
+Lỗ hổng có thể xuất hiện do lỗi lập trình, cấu hình sai hoặc hạn chế trong thiết kế.
+Khi một điểm yếu được biết tới, kẻ tấn công có thể tìm cách khai thác để truy cập trái phép, lấy cắp dữ liệu hoặc thực hiện các hành động khác.
+
+Vì vậy, đội ngũ DevOps cần có quy trình nhận diện và xếp ưu tiên các lỗ hổng.
+Chúng ta có thể sử dụng công cụ quét, đánh giá thủ công hoặc kết hợp cả hai.
+Sau khi xác định mức rủi ro, cần lập kế hoạch khắc phục và áp dụng các bản vá phù hợp.
+
+Trước khi triển khai bản vá lên production, hãy kiểm thử trong môi trường staging để phát hiện xung đột hoặc lỗi mới có thể ảnh hưởng tới ứng dụng.
+
+Quá trình này không kết thúc sau một lần cập nhật.
+Giám sát và rà soát liên tục giúp phát hiện các lỗ hổng mới và đánh giá lại những rủi ro còn tồn tại.
+
+## Theo dõi lỗ hổng và cấu hình sai
+
+Bước đầu tiên là hiểu tình hình bảo mật của hệ thống đang vận hành.
+Chúng ta tiếp tục dùng bối cảnh công nghệ của những ngày trước:
+
+- Máy làm việc Linux/macOS và các host liên quan.
+- Kubernetes chạy trên Minikube.
+- Ứng dụng đóng gói dưới dạng container.
+
+Cần theo dõi ở cả ba lớp: host, thành phần/cấu hình Kubernetes và ứng dụng container.
+Với Minikube trên macOS, các node Linux thường chạy bên trong máy ảo hoặc môi trường container của driver, nên cần phân biệt chúng với máy macOS bên ngoài.
+
+## Quét lỗ hổng ở cấp host
+
+Có nhiều giải pháp giúp kiểm tra host.
+Để chọn công cụ, trước hết bạn cần biết phạm vi hạ tầng và các ràng buộc của mình.
+
+Những ví dụ trong bài gốc gồm:
+
+- [Amazon Inspector](https://aws.amazon.com/inspector/): lựa chọn có thể xem xét khi chạy các workload được hỗ trợ trên AWS, bao gồm EC2; cách bật và phạm vi quét phụ thuộc cấu hình dịch vụ.
+- [OpenVAS](https://www.openvas.org/): trình quét lỗ hổng mã nguồn mở. Bài gốc liên hệ nó với lịch sử dự án Nessus trước khi Nessus chuyển mô hình cấp phép.
+- [Vuls](https://vuls.io/): hệ thống quét và quản lý lỗ hổng mã nguồn mở, có thể được cấu hình để kiểm tra tập trung các host qua SSH.
+- [Lynis](https://cisofy.com/lynis/): công cụ kiểm toán bảo mật cho từng host.
+
+### Ví dụ với Lynis
+
+Trên Ubuntu/Debian, cài bằng trình quản lý package:
+
+```bash
+sudo apt install lynis
+```
+
+Ví dụ trên RHEL/CentOS trong nguồn dùng:
+
+```bash
+sudo yum install lynis
+```
+
+Khả năng cài trực tiếp phụ thuộc phiên bản hệ điều hành và các repository bạn đã bật.
+Sau khi cài, bắt đầu kiểm toán hệ thống:
+
+```bash
+sudo lynis audit system
+```
+
+Kết quả là một báo cáo gồm những vấn đề bảo mật tiềm ẩn và gợi ý cải thiện:
+
+![Ví dụ báo cáo kiểm toán host bằng Lynis](/static/images/90-ngay-devops-v2/day32-1.png)
+
+Đây là một cách tốt để làm quen với thông tin mà công cụ kiểm tra host có thể cung cấp.
+Khi quản lý nhiều máy, hãy cân nhắc cách thu thập, tổng hợp và theo dõi kết quả tập trung, thay vì đọc từng báo cáo riêng lẻ.
+
+## Lỗ hổng và cấu hình sai trong Kubernetes
+
+Bảo vệ cluster đòi hỏi nhiều hoạt động bổ sung cho nhau.
+
+Trước hết, cần theo dõi các bản vá bảo mật của Kubernetes và các thành phần như etcd, kube-apiserver, kubelet.
+Đọc release note, đánh giá tác động và lập kế hoạch nâng cấp phù hợp với môi trường.
+
+> **Hiệu đính phạm vi quét:** Công cụ quét host có thể phát hiện một phần lỗ hổng của package hoặc thành phần Kubernetes, nhưng không bảo đảm bao phủ toàn bộ cluster hay lỗi cấu hình. Cần phối hợp kiểm kê phiên bản, nguồn cảnh báo bảo mật và công cụ chuyên kiểm tra Kubernetes.
+
+Các lựa chọn được bài gốc giới thiệu để kiểm tra cấu hình gồm:
+
+- [Kubescape](https://github.com/kubescape/kubescape): bộ công cụ bảo mật Kubernetes, với CLI hỗ trợ đánh giá các vấn đề bảo mật và kiểm soát cấu hình.
+- [Trivy](https://github.com/aquasecurity/trivy): công cụ mã nguồn mở cho nhiều loại quét, trong đó có image và Kubernetes.
+- [Checkov](https://github.com/bridgecrewio/checkov): công cụ phân tích cấu hình hạ tầng dưới dạng mã, bao gồm các tài nguyên Kubernetes.
+
+### Ví dụ với Kubescape
+
+Bài gốc sử dụng script cài đặt và lệnh quét sau:
+
+```bash
+curl -s https://raw.githubusercontent.com/kubescape/kubescape/master/install.sh | /bin/bash
+kubescape scan --enable-host-scan --verbose
+```
+
+> **Bối cảnh ví dụ:** Các lệnh phản ánh hướng dẫn năm 2023. Trước khi thực hành, đọc script cài đặt và kiểm tra cú pháp/đặc quyền theo [tài liệu Kubescape](https://github.com/kubescape/kubescape). Nguồn còn có một ghi chú rời về lỗi cài trên Mac M1/M2 nhưng không đưa ra cách sửa cụ thể; bản dịch không biến ghi chú đó thành một bước thực hành.
+
+![Ví dụ báo cáo tổng kết Kubescape](/static/images/90-ngay-devops-v2/day32-kubescape-summary.png)
+
+Ảnh tổng kết trên được dẫn từ [tài liệu dự án Kubescape](https://github.com/kubescape/kubescape/blob/master/docs/img/summary.png), theo liên kết của bài gốc.
+
+## Lỗ hổng của ứng dụng
+
+Image đóng gói ứng dụng cùng những thành phần phụ thuộc cần thiết.
+Chúng có thể được lấy từ registry công khai hoặc nội bộ, và có thể chứa các thư viện dễ bị khai thác hoặc package đã cũ.
+
+Quét image là một phần quan trọng trong việc đánh giá toàn bộ application stack.
+Công cụ thường đối chiếu thành phần của image với cơ sở dữ liệu lỗ hổng để đưa ra các phát hiện và mức độ nghiêm trọng.
+Những loại kiểm tra khác, như secret hoặc cấu hình sai, phụ thuộc khả năng và chế độ quét cụ thể.
+
+### Theo dõi bằng Trivy Operator
+
+Trivy có một **Operator** để hỗ trợ theo dõi các phát hiện bảo mật của workload trong cluster.
+Bài gốc cài bằng Helm như sau:
+
+```bash
+helm repo add aqua https://aquasecurity.github.io/helm-charts/
+helm repo update
+helm install trivy-operator aqua/trivy-operator \
+  --namespace trivy-system \
+  --create-namespace \
+  --set="trivy.ignoreUnfixed=true" \
+  --version 0.11.1
+```
+
+> **Bối cảnh cấu hình:** Ví dụ cố định chart ở `0.11.1` theo nguồn 2023. `trivy.ignoreUnfixed=true` yêu cầu bỏ qua những lỗ hổng chưa có bản sửa trong kết quả tương ứng; chúng không vì thế mà biến mất khỏi image. Khi đánh giá rủi ro thực tế, cần quyết định rõ có muốn ẩn nhóm phát hiện này hay không.
+
+Sau khi cài, truy vấn các tài nguyên báo cáo qua `kubectl`:
+
+```bash
+kubectl get vulnerabilityreports --all-namespaces -o wide
+```
+
+![Các VulnerabilityReport được tạo bởi Trivy Operator](/static/images/90-ngay-devops-v2/day32-2.png)
+
+Các báo cáo này cung cấp đầu vào cho việc phân loại, xếp ưu tiên và theo dõi khắc phục.
+Quét định kỳ sẽ có ích hơn khi được gắn với người chịu trách nhiệm và quy trình xử lý rõ ràng.
+
+## Tóm tắt
+
+Quản lý lỗ hổng và bản vá cần bao phủ host, Kubernetes và ứng dụng.
+Hôm nay, chúng ta đã xem ví dụ với Lynis, Kubescape và Trivy Operator, đồng thời phân biệt việc phát hiện vấn đề với việc thực sự xử lý nó.
+
+Hẹn gặp lại bạn vào [Ngày 33](https://vntechies.dev/courses/90-ngay-devops-v2/ngay-33-chinh-sach-runtime-cho-ung-dung-va-mang), khi chúng ta chuyển sang các chính sách bảo vệ ứng dụng và mạng.
+
+> Bài viết được chuyển ngữ từ [Day 32 — 90DaysOfDevOps 2023](https://github.com/MichaelCade/90DaysOfDevOps/blob/main/2023/day32.md), do Ben Hirschberg đóng góp trong dự án của Michael Cade và các cộng tác viên. Bản tiếng Việt có hiệu đính, bổ sung ghi chú và được chia sẻ theo giấy phép [Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International](https://creativecommons.org/licenses/by-nc-sa/4.0/). Các ảnh minh họa thực hành được lấy theo liên kết trong bài gốc.

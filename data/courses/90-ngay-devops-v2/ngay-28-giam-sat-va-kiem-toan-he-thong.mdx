@@ -1,0 +1,210 @@
+---
+title: 'Ngày 28 - Giám sát và kiểm toán hệ thống'
+images: ['/static/images/ogps/90daysofdevopsv2d28.png']
+summary: 'Bắt đầu phòng thủ runtime với audit log Kubernetes, Prometheus và Grafana.'
+date: '2026-12-03'
+index: 28
+chapter: 'Tuần 4'
+---
+
+<TOCInline toc={props.toc} asDisclosure />
+
+## Giới thiệu về phòng thủ và giám sát runtime
+
+Chào mừng các bạn quay lại với hành trình DevOps và DevSecOps! 🙌
+
+Trong [Ngày 27](https://vntechies.dev/courses/90-ngay-devops-v2/ngay-27-quet-lo-hong-mang), chúng ta đã tìm hiểu về quét lỗ hổng mạng.
+Từ hôm nay, chúng ta chuyển sang **phòng thủ runtime**: bảo vệ hệ thống khi các ứng dụng đang thực sự hoạt động.
+Đây là một chủ đề lớn, và chúng ta sẽ cùng khám phá trong bảy ngày tiếp theo.
+
+![Các nội dung phòng thủ và giám sát runtime](/static/images/90-ngay-devops-v2/day28-0.png)
+
+Những phần chính bao gồm:
+
+- Giám sát hệ thống và ứng dụng trong hai ngày đầu.
+- Phát hiện xâm nhập.
+- Phòng thủ ở lớp mạng.
+- Kiểm soát truy cập.
+- Các cơ chế bảo vệ ứng dụng trong những ngày tiếp theo.
+
+Mục tiêu là giúp bạn có nền tảng để bắt đầu tự tìm hiểu và áp dụng vào môi trường của mình.
+Cùng bắt đầu nhé! 😎
+
+## Tại sao bắt đầu bằng giám sát và kiểm toán hệ thống?
+
+Giám sát giúp đội ngũ bảo mật biết điều gì đang xảy ra bên trong hệ thống.
+Nếu không có khả năng quan sát này, chúng ta sẽ khó phát hiện và ứng phó với sự cố bảo mật.
+
+Hãy thử liên hệ với việc bảo vệ một tòa nhà.
+Bạn có thể bố trí bảo vệ ở tất cả lối vào để kiểm soát người ra vào, rồi tiếp tục bố trí người ở khắp các tầng để theo dõi hoạt động bên trong.
+Nhưng cách làm đó rất khó mở rộng.
+Lắp camera tại các vị trí quan trọng sẽ giúp quan sát hiệu quả hơn.
+
+Với hệ thống máy tính, các công cụ giám sát cũng đóng vai trò tương tự.
+Chúng cung cấp dữ liệu để đội ngũ phát hiện vấn đề, hiểu cách tấn công diễn ra và duy trì tình hình bảo mật chung.
+Từ nền tảng này, chúng ta mới xây dựng thêm các cơ chế phát hiện và phòng thủ chuyên sâu.
+
+Những lợi ích chính của giám sát gồm:
+
+- **Phát hiện sự cố:** nhận biết dấu hiệu mã độc, truy cập trái phép hoặc rò rỉ dữ liệu.
+- **Giảm thiểu rủi ro:** phát hiện các tín hiệu bất thường để xử lý trước khi chúng dẫn tới sự cố lớn hơn.
+- **Hỗ trợ tuân thủ:** cung cấp dữ liệu cho các yêu cầu về kiểm soát bảo mật và ứng phó sự cố khi chúng áp dụng với tổ chức.
+- **Ứng phó nhanh hơn:** xác định điều gì đã xảy ra, giảm tác động và hỗ trợ khôi phục.
+- **Hiểu rõ hệ thống:** phục vụ tối ưu hiệu năng, xử lý lỗi và tìm cơ hội cải thiện.
+
+## Cần giám sát và ghi lại những gì?
+
+Về lý thuyết, chúng ta có thể muốn ghi lại mọi hoạt động rồi lưu dữ liệu mãi mãi.
+Nhưng cách đó không thực tế.
+Vì vậy, chúng ta cần xác định những thành phần và sự kiện quan trọng.
+
+### Log của control plane
+
+Các thao tác điều phối hạ tầng đi qua control plane.
+Chúng ta cần biết **ai đã làm gì, vào lúc nào** ở lớp này.
+Dữ liệu đó không chỉ giúp tìm hoạt động độc hại mà còn hỗ trợ xử lý lỗi hạ tầng.
+
+### Log ở cấp hệ điều hành
+
+Ghi lại các sự kiện như đăng nhập thất bại, thay đổi cấu hình hoặc lỗi hệ thống.
+Khi cần điều tra sâu hơn, dữ liệu về người dùng và hoạt động của họ trên máy cũng rất hữu ích.
+
+### Hoạt động mạng
+
+Theo dõi lưu lượng để phát hiện những kết nối bất thường hoặc không được phép, có thể là dấu hiệu của một cuộc tấn công.
+
+### Hoạt động và hiệu năng ứng dụng
+
+Giám sát ứng dụng giúp nhận biết hành vi sai lệch nếu cuộc tấn công bắt đầu từ lớp ứng dụng.
+Theo dõi hiệu năng cũng giúp chúng ta bảo đảm dịch vụ vận hành ổn định và xử lý sớm các vấn đề phát sinh.
+
+### Mức sử dụng tài nguyên
+
+Theo dõi CPU, bộ nhớ và dung lượng đĩa để phát hiện nút thắt hoặc tình trạng quá tải.
+Mức sử dụng bất thường cũng có thể đến từ tấn công từ chối dịch vụ hoặc việc kẻ tấn công chiếm tài nguyên để sử dụng cho mục đích riêng.
+
+### Cấu hình bảo mật
+
+Theo dõi các cấu hình như quy tắc firewall và quyền truy cập người dùng để biết chúng có được thiết lập, thực thi đúng hay không.
+
+### Sao lưu và khôi phục thảm họa
+
+Theo dõi các hệ thống sao lưu và khôi phục để có cơ sở xác nhận rằng dữ liệu có thể được phục hồi khi xảy ra lỗi hoặc thảm họa.
+
+## Thực hành trên Kubernetes
+
+Không có một bộ công cụ duy nhất phù hợp với mọi hệ thống.
+Trong bài này, chúng ta dùng Kubernetes và ứng dụng [Microservices Demo](https://github.com/GoogleCloudPlatform/microservices-demo) làm bối cảnh thực hành.
+
+> **Bối cảnh thực hành:** Các lệnh và ảnh minh họa được giữ theo bài gốc năm 2023. Tên chart, giao diện và tùy chọn có thể khác ở phiên bản hiện tại. Các bước dưới đây dành cho cluster Minikube thử nghiệm.
+
+### Giám sát control plane
+
+Kubernetes có cơ chế ghi lại sự kiện kiểm toán, gọi là [audit log](https://kubernetes.io/docs/tasks/debug/debug-cluster/audit/).
+
+API server sử dụng **Audit Policy** để xác định sự kiện nào cần ghi và mức độ chi tiết của log.
+Log có thể được ghi vào file hoặc gửi tới một webhook.
+
+Để dễ quan sát trong lab, chúng ta sẽ cấu hình Minikube ghi audit log ra `stdout` của API server:
+
+```bash
+mkdir -p ~/.minikube/files/etc/ssl/certs
+cat <<EOF > ~/.minikube/files/etc/ssl/certs/audit-policy.yaml
+# Log all requests at the RequestResponse level.
+apiVersion: audit.k8s.io/v1
+kind: Policy
+rules:
+- level: RequestResponse
+EOF
+minikube start --extra-config=apiserver.audit-policy-file=/etc/ssl/certs/audit-policy.yaml --extra-config=apiserver.audit-log-path=-
+```
+
+> **Hiệu đính ví dụ:** Bài gốc ghi chú là `Metadata` nhưng cấu hình thực tế dùng `RequestResponse`; phần chú thích trong lệnh trên đã được sửa cho khớp. Mức này có thể ghi cả nội dung request/response, bao gồm dữ liệu nhạy cảm. Khi triển khai thực tế, cần thiết kế policy và quyền truy cập log phù hợp theo [tài liệu auditing](https://kubernetes.io/docs/tasks/debug/debug-cluster/audit/).
+
+Theo dõi log bằng lệnh:
+
+```bash
+kubectl logs kube-apiserver-minikube -n kube-system | grep audit.k8s.io/v1
+```
+
+Các thao tác API được ghi vào luồng log.
+Ví dụ dưới đây là sự kiện liệt kê Secret trong namespace `default`:
+
+```json
+{
+  "kind": "Event",
+  "apiVersion": "audit.k8s.io/v1",
+  "level": "RequestResponse",
+  "auditID": "8e526e77-1fd9-43c3-9714-367fde233c99",
+  "stage": "RequestReceived",
+  "requestURI": "/api/v1/namespaces/default/secrets?limit=500",
+  "verb": "list",
+  "user": { "username": "minikube-user", "groups": ["system:masters", "system:authenticated"] },
+  "sourceIPs": ["192.168.49.1"],
+  "userAgent": "kubectl/v1.25.4 (linux/amd64) kubernetes/872a965",
+  "objectRef": { "resource": "secrets", "namespace": "default", "apiVersion": "v1" },
+  "requestReceivedTimestamp": "2023-02-11T20:34:11.015389Z",
+  "stageTimestamp": "2023-02-11T20:34:11.015389Z"
+}
+```
+
+Bạn có thể thấy các thông tin như người dùng, thao tác, tài nguyên và thời điểm thực hiện.
+
+Chỉ lưu các log này thành file rời trên máy sẽ khó tra cứu và quản lý khi hệ thống lớn lên.
+Thông thường, chúng ta chuyển chúng tới một hệ thống lưu trữ và truy vấn tập trung.
+Các dịch vụ Kubernetes được quản lý cũng có cơ chế tích hợp với dịch vụ logging của nhà cung cấp.
+
+> **Hiệu đính thuật ngữ:** Bài gốc mô tả việc chuyển log tới Prometheus. Cần phân biệt: Prometheus lưu **metrics**, còn các hệ thống như Loki lưu **log**. Có thể trích xuất metrics từ audit log, nhưng đó không phải việc lưu nguyên log trong Prometheus. Ngày mai, chúng ta sẽ dùng Loki cho log ứng dụng.
+
+### Giám sát tài nguyên
+
+Hệ sinh thái Kubernetes có nhiều lựa chọn để theo dõi tài nguyên.
+Trong ví dụ này, chúng ta dùng **Prometheus** để thu thập và lưu metrics, cùng **Grafana** để truy vấn và hiển thị dashboard.
+
+Đây là hai dự án mã nguồn mở có thể kết hợp cho nhiều nhu cầu giám sát.
+Sau khi cài các thành phần thu thập metrics cần thiết, chúng ta có thể quan sát tài nguyên của các node Kubernetes.
+
+Hãy cài chúng vào Minikube đã khởi động ở trên.
+Bạn cần có `helm` trên máy trước khi chạy các lệnh sau:
+
+```bash
+helm repo add prometheus-community https://prometheus-community.github.io/helm-charts
+helm repo add grafana https://grafana.github.io/helm-charts
+helm install prometheus prometheus-community/prometheus
+helm install grafana grafana/grafana
+kubectl expose service grafana --type=NodePort --target-port=3000 --name=grafana-np
+```
+
+Lấy mật khẩu quản trị ban đầu của Grafana:
+
+```bash
+kubectl get secret --namespace default grafana -o jsonpath="{.data.admin-password}" | base64 --decode ; echo
+```
+
+Sau đó, lấy URL để mở giao diện:
+
+```bash
+minikube service grafana-np --url
+```
+
+![Giao diện đăng nhập và cấu hình Grafana trong bài gốc](/static/images/90-ngay-devops-v2/day28-1.png)
+
+Đăng nhập rồi vào **Data sources**, thêm Prometheus làm nguồn dữ liệu.
+Đặt URL thành `http://prometheus-server`, sau đó chọn **Save & test**.
+
+Để thêm dashboard tài nguyên, mở **Dashboards → Import**.
+Bạn có thể nhập một dashboard có sẵn, chẳng hạn dashboard node metrics có ID `6126` trong ô **Import via grafana.com**, rồi chọn **Load**.
+
+![Import dashboard theo dõi tài nguyên trong Grafana](/static/images/90-ngay-devops-v2/day28-2.png)
+
+Bạn có thể tìm thêm dashboard trong [thư viện Grafana](https://grafana.com/grafana/dashboards/).
+
+## Tóm tắt
+
+Giám sát và kiểm toán là nền tảng của phòng thủ runtime: trước khi bảo vệ hệ thống, chúng ta cần biết hệ thống đang làm gì.
+Hôm nay, chúng ta đã xác định các lớp cần theo dõi, quan sát audit log của Kubernetes và thiết lập Prometheus/Grafana để giám sát tài nguyên.
+
+Ngày mai, chúng ta tiếp tục với log và hành vi ở cấp ứng dụng trên cùng môi trường thực hành.
+Hẹn gặp lại bạn vào [Ngày 29](https://vntechies.dev/courses/90-ngay-devops-v2/ngay-29-giam-sat-cap-ung-dung).
+
+> Bài viết được chuyển ngữ từ [Day 28 — 90DaysOfDevOps 2023](https://github.com/MichaelCade/90DaysOfDevOps/blob/main/2023/day28.md), do Ben Hirschberg đóng góp trong dự án của Michael Cade và các cộng tác viên. Bản tiếng Việt có hiệu đính, bổ sung ghi chú và được chia sẻ theo giấy phép [Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International](https://creativecommons.org/licenses/by-nc-sa/4.0/). Các ảnh minh họa thực hành được lấy theo liên kết trong bài gốc.

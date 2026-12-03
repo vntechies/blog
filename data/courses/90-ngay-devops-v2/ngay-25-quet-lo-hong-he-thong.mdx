@@ -1,0 +1,128 @@
+---
+title: 'Ngày 25 - Quét lỗ hổng hệ thống'
+images: ['/static/images/ogps/90daysofdevopsv2d25.png']
+summary: 'Tìm hiểu cách quét lỗ hổng hệ thống, phân biệt quét có xác thực và không xác thực, cùng vai trò của kiểm thử xâm nhập.'
+date: '2026-12-03'
+index: 25
+chapter: 'Tuần 4'
+---
+
+<TOCInline toc={props.toc} asDisclosure />
+
+## Quét lỗ hổng hệ thống là gì?
+
+Trong [Ngày 24](https://vntechies.dev/courses/90-ngay-devops-v2/ngay-24-ky-xac-thuc-signing), chúng ta đã tìm hiểu cách ký và xác minh chữ ký để kiểm tra tính toàn vẹn của artifact.
+Hôm nay, chúng ta sẽ mở rộng góc nhìn từ artifact sang toàn bộ hệ thống.
+
+Quét lỗ hổng (vulnerability scanning) là quá trình rà quét một hệ thống hoặc mạng để phát hiện các lỗ hổng bảo mật đang tồn tại.
+
+Đây là một biện pháp chủ động, giúp chúng ta tìm ra những điểm yếu mà kẻ tấn công có thể khai thác để truy cập trái phép vào hệ thống hoặc mạng.
+
+Việc quét có thể được thực hiện thủ công hoặc tự động.
+Quá trình này có thể bao gồm tìm kiếm các lỗ hổng đã biết, phân tích cấu hình hệ thống và mạng, hoặc sử dụng công cụ tự động để phát hiện những vấn đề bảo mật tiềm ẩn.
+
+## Một lần quét lỗ hổng được thực hiện như thế nào?
+
+Thông thường, chúng ta sẽ sử dụng phần mềm chuyên dụng để tìm kiếm các điểm yếu và vấn đề bảo mật đã biết trong hệ thống.
+
+Trình quét có thể tìm các bản vá còn thiếu, phần mềm độc hại đã biết, cổng đang mở, mật khẩu yếu và những rủi ro bảo mật khác.
+
+Khi quá trình quét hoàn tất, chúng ta cần phân tích kết quả để xác định những phần nào của hệ thống phải được xử lý nhằm cải thiện mức độ an toàn chung.
+
+Nói cách khác, chạy công cụ mới chỉ là bước đầu.
+Kết quả quét cần dẫn đến những hành động cụ thể.
+
+## Có những kiểu quét lỗ hổng nào?
+
+Có hai kiểu chính: **quét không xác thực** (unauthenticated scan) và **quét có xác thực** (authenticated scan).
+
+### Quét không xác thực
+
+Trình quét không được cung cấp thông tin đăng nhập vào hệ thống.
+Vì vậy, nó chỉ có thể thu thập một phần thông tin về các lỗ hổng tiềm ẩn.
+
+Cách quét này giúp phát hiện những điểm yếu dễ nhận thấy từ bên ngoài, chẳng hạn như các dịch vụ chưa được vá hoặc các cổng đang mở.
+
+### Quét có xác thực
+
+Trình quét được cung cấp thông tin đăng nhập để kiểm tra sâu hơn bên trong hệ thống.
+Trong ví dụ của tài liệu gốc, đó là tài khoản có quyền quản trị.
+
+Nhờ vậy, công cụ có thể cung cấp thông tin đầy đủ hơn về các lỗ hổng tiềm ẩn, bao gồm cả những vấn đề khó phát hiện chỉ bằng cách quan sát từ bên ngoài.
+
+> **Ghi chú biên tập:** Quyền cần cấp phụ thuộc vào công cụ và loại kiểm tra. Không mặc định cấp quyền quản trị cho mọi trình quét; hãy cấp các quyền cần thiết theo hướng dẫn của công cụ.
+
+Trong hai ngày tiếp theo, chúng ta sẽ tìm hiểu về quét lỗ hổng container và quét lỗ hổng mạng.
+Đây là hai phạm vi cụ thể hơn trong bài toán quét lỗ hổng hệ thống.
+
+## Tại sao việc quét lỗ hổng lại quan trọng?
+
+Các tổ chức ở mọi quy mô đều có thể gặp lỗ hổng bảo mật.
+Những lỗ hổng mới liên tục được phát hiện, hoặc xuất hiện khi hệ thống thay đổi.
+
+Kẻ tấn công sử dụng các công cụ tự động để tìm và khai thác những lỗ hổng đã biết, từ đó truy cập vào hệ thống, mạng hoặc dữ liệu chưa được bảo vệ đầy đủ.
+
+Các cuộc tấn công tự động có chi phí thấp, dễ triển khai và có thể nhắm tới rất nhiều mục tiêu cùng lúc.
+Vì vậy, bất kỳ tổ chức nào có hệ thống tiếp xúc với Internet cũng có thể trở thành mục tiêu.
+
+Đôi khi, kẻ tấn công chỉ cần một lỗ hổng để có được đường vào mạng của bạn.
+
+Đó là lý do việc áp dụng các bản vá bảo mật rất cần thiết.
+Cập nhật phần mềm, firmware và hệ điều hành giúp giảm nguy cơ từ những lỗ hổng đã có bản sửa lỗi.
+
+Điều đáng lo hơn là nhiều cuộc xâm nhập chỉ được phát hiện sau khi kẻ tấn công đã ở trong hệ thống một thời gian.
+Tài liệu gốc năm 2023 đề cập mức trung vị toàn cầu là **24 ngày** từ lúc bắt đầu xâm nhập đến khi bị phát hiện.
+
+> **Bối cảnh số liệu:** Bài gốc không dẫn nguồn cho con số 24 ngày. Chúng ta giữ lại như thông tin trong tài liệu năm 2023, không xem đây là thống kê hiện hành.
+
+## Trình quét lỗ hổng kiểm tra những gì?
+
+Các công cụ tự động thường tìm cổng đang mở và nhận diện các dịch vụ phổ biến chạy trên những cổng đó.
+
+Sau đó, chúng kiểm tra các lỗi cấu hình, lỗ hổng của dịch vụ và việc tuân thủ các thực hành bảo mật.
+Ví dụ trong bài gốc là sử dụng TLS 1.2 trở lên cùng các bộ mã hóa mạnh.
+
+Kết quả được tổng hợp thành báo cáo, nêu những vấn đề đã phát hiện để đội ngũ phụ trách xem xét và xử lý.
+Thực hiện các biện pháp khắc phục dựa trên báo cáo này giúp tổ chức cải thiện tình hình bảo mật của mình.
+
+## Ai thực hiện việc quét lỗ hổng?
+
+Thông thường, bộ phận IT sẽ thực hiện nếu có đủ chuyên môn và công cụ.
+Tổ chức cũng có thể thuê đơn vị cung cấp dịch vụ bảo mật bên ngoài.
+
+Tuy nhiên, kẻ tấn công cũng sử dụng trình quét để tìm đường xâm nhập vào các hệ thống và mạng trên Internet.
+
+Nhiều công ty có chương trình **bug bounty**, cho phép các nhà nghiên cứu bảo mật báo cáo lỗ hổng và nhận tiền thưởng.
+Những chương trình này thường quy định rõ phạm vi được phép kiểm tra và các hành động không được phép thực hiện.
+
+Nếu tham gia, bạn cần tuân thủ đúng phạm vi và điều kiện của chương trình.
+Mục đích tốt không thay thế cho sự cho phép của chủ hệ thống.
+
+## Nên quét lỗ hổng bao lâu một lần?
+
+Việc quét cần được thực hiện định kỳ để chúng ta sớm phát hiện các lỗ hổng mới và có hành động phù hợp.
+
+Điều này giúp đội ngũ hiểu rõ các điểm yếu bảo mật cũng như mức độ hệ thống đang có nguy cơ bị tấn công.
+
+## Kiểm thử xâm nhập
+
+Kiểm thử xâm nhập (penetration testing) là bước đánh giá sâu hơn sau khi quét lỗ hổng.
+Các chuyên gia kết hợp kết quả từ công cụ tự động với kinh nghiệm của mình để tìm ra những vấn đề mà việc quét đơn thuần có thể bỏ sót.
+
+Họ cũng xem xét bối cảnh triển khai thực tế để điều chỉnh mức độ nghiêm trọng của từng phát hiện.
+
+Ví dụ, trình quét có thể phát hiện một thành phần chứa lỗ hổng, nhưng cách thành phần đó được sử dụng khiến đường khai thác không thể tiếp cận trong môi trường hiện tại.
+Vấn đề này có thể được xếp ưu tiên thấp hơn sau khi đã đánh giá đầy đủ các điều kiện khai thác.
+
+Ngược lại, nếu chuyên gia kiểm thử đã khai thác thành công một lỗ hổng, đó là bằng chứng cho thấy rủi ro có thể xảy ra trên thực tế và cần được ưu tiên xử lý.
+Nếu người kiểm thử làm được, kẻ tấn công cũng có thể làm được.
+
+## Tóm tắt
+
+Quét lỗ hổng giúp chúng ta chủ động tìm điểm yếu trong hệ thống, nhưng giá trị của nó nằm ở cả việc phân tích và khắc phục sau khi quét.
+
+Hôm nay, chúng ta đã phân biệt quét có xác thực và không xác thực, tìm hiểu những gì trình quét có thể kiểm tra và vai trò bổ sung của kiểm thử xâm nhập.
+
+Hẹn gặp lại bạn vào [Ngày 26](https://vntechies.dev/courses/90-ngay-devops-v2/ngay-26-quet-lo-hong-container).
+
+> Bài viết được chuyển ngữ từ [Day 25 — Systems Vulnerability Scanning](https://github.com/MichaelCade/90DaysOfDevOps/blob/main/2023/day25.md), thuộc dự án [90DaysOfDevOps](https://github.com/MichaelCade/90DaysOfDevOps) của Michael Cade và các cộng tác viên. Bản tiếng Việt có hiệu đính, bổ sung ghi chú và được chia sẻ theo giấy phép [Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International](https://creativecommons.org/licenses/by-nc-sa/4.0/).

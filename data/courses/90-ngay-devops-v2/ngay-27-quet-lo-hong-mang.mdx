@@ -1,0 +1,108 @@
+---
+title: 'Ngày 27 - Quét lỗ hổng mạng'
+images: ['/static/images/ogps/90daysofdevopsv2d27.png']
+summary: 'Tìm hiểu cách quét lỗ hổng mạng, phân tích kết quả và phối hợp khắc phục các điểm yếu trong hệ thống.'
+date: '2026-12-03'
+index: 27
+chapter: 'Tuần 4'
+---
+
+<TOCInline toc={props.toc} asDisclosure />
+
+## Quét lỗ hổng mạng
+
+Trong [Ngày 25](https://vntechies.dev/courses/90-ngay-devops-v2/ngay-25-quet-lo-hong-he-thong), chúng ta đã biết quét lỗ hổng là quá trình rà quét một hệ thống hoặc mạng để tìm các điểm yếu bảo mật đang tồn tại.
+Quét lỗ hổng mạng là một phần của quá trình đó, tập trung vào các thành phần và kết nối mạng của hệ thống.
+
+Hôm nay, chúng ta sẽ tìm hiểu kỹ hơn cách hoạt động của việc quét lỗ hổng mạng và những gì cần làm sau khi có kết quả.
+
+**Quét lỗ hổng mạng** (network vulnerability scanning) là quá trình xác định những điểm yếu trên mạng mà kẻ tấn công có thể nhắm tới để khai thác.
+
+Trước thời kỳ điện toán đám mây, người ta thường hình dung bảo mật mạng như việc dựng một bức tường lửa lớn bao quanh trung tâm dữ liệu.
+Chỉ cho phép lưu lượng đi qua những điểm vào được chỉ định, rồi tin rằng mọi thứ đã vào được bên trong đều hợp lệ.
+
+Cách tiếp cận này có một điểm yếu lớn: nếu kẻ tấn công vượt qua được bức tường, bên trong có thể không còn đủ lớp phòng thủ để ngăn chúng tiếp tục di chuyển.
+
+Ngày nay, cách làm đó càng bộc lộ nhiều hạn chế.
+Với cloud và kiến trúc microservices, số lượng thành phần cũng như các kết nối trong mạng tăng lên rất nhiều.
+
+Điều đó đòi hỏi chúng ta thay đổi tư duy, đồng thời áp dụng những quy trình và công cụ phù hợp khi xây dựng hệ thống an toàn.
+
+Một trong những quy trình đó là **quét lỗ hổng mạng**.
+Công cụ hỗ trợ thực hiện được gọi là **trình quét lỗ hổng mạng** (network vulnerability scanner).
+
+## Quét lỗ hổng mạng hoạt động như thế nào?
+
+Phần mềm quét dựa vào cơ sở dữ liệu các lỗ hổng đã biết và những bài kiểm tra tự động tương ứng.
+Trình quét kiểm tra các thiết bị và host trong mạng, nhận diện loại thiết bị, hệ điều hành rồi tìm những lỗ hổng có liên quan.
+
+Việc quét có thể được thực hiện hoàn toàn qua mạng, theo hai hướng:
+
+- **Quét từ bên ngoài** (external scan): kiểm tra hệ thống từ Internet.
+- **Quét từ bên trong** (internal scan): kiểm tra từ mạng nội bộ.
+
+Ngoài ra, nếu được cung cấp thông tin đăng nhập, trình quét có thể xác thực như một người dùng hợp lệ của host hoặc thiết bị và kiểm tra sâu hơn.
+
+## Quản lý lỗ hổng
+
+Sau khi quét và phát hiện các vấn đề, bước tiếp theo là xử lý chúng.
+Đó là một phần của quá trình **quản lý lỗ hổng** (vulnerability management).
+
+Một phát hiện có thể là **false positive**, nghĩa là trình quét báo có vấn đề nhưng kết quả kiểm tra thực tế cho thấy nhận định đó không đúng.
+Những phát hiện khác cần được xác nhận rồi chuyển cho đội ngũ bảo mật đánh giá.
+
+Nhiều lỗ hổng có thể được khắc phục bằng cách áp dụng bản vá, nhưng không phải tất cả.
+
+Chúng ta cần cân nhắc chi phí, lợi ích và bối cảnh triển khai.
+Không phải lỗ hổng nào cũng tạo ra cùng một mức rủi ro trong mọi môi trường.
+Đôi khi, hệ thống còn có những ràng buộc nghiệp vụ khiến chúng ta chưa thể áp dụng ngay một bản vá cụ thể.
+
+Khi đó, các biện pháp giảm thiểu khác sẽ rất hữu ích.
+Ví dụ, chúng ta có thể tắt một dịch vụ không cần thiết hoặc chặn một cổng bằng firewall để thu hẹp đường khai thác.
+Nếu trình quét đưa ra được những gợi ý như vậy, đội ngũ sẽ có thêm lựa chọn trong lúc chờ phương án khắc phục lâu dài.
+
+## Những giới hạn cần lưu ý
+
+Tương tự việc quét image container, trình quét lỗ hổng mạng chủ yếu kiểm tra hệ thống dựa trên các lỗ hổng **đã biết**.
+Vì vậy, chúng ta không thể dựa vào nó để bảo đảm phát hiện được mọi lỗ hổng chưa được công bố.
+
+Công cụ cũng không thay thế cho việc cấu hình hệ thống đúng cách.
+Ví dụ, nếu bạn đưa trang quản trị ra Internet và vẫn dùng mật khẩu mặc định, hệ thống có thể gặp rủi ro nghiêm trọng.
+Một số trình quét có thể phát hiện kiểu cấu hình này, nhưng chúng ta không nên mặc định rằng công cụ sẽ tìm ra tất cả.
+
+Cuối cùng, bạn vẫn cần hiểu hệ thống của mình, biết phải kiểm tra những gì và bảo vệ nó như thế nào.
+Công cụ chỉ hỗ trợ được một phần trong công việc đó.
+
+## Các công cụ quét mạng
+
+Dưới đây là những công cụ được giới thiệu trong tài liệu gốc năm 2023:
+
+- [Intruder Network Vulnerability Scanner](https://www.intruder.io/network-vulnerability-scanner).
+- [SecPod SanerNow Vulnerability Management](https://www.secpod.com/vulnerability-management/).
+- [ManageEngine Vulnerability Manager Plus](https://www.manageengine.com/vulnerability-management/).
+- [Domotz](https://www.domotz.com/features/network-security.php).
+- [Microsoft Defender for Endpoint](https://www.microsoft.com/en-us/security/business/endpoint-security/microsoft-defender-endpoint).
+- [Rapid7 InsightVM](https://www.rapid7.com/products/insightvm/).
+
+> **Bối cảnh danh sách:** Bài gốc giới thiệu các sản phẩm thương mại, không phải danh sách công cụ mã nguồn mở miễn phí. Phạm vi tính năng, gói dịch vụ và điều kiện dùng thử có thể thay đổi; hãy kiểm tra trang chính thức khi đánh giá. Đây không phải bảng xếp hạng hay khuyến nghị mua sản phẩm.
+
+## Tóm tắt
+
+Cũng như các quy trình bảo mật đã thảo luận trong những ngày trước, quét lỗ hổng mạng không phải là giải pháp vạn năng.
+Sử dụng một trình quét không làm hệ thống tự động trở nên an toàn nếu chúng ta bỏ qua những khía cạnh bảo mật khác.
+
+Có công cụ cũng không có nghĩa là bạn không còn cần đội ngũ bảo mật.
+
+Ngược lại, một SDLC an toàn cần tạo điều kiện để đội ngũ bảo mật sử dụng các công cụ này nhằm kiểm tra hệ thống.
+Sau đó, họ cần phân loại kết quả và phối hợp với các nhóm liên quan để khắc phục.
+
+Việc xử lý có thể là cài bản vá, đóng một đường truy cập không cần thiết hoặc thiết kế lại một phần kiến trúc để an toàn hơn.
+
+## Tài liệu tham khảo
+
+- [Danh sách trình quét lỗ hổng mạng trên Comparitech](https://www.comparitech.com/net-admin/free-network-vulnerability-scanners/) — tài liệu đọc thêm được dẫn trong bài gốc.
+- [Tổng quan về trình quét lỗ hổng mạng của Rapid7](https://www.rapid7.com/solutions/network-vulnerability-scanner/).
+
+Hẹn gặp lại bạn vào [Ngày 28](https://vntechies.dev/courses/90-ngay-devops-v2/ngay-28-giam-sat-va-kiem-toan-he-thong), với chủ đề giám sát và kiểm toán hệ thống.
+
+> Bài viết được chuyển ngữ từ [Day 27 — Network Vulnerability Scan](https://github.com/MichaelCade/90DaysOfDevOps/blob/main/2023/day27.md), thuộc dự án [90DaysOfDevOps](https://github.com/MichaelCade/90DaysOfDevOps) của Michael Cade và các cộng tác viên. Bản tiếng Việt có hiệu đính, bổ sung ghi chú và được chia sẻ theo giấy phép [Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International](https://creativecommons.org/licenses/by-nc-sa/4.0/).
