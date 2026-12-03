@@ -1,0 +1,38 @@
+---
+title: 'Ngày 73 - Serverless API'
+images: ['/static/images/ogps/90daysofdevopsv2d73.png']
+summary: 'Tìm hiểu Amazon API Gateway và AppSync trong ứng dụng serverless.'
+date: '2026-12-03'
+index: 73
+chapter: 'Tuần 11'
+---
+
+<TOCInline toc={props.toc} asDisclosure />
+
+## Serverless API
+
+Sau [Ngày 72](https://vntechies.dev/courses/90-ngay-devops-v2/ngay-72-serverless-storage), chúng ta xem [API](https://aws.amazon.com/what-is/api/): giao diện cho phép ứng dụng sử dụng chức năng hoặc dữ liệu của hệ thống khác. Ví dụ, [Google Maps API](https://developers.google.com/maps) cung cấp endpoint cho ứng dụng bản đồ. API key có thể hỗ trợ nhận diện và kiểm soát việc sử dụng, nhưng không tự thay thế mọi cơ chế xác thực và phân quyền.
+
+![Phát triển API](/static/images/90-ngay-devops-v2/day73-1.jpg)
+
+## Amazon API Gateway
+
+Giả sử website du lịch có frontend và Lambda xử lý tạo, cập nhật, xóa đặt chỗ trong DynamoDB. [API Gateway](https://aws.amazon.com/api-gateway/) cung cấp endpoint để frontend gửi request tới backend. Ví dụ, một POST endpoint có thể gọi Lambda tạo reservation và lưu dữ liệu.
+
+![Ví dụ ứng dụng bản đồ](/static/images/90-ngay-devops-v2/day73-2.jpg)
+
+API Gateway hỗ trợ các loại API và tích hợp khác nhau, bao gồm REST, HTTP và WebSocket; tính năng và cách cấu hình khác nhau theo loại API. Bạn có thể thiết lập authorization, throttling, monitoring và logging. Với REST API, deployment là snapshot cấu hình API và stage trỏ tới deployment; cần cấu hình resource/method và tích hợp tương ứng. Xem [tài liệu REST API](https://docs.aws.amazon.com/apigateway/latest/developerguide/rest-api-develop.html), [stage](https://docs.aws.amazon.com/apigateway/latest/developerguide/set-up-stages.html) và [giá](https://aws.amazon.com/api-gateway/pricing/).
+
+## AWS AppSync
+
+[AWS AppSync](https://aws.amazon.com/appsync/) là một lựa chọn cho [GraphQL](https://graphql.org/) và các use case cập nhật thời gian thực. GraphQL có thể cung cấp một giao diện truy vấn nhiều nguồn dữ liệu; publish/subscribe hữu ích cho việc phân phối cập nhật tới client. Các khả năng cụ thể như caching hoặc offline synchronization phụ thuộc dịch vụ và client được dùng; xem [tài liệu AppSync](https://docs.aws.amazon.com/appsync/latest/APIReference/Welcome.html).
+
+![Minh họa graph](/static/images/90-ngay-devops-v2/day73-3.jpg)
+
+Hãy tiếp tục tìm hiểu [thiết kế API](https://thenewstack.io/werner-vogels-6-rules-for-good-api-design/) và thử một dự án nhỏ. Bài gốc cũng có trên [Medium](https://kristiperreault.medium.com/serverless-apis-4c852f0955ef) và [Dev.to](https://dev.to/aws-heroes/serverless-apis-5bdp).
+
+## Tóm tắt
+
+Chúng ta đã xem cách API Gateway kết nối frontend với backend và vai trò của AppSync. Tiếp theo là [Ngày 74](https://vntechies.dev/courses/90-ngay-devops-v2/ngay-74-dieu-phoi-serverless) về orchestration.
+
+> Bài viết được chuyển ngữ từ [Day 73 — 90DaysOfDevOps 2023](https://github.com/MichaelCade/90DaysOfDevOps/blob/main/2023/day73.md), của Kristi Perreault và dự án 90DaysOfDevOps; ghi công Michael Cade và các cộng tác viên. Bản tiếng Việt có hiệu đính, bổ sung ghi chú và được chia sẻ theo giấy phép [Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International](https://creativecommons.org/licenses/by-nc-sa/4.0/). Các ảnh minh họa được lấy từ bài gốc.

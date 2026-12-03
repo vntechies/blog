@@ -1,0 +1,58 @@
+---
+title: 'Ngày 53 - AWS Systems Manager'
+images: ['/static/images/ogps/90daysofdevopsv2d53.png']
+summary: 'Tìm hiểu Systems Manager và quy trình cấu hình quản lý tài nguyên.'
+date: '2026-12-03'
+index: 53
+chapter: 'Tuần 8'
+---
+
+<TOCInline toc={props.toc} asDisclosure />
+
+## AWS Systems Manager
+
+Sau [Ngày 52](https://vntechies.dev/courses/90-ngay-devops-v2/ngay-52-identity-and-access-management), chúng ta tìm hiểu AWS Systems Manager, dịch vụ hỗ trợ quản lý và tự động hóa tác vụ vận hành cho tài nguyên AWS và on-premises.
+
+![AWS Systems Manager](/static/images/90-ngay-devops-v2/day53-01.png)
+
+Systems Manager hỗ trợ các tác vụ như quản lý bản vá, triển khai hệ điều hành hoặc ứng dụng, quản lý AMI và theo dõi tài nguyên. Các công cụ bao gồm Run Command, State Manager, Inventory và Maintenance Windows. Góc nhìn tập trung về dữ liệu vận hành giúp nhóm theo dõi và xử lý vấn đề.
+
+## Bắt đầu
+
+![Các bước cấu hình](/static/images/90-ngay-devops-v2/day53-03.png)
+
+### 1. Mở Systems Manager console
+
+Nguồn gợi ý tạo hai Windows server và hai Linux server, sau đó mở console và chọn region, ví dụ `us-east-1`.
+
+![Systems Manager console](/static/images/90-ngay-devops-v2/day53-02.png)
+
+> **Bối cảnh năm 2023:** Bốn instance không mặc nhiên miễn phí. Kiểm tra điều kiện Free Tier, giá và các tài nguyên phụ thuộc trước khi tạo; xóa tài nguyên lab khi không còn dùng. Managed node cũng cần đáp ứng các điều kiện về agent, quyền và kết nối được mô tả trong tài liệu AWS.
+
+### 2. Chọn kiểu cấu hình
+
+Trong Quick Setup, chọn tác vụ có sẵn hoặc tạo cấu hình phù hợp. Bài gốc chọn Patch Manager; các tài liệu bên dưới đưa ra những tình huống khác để thử.
+
+![Các lựa chọn Quick Setup](/static/images/90-ngay-devops-v2/day53-04.png)
+
+### 3. Chỉ định các tùy chọn
+
+Thông số phụ thuộc vào loại cấu hình đã chọn. Bạn có thể tổ chức tài nguyên bằng resource group để xem và áp dụng hành động lên tập hợp tài nguyên có đặc điểm chung.
+
+![Tùy chọn cấu hình](/static/images/90-ngay-devops-v2/day53-05.png)
+
+### 4. Triển khai, xem xét và quản lý
+
+Sau khi cấu hình, bạn có thể xem và quản lý tài nguyên trong console, tạo workflow tự động hóa hoặc chạy quản lý bản vá theo nhu cầu.
+
+## Tài liệu tham khảo
+
+- [AWS Systems Manager Introduction](https://youtu.be/pSVK-ingvfc)
+- [Patch and manage your AWS Instances in MINUTES](https://youtu.be/DEQFJba3h4M)
+- [Getting started with AWS Systems Manager](https://docs.aws.amazon.com/systems-manager/latest/userguide/getting-started-launch-managed-instance.html)
+
+## Tóm tắt
+
+Chúng ta đã xem các khả năng vận hành của Systems Manager và các bước thiết lập cơ bản. Tiếp theo là [Ngày 54](https://vntechies.dev/courses/90-ngay-devops-v2/ngay-54-aws-codecommit).
+
+> Bài viết được chuyển ngữ từ [Day 53 — 90DaysOfDevOps 2023](https://github.com/MichaelCade/90DaysOfDevOps/blob/main/2023/day53.md), thuộc dự án 90DaysOfDevOps; ghi công Michael Cade và các cộng tác viên. Bản tiếng Việt có hiệu đính, bổ sung ghi chú và được chia sẻ theo giấy phép [Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International](https://creativecommons.org/licenses/by-nc-sa/4.0/). Các ảnh minh họa được lấy từ bài gốc.

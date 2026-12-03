@@ -1,0 +1,70 @@
+---
+title: 'Ngày 47 - Tự động hóa với Python'
+images: ['/static/images/ogps/90daysofdevopsv2d47.png']
+summary: 'Tìm hiểu Fabric, PyWinRM và Pulumi để tự động hóa quản lý hạ tầng.'
+date: '2026-12-03'
+index: 47
+chapter: 'Tuần 7'
+---
+
+<TOCInline toc={props.toc} asDisclosure />
+
+## Tự động hóa hạ tầng với Python
+
+Sau [Ngày 46](https://vntechies.dev/courses/90-ngay-devops-v2/ngay-46-phat-trien-web-voi-python), chúng ta xem cách Python hỗ trợ tự động hóa quản lý server, database và thiết bị mạng, bao gồm provisioning, cấu hình và điều phối. Ba công cụ được giới thiệu là Fabric, PyWinRM và Pulumi.
+
+## Fabric
+
+Fabric là thư viện Python hỗ trợ chạy lệnh và script từ xa qua SSH, hữu ích khi tự động hóa cấu hình và triển khai. Ví dụ kết nối tới server và chạy `ls -l`:
+
+```python
+from fabric import Connection
+
+# Connect to the remote server
+c = Connection('user@remote.host')
+
+# Run a command on the remote server
+result = c.run('ls -l')
+
+# Print the output of the command
+print(result.stdout)
+```
+
+## PyWinRM
+
+PyWinRM là thư viện Python giúp tự động hóa các tác vụ Windows Remote Management, ví dụ cấu hình và quản lý Windows server từ xa.
+
+## Pulumi
+
+Pulumi là công cụ infrastructure as code cho phép mô tả và quản lý tài nguyên cloud bằng nhiều ngôn ngữ, trong đó có Python. Ví dụ định nghĩa một EC2 instance và xuất địa chỉ IP:
+
+```python
+import pulumi
+from pulumi_aws import ec2
+
+# Define an EC2 instance
+server = ec2.Instance('server',
+    instance_type='t2.micro',
+    ami='ami-0c55b159cbfafe1',
+    tags={
+        'Name': 'cloud-server',
+    },
+)
+
+# Export the server's IP address
+pulumi.export('ip_address', server.public_ip)
+```
+
+Pulumi CLI có thể triển khai và quản lý thay đổi cho hạ tầng được mô tả. AMI trong ví dụ là giá trị nguồn năm 2023, phụ thuộc region và có thể không còn khả dụng; cần chọn AMI phù hợp trước khi chạy. Việc triển khai tài nguyên AWS có thể phát sinh chi phí.
+
+## Tài liệu tham khảo
+
+- [Fabric](https://docs.fabfile.org/en/stable/index.html)
+- [PyWinRM](https://github.com/diyan/pywinrm)
+- [Pulumi - IaC Tool](https://www.pulumi.com/docs/reference/pkg/python/pulumi/)
+
+## Tóm tắt
+
+Chúng ta đã tìm hiểu ba lựa chọn để tự động hóa server và hạ tầng bằng Python. Tiếp theo, bạn có thể đọc [Ngày 48](https://vntechies.dev/courses/90-ngay-devops-v2/ngay-48-xay-dung-ung-dung-python).
+
+> Bài viết được chuyển ngữ từ [Day 47 — 90DaysOfDevOps 2023](https://github.com/MichaelCade/90DaysOfDevOps/blob/main/2023/day47.md), thuộc dự án 90DaysOfDevOps; ghi công Michael Cade và các cộng tác viên. Bản tiếng Việt có hiệu đính, bổ sung ghi chú và được chia sẻ theo giấy phép [Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International](https://creativecommons.org/licenses/by-nc-sa/4.0/).

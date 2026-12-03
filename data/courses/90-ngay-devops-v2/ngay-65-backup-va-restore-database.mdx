@@ -1,0 +1,233 @@
+---
+title: 'Ngày 65 - Backup và restore database'
+images: ['/static/images/ogps/90daysofdevopsv2d65.png']
+summary: 'Tìm hiểu backup, restore PostgreSQL và khái niệm point-in-time recovery.'
+date: '2026-12-03'
+index: 65
+chapter: 'Tuần 10'
+---
+
+<TOCInline toc={props.toc} asDisclosure />
+
+## Backup và khôi phục
+
+Sau [Ngày 64](https://vntechies.dev/courses/90-ngay-devops-v2/ngay-64-truy-van-du-lieu), chúng ta tìm hiểu backup và restore. Full backup tạo bản sao cơ sở để khôi phục. Differential backup thường chứa thay đổi kể từ full backup gần nhất; incremental backup thường chứa thay đổi kể từ backup trước đó, tùy sản phẩm. Quy trình restore cần đầy đủ các bản liên quan theo đúng thứ tự.
+
+Transaction log và các bản lưu log có thể hỗ trợ point-in-time recovery (PITR): khôi phục base backup rồi replay log đến thời điểm mong muốn. Cơ chế cụ thể phụ thuộc database. Lưu bản backup tách khỏi hệ thống nguồn và kiểm thử restore định kỳ: một bản sao chỉ hữu ích nếu có thể phục hồi khi cần.
+
+## Lab PostgreSQL
+
+> **Phạm vi lab:** Các bước bên dưới xóa database và dữ liệu, thay đổi cấu hình và restart server. Chỉ thực hành trên container cô lập với dữ liệu mẫu; không chạy trên môi trường thật. Mật khẩu và đường dẫn là ví dụ nguồn năm 2023. Không chạy các lệnh này trên hệ thống có dữ liệu cần giữ.
+
+Khởi chạy image mẫu:
+
+```text
+docker run -d \
+--publish 5432:5432 \
+--env POSTGRES_PASSWORD=Testing1122 \
+--name demo-container \
+ghcr.io/dbafromthecold/demo-postgres:latest
+```
+
+### Backup logic bằng pgAdmin
+
+Kết nối `localhost` bằng credential lab, chọn database `dvdrental`, sau đó chọn Backup.
+
+![Backup database](/static/images/90-ngay-devops-v2/day65-1.png)
+
+Chọn đường dẫn và tên file backup, ví dụ `C:\temp\dvdrental.backup`, rồi chạy. Tab Processes hiển thị lệnh và log:
+
+![Log backup](/static/images/90-ngay-devops-v2/day65-2.png)
+
+pgAdmin dùng [pg_dump](https://www.postgresql.org/docs/current/backup-dump.html) để xuất một database. Đây là backup logic, không phải base backup vật lý dùng để replay WAL cho PITR.
+
+### Restore backup
+
+Nguồn mô phỏng mất database:
+
+```text
+DROP DATABASE dvdrental
+```
+
+Nếu còn kết nối, nguồn đề xuất kết thúc các session trước:
+
+```text
+SELECT pg_terminate_backend(pg_stat_activity.pid)
+FROM pg_stat_activity
+WHERE pg_stat_activity.datname = 'dvdrental'
+  AND pid <> pg_backend_pid();
+```
+
+Kết nối tới database khác khi xóa `dvdrental`, và chỉ thực hiện trên lab. Tạo database đích:
+
+```text
+CREATE DATABASE dvdrental_restore
+```
+
+Chọn Restore trong pgAdmin và chọn file backup:
+
+![Restore database](/static/images/90-ngay-devops-v2/day65-3.png)
+
+Sau khi hoàn thành, refresh và kiểm tra dữ liệu. Tab Processes cho thấy `pg_restore` được dùng với định dạng backup phù hợp:
+
+![Log restore](/static/images/90-ngay-devops-v2/day65-4.png)
+
+## Point-in-time recovery bằng WAL
+
+PostgreSQL dùng write-ahead log (WAL) để ghi lại thay đổi cần cho recovery. PITR cần base backup vật lý và chuỗi WAL đầy đủ, được archive và giữ lại tới thời điểm cần khôi phục. Backup logic `pg_dump` không thay thế base backup vật lý cho quy trình này.
+
+Nguồn bắt đầu lại container lab và vào shell:
+
+```text
+docker run -d \
+--publish 5432:5432 \
+--env POSTGRES_PASSWORD=Testing1122 \
+--name demo-container \
+ghcr.io/dbafromthecold/demo-postgres:latest
+```
+
+```text
+docker exec -it -u postgres demo-container bash
+```
+
+Nguồn dùng `/postgres/archive/base` và `/postgres/archive/wal`. Đường dẫn có phân biệt chữ hoa/thường; xác nhận chúng tồn tại, có quyền phù hợp và lưu trên storage độc lập khi thiết kế thật.
+
+Mở cấu hình:
+
+```text
+vim $PGDATA/postgresql.conf
+```
+
+Thêm cấu hình archive theo ví dụ:
+
+```text
+archive_mode = on
+archive_command = 'cp %p /postgres/archive/wal/%f'
+```
+
+`archive_mode` bật archive; `archive_command` sao chép WAL, với `%p` là đường dẫn nguồn và `%f` là tên file. Trong môi trường thật, thiết kế archive cần xử lý lỗi, bảo vệ dữ liệu và giám sát; ví dụ `cp` không tự tạo backup độc lập hoặc đầy đủ.
+
+Restart container:
+
+```text
+docker container restart demo-container
+```
+
+Vào lại container và tạo base backup:
+
+```text
+docker exec -it -u postgres demo-container bash
+```
+
+```text
+pg_basebackup -D  /postgres/archive/base
+```
+
+[pg_basebackup](https://www.postgresql.org/docs/current/app-pgbasebackup.html) sao lưu vật lý toàn cluster database. Đảm bảo WAL cần thiết được lưu giữ và kiểm tra backup hoàn tất.
+
+Tạo bảng và import dữ liệu mẫu:
+
+```text
+CREATE TABLE test_table (
+  id smallint,
+  first_name VARCHAR(50),
+  last_name VARCHAR(50),
+  dob DATE,
+  email VARCHAR(255),
+  CONSTRAINT test_table_pkey PRIMARY KEY (id)
+)
+
+COPY test_table(id,first_name, last_name, dob, email)
+FROM '/dvdrental/test_data.csv'
+DELIMITER ','
+CSV HEADER;
+```
+
+Kiểm tra:
+
+```text
+SELECT * FROM test_table
+```
+
+![Dữ liệu trước khi xóa](/static/images/90-ngay-devops-v2/day65-5.png)
+
+Nguồn đợi một khoảng, ghi lại thời gian rồi xóa dữ liệu lab:
+
+```text
+DELETE FROM test_table
+```
+
+Kiểm tra:
+
+```text
+SELECT * FROM test_table
+```
+
+![Dữ liệu sau khi xóa](/static/images/90-ngay-devops-v2/day65-6.png)
+
+Vào container và tạo recovery signal trong base backup:
+
+```text
+docker exec -it -u postgres demo-container bash
+```
+
+```text
+touch /postgres/archive/base/recovery.signal
+```
+
+Chỉnh cấu hình recovery:
+
+```text
+vim  $PGDATA/postgresql.conf
+```
+
+```text
+restore_command = 'cp /postgres/archive/wal/%f %p'
+recovery_target_time = '2023-02-13 10:20:00'
+recovery_target_inclusive = false
+data_directory = '/postgres/archive/base'
+```
+
+`restore_command` lấy WAL đã archive; `recovery_target_time` chọn thời điểm trước khi xóa; `recovery_target_inclusive` điều khiển cách dừng tại mốc đó. `data_directory` trong ví dụ trỏ tới base backup. Thời điểm, timezone, phiên bản PostgreSQL, đường dẫn cấu hình và quyền truy cập cần đúng với lab của bạn. Thực hành an toàn hơn là khôi phục vào một instance riêng để tránh ghi đè bản nguồn.
+
+Chuyển WAL để kích hoạt archive, rồi restart và xem log:
+
+```text
+psql -c "select pg_switch_wal();"
+```
+
+```text
+docker container restart demo-container
+```
+
+```text
+docker container logs demo-container
+```
+
+![Log recovery](/static/images/90-ngay-devops-v2/day65-7.png)
+
+Nguồn tiếp tục replay sau khi recovery dừng tại target:
+
+```text
+docker exec -it -u postgres demo-container bash
+```
+
+```text
+psql -c "select pg_wal_replay_resume();"
+```
+
+Kiểm tra lại:
+
+```text
+SELECT * FROM test_table
+```
+
+![Dữ liệu sau recovery](/static/images/90-ngay-devops-v2/day65-8.png)
+
+Kết quả trên là minh họa của nguồn, không phải kết quả đã chạy lại. Xem [tài liệu continuous archiving và PITR](https://www.postgresql.org/docs/current/continuous-archiving.html) cho phiên bản đang sử dụng.
+
+## Tóm tắt
+
+Chúng ta đã phân biệt backup logic với base backup vật lý, xem restore và vai trò của WAL trong PITR. Tiếp theo là [Ngày 66](https://vntechies.dev/courses/90-ngay-devops-v2/ngay-66-ha-va-disaster-recovery) về high availability và disaster recovery.
+
+> Bài viết được chuyển ngữ từ [Day 65 — 90DaysOfDevOps 2023](https://github.com/MichaelCade/90DaysOfDevOps/blob/main/2023/day65.md), của Andrew Pruski, Taylor Riggan và dự án 90DaysOfDevOps; ghi công Michael Cade và các cộng tác viên. Bản tiếng Việt có hiệu đính, bổ sung ghi chú và được chia sẻ theo giấy phép [Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International](https://creativecommons.org/licenses/by-nc-sa/4.0/). Các ảnh minh họa được lấy từ bài gốc.

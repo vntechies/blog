@@ -1,0 +1,52 @@
+---
+title: 'Ngày 49 - Tổng quan AWS Cloud'
+images: ['/static/images/ogps/90daysofdevopsv2d49.png']
+summary: 'Tổng quan AWS Cloud, EC2, S3, database và công cụ quản lý.'
+date: '2026-12-03'
+index: 49
+chapter: 'Tuần 7'
+---
+
+<TOCInline toc={props.toc} asDisclosure />
+
+## Tổng quan AWS Cloud
+
+Sau [Ngày 48](https://vntechies.dev/courses/90-ngay-devops-v2/ngay-48-xay-dung-ung-dung-python), chúng ta bắt đầu bảy ngày tìm hiểu AWS. Nền tảng này có nhiều dịch vụ, nên phần này giới thiệu các khái niệm cơ bản và một số dịch vụ liên quan đến DevOps.
+
+AWS Cloud cung cấp các dịch vụ điện toán, lưu trữ, mạng, database, phân tích, machine learning và bảo mật. Nhiều dịch vụ tính phí theo mức sử dụng và cho phép điều chỉnh tài nguyên theo nhu cầu; cách tính phí cụ thể phụ thuộc từng dịch vụ và cấu hình.
+
+![Tổng quan AWS](/static/images/90-ngay-devops-v2/day49-1.png)
+
+## Tính linh hoạt
+
+Bạn có thể chọn dịch vụ phù hợp với nhu cầu và điều chỉnh quy mô tài nguyên, thay vì phải đầu tư toàn bộ hạ tầng từ đầu. Điều này có thể hữu ích cho doanh nghiệp nhỏ, startup và các tổ chức lớn.
+
+## Bảo mật và quản lý
+
+AWS cung cấp các khả năng như mã hóa, quản lý danh tính và truy cập, bảo mật mạng cùng nhiều chương trình tuân thủ. Việc dùng AWS không tự động đảm bảo ứng dụng hay dữ liệu của bạn đáp ứng quy định: cần xem xét mô hình trách nhiệm chung, cấu hình và yêu cầu cụ thể.
+
+AWS Management Console cung cấp giao diện quản lý tài nguyên; AWS CLI cho phép quản lý bằng dòng lệnh, thuận tiện cho tự động hóa và tích hợp với công cụ khác.
+
+## EC2
+
+Amazon Elastic Compute Cloud (EC2) cho phép khởi chạy và quản lý máy chủ ảo trên cloud. Bạn có thể chọn loại và kích thước instance, sau đó điều chỉnh quy mô theo nhu cầu.
+
+![Amazon EC2](/static/images/90-ngay-devops-v2/day49-2.png)
+
+## S3
+
+Amazon Simple Storage Service (S3) là dịch vụ lưu trữ đối tượng, cho phép lưu và truy xuất dữ liệu qua mạng với khả năng mở rộng cao.
+
+![Amazon S3](/static/images/90-ngay-devops-v2/day49-3.png)
+
+## Database và phân tích
+
+AWS cũng cung cấp Amazon RDS cho database quan hệ được quản lý, Amazon Redshift cho kho dữ liệu và phân tích, cùng dịch vụ tìm kiếm và phân tích. Bài gốc năm 2023 gọi dịch vụ này là Amazon Elasticsearch Service; tên hiện dùng là Amazon OpenSearch Service.
+
+![Các dịch vụ database](/static/images/90-ngay-devops-v2/day49-4.png)
+
+## Tóm tắt
+
+Chúng ta đã xem các nhóm dịch vụ AWS, từ EC2 và S3 đến database, cùng công cụ quản lý và trách nhiệm bảo mật. Tiếp theo là [Ngày 50](https://vntechies.dev/courses/90-ngay-devops-v2/ngay-50-tao-tai-khoan-aws-va-canh-bao-chi-phi).
+
+> Bài viết được chuyển ngữ từ [Day 49 — 90DaysOfDevOps 2023](https://github.com/MichaelCade/90DaysOfDevOps/blob/main/2023/day49.md), thuộc dự án 90DaysOfDevOps; ghi công Michael Cade và các cộng tác viên. Bản tiếng Việt có hiệu đính, bổ sung ghi chú và được chia sẻ theo giấy phép [Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International](https://creativecommons.org/licenses/by-nc-sa/4.0/). Các ảnh minh họa được lấy từ bài gốc.

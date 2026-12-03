@@ -1,0 +1,92 @@
+---
+title: 'Ngày 42 - Giới thiệu Python'
+images: ['/static/images/ogps/90daysofdevopsv2d42.png']
+summary: 'Làm quen với môi trường Python, các kiểu dữ liệu, biến và hàm print.'
+date: '2026-12-03'
+index: 42
+chapter: 'Tuần 6'
+---
+
+<TOCInline toc={props.toc} asDisclosure />
+
+## Giới thiệu Python
+
+Sau phần thực hành Kubernetes Secrets ở [Ngày 41](https://vntechies.dev/courses/90-ngay-devops-v2/ngay-41-thuc-hanh-kubernetes-secrets), chúng ta bắt đầu tìm hiểu Python. Guido van Rossum tạo ra Python vào cuối những năm 1980. Đây là ngôn ngữ lập trình bậc cao, thông dịch và có kiểu động, được sử dụng trong phát triển web, DevOps, phân tích dữ liệu, trí tuệ nhân tạo và machine learning.
+
+## Cài đặt và thiết lập môi trường
+
+Bạn có thể tải và cài đặt Python trên Windows, macOS hoặc Linux từ [trang chính thức](https://www.python.org/).
+
+![Trang web Python](/static/images/90-ngay-devops-v2/day42-01.png)
+
+Sau khi cài đặt, bạn có thể sử dụng một môi trường phát triển tích hợp (IDE) như [PyCharm](https://www.jetbrains.com/pycharm/), [Visual Studio Code](https://code.visualstudio.com/) hoặc IDLE đi kèm Python. Tác giả bài gốc sử dụng Visual Studio Code.
+
+Một lựa chọn khác là môi trường trên cloud như [Replit](https://replit.com/), giúp bạn bắt đầu mà không cần cài Python trên máy.
+
+![Trang web Replit](/static/images/90-ngay-devops-v2/day42-02.png)
+
+## Các kiểu dữ liệu cơ bản
+
+Python cung cấp nhiều kiểu dữ liệu tích hợp để lưu trữ và thao tác dữ liệu. Một số kiểu thường gặp gồm:
+
+- **Số:** số nguyên, số thực dấu phẩy động và số phức.
+- **String:** chuỗi ký tự.
+- **List:** tập hợp các phần tử có thứ tự.
+- **Tuple:** tập hợp các phần tử có thứ tự và không thể thay đổi.
+- **Dictionary:** tập hợp các cặp key-value.
+
+> **Hiệu đính:** Bài gốc mô tả dictionary là không có thứ tự. Trong Python 3.7 trở lên, dictionary duy trì thứ tự chèn; key vẫn được dùng để tra cứu giá trị.
+
+## Phép toán và biểu thức
+
+Với những kiểu dữ liệu trên, bạn có thể thực hiện các phép toán số học, so sánh và logic. Biểu thức cũng cho phép thao tác dữ liệu, chẳng hạn kết hợp nhiều giá trị để tạo ra một giá trị mới.
+
+## Biến
+
+Trong Python, chúng ta gán giá trị cho biến bằng toán tử `=`. Tên biến nằm bên trái, còn giá trị hoặc biểu thức nằm bên phải:
+
+```python
+a = 7         # assign variable a the value 7
+b = x + 3     # assign variable b the value of a plus 3
+c = b         # assign variable c the value of b
+```
+
+> **Hiệu đính ví dụ nguồn:** Dòng thứ hai dùng `x`, trong khi chú thích nói đến `a`. Nếu muốn chạy nguyên ví dụ, bạn cần định nghĩa `x` trước; nếu ý định là cộng thêm 3 vào `a`, hãy thay `x` bằng `a`.
+
+Python có kiểu động: bạn không cần khai báo kiểu cho biến khi gán giá trị. Ngoài số, string cũng là kiểu dữ liệu thường dùng. Tên biến phân biệt chữ hoa và chữ thường, có thể chứa chữ cái, chữ số hoặc dấu gạch dưới, nhưng không được bắt đầu bằng chữ số.
+
+String là một chuỗi gồm các ký tự và có thể được đặt trong dấu nháy đơn hoặc nháy kép:
+
+```python
+a = 'My name is Rishab'
+b = "This is also a string"
+```
+
+Bạn có thể nối các string bằng toán tử `+`:
+
+```python
+x = 'My name is' + ' ' + 'Rishab'
+print(x) # outputs: My name is Rishab
+```
+
+## In ra console
+
+`print` là một hàm tích hợp của Python, dùng để đưa nội dung ra màn hình. Ví dụ quen thuộc:
+
+```python
+print('Hello World!')
+```
+
+Đối số ở đây là một string. Mặc định, `print` thêm ký tự xuống dòng ở cuối, vì vậy lần gọi tiếp theo bắt đầu trên dòng mới.
+
+## Tài liệu tham khảo
+
+- [Learn Python - Full course by freeCodeCamp](https://youtu.be/rfscVS0vtbw)
+- [Python tutorial for beginners by Nana](https://youtu.be/t8pPdKYpowI)
+- [Python Crash Course book](https://amzn.to/40NfY45)
+
+## Tóm tắt
+
+Hôm nay, chúng ta đã làm quen với cách thiết lập môi trường Python, các kiểu dữ liệu cơ bản, phép toán, biến và hàm `print`. Bạn có thể đọc tiếp [Ngày 43](https://vntechies.dev/courses/90-ngay-devops-v2/ngay-43-vong-lap-ham-module-python).
+
+> Bài viết được chuyển ngữ từ [Day 42 — 90DaysOfDevOps 2023](https://github.com/MichaelCade/90DaysOfDevOps/blob/main/2023/day42.md), thuộc dự án 90DaysOfDevOps; ghi công Michael Cade và các cộng tác viên. Bản tiếng Việt có hiệu đính, bổ sung ghi chú và được chia sẻ theo giấy phép [Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International](https://creativecommons.org/licenses/by-nc-sa/4.0/). Các ảnh minh họa được lấy từ bài gốc.

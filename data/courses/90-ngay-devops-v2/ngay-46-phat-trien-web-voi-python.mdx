@@ -1,0 +1,64 @@
+---
+title: 'Ngày 46 - Phát triển web với Python'
+images: ['/static/images/ogps/90daysofdevopsv2d46.png']
+summary: 'Làm quen với Flask và thao tác database trong ứng dụng web Python.'
+date: '2026-12-03'
+index: 46
+chapter: 'Tuần 7'
+---
+
+<TOCInline toc={props.toc} asDisclosure />
+
+## Phát triển web với Python
+
+Sau [Ngày 45](https://vntechies.dev/courses/90-ngay-devops-v2/ngay-45-debug-test-regex-python), chúng ta tìm hiểu cách xây dựng ứng dụng web bằng Python. Một số framework phổ biến gồm Flask, Django và Pyramid; mỗi framework có ưu nhược điểm riêng và lựa chọn phụ thuộc vào yêu cầu dự án.
+
+## Tạo ứng dụng Flask cơ bản
+
+Flask là một micro web framework cho Python, hỗ trợ xây dựng ứng dụng web và API. Ví dụ:
+
+```python
+from flask import Flask
+
+app = Flask(__name__)
+
+@app.route('/')
+def hello_world():
+    return 'Hello, World!'
+```
+
+Đoạn code tạo ứng dụng Flask và một route cho URL gốc `/`. Khi người dùng truy cập route này, `hello_world()` trả về chuỗi `Hello, World!`.
+
+## Làm việc với database
+
+Phần lớn ứng dụng web cần lưu trữ dữ liệu bền vững. Một số lựa chọn trong Python gồm Django ORM, Peewee và SQLAlchemy. Ví dụ nguồn sử dụng Flask-SQLAlchemy với SQLite:
+
+```python
+from flask import Flask
+from flask_sqlalchemy import SQLAlchemy
+
+app = Flask(__name__)
+app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///test.db'
+db = SQLAlchemy(app)
+
+class User(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    name = db.Column(db.String(50))
+
+@app.route('/')
+def index():
+    users = User.query.all()
+    return render_template('index.html', users=users)
+```
+
+Route `index()` truy vấn người dùng rồi đưa kết quả vào template.
+
+> **Hiệu đính:** Ví dụ nguồn chưa import `render_template`, chưa tạo bảng và chưa cung cấp `index.html`. Cấu hình URI và định nghĩa model không tự tạo bảng. Để chạy lab, cần bổ sung import, template và bước tạo bảng trong application context theo tài liệu Flask-SQLAlchemy.
+
+Hiểu ứng dụng web giúp bạn tự động hóa và triển khai trong công việc DevOps. Bạn cũng có thể tìm hiểu API và các nền tảng serverless như AWS Lambda hoặc Azure Functions. Tác giả có một [ví dụ API hồ sơ dùng serverless](https://github.com/rishabkumar7/AzureResumeAPI).
+
+## Tóm tắt
+
+Chúng ta đã xem route Flask cơ bản và cách một ứng dụng có thể kết nối database. Tiếp theo, bạn có thể đọc [Ngày 47](https://vntechies.dev/courses/90-ngay-devops-v2/ngay-47-tu-dong-hoa-voi-python).
+
+> Bài viết được chuyển ngữ từ [Day 46 — 90DaysOfDevOps 2023](https://github.com/MichaelCade/90DaysOfDevOps/blob/main/2023/day46.md), thuộc dự án 90DaysOfDevOps; ghi công Michael Cade và các cộng tác viên. Bản tiếng Việt có hiệu đính, bổ sung ghi chú và được chia sẻ theo giấy phép [Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International](https://creativecommons.org/licenses/by-nc-sa/4.0/).

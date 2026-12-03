@@ -1,0 +1,185 @@
+---
+title: 'Ngày 48 - Xây dựng ứng dụng Python'
+images: ['/static/images/ogps/90daysofdevopsv2d48.png']
+summary: 'Tạo ứng dụng blog Flask đơn giản sử dụng các bài viết Markdown.'
+date: '2026-12-03'
+index: 48
+chapter: 'Tuần 7'
+---
+
+<TOCInline toc={props.toc} asDisclosure />
+
+## Xây dựng blog bằng Flask
+
+Sau [Ngày 47](https://vntechies.dev/courses/90-ngay-devops-v2/ngay-47-tu-dong-hoa-voi-python), chúng ta tạo một blog đơn giản bằng [Flask](https://flask.palletsprojects.com/en/2.2.x/) với nội dung viết bằng [Markdown](https://www.markdownguide.org/basic-syntax/).
+
+> **Bối cảnh và hiệu đính:** Tiêu đề nguồn ghi nhầm ngày 47; đây là bài ngày 48. Các đoạn code nguồn bên dưới cần bổ sung `import os`, chỉ giữ một định nghĩa route `home`, truyền `title` vào template bài viết và thêm cách chạy Flask. Hàm đọc đường dẫn do người dùng cung cấp và `content|safe` cũng không an toàn với dữ liệu không tin cậy. Chỉ dùng ví dụ như lab cục bộ; trước khi triển khai cần giới hạn đường dẫn trong thư mục `posts` và xử lý HTML không tin cậy.
+
+## Tạo môi trường ảo và cài package
+
+Tạo thư mục dự án rồi tạo môi trường ảo:
+
+- Windows:
+
+  ```bash
+  c:\>python -m venv c:\path\to\myenv
+  ```
+
+- Linux/macOS:
+
+  ```bash
+  python3 -m venv /path/to/new/virtual/environment
+  ```
+
+Kích hoạt môi trường:
+
+- Windows cmd:
+
+  ```bash
+  C:\> <venv>\Scripts\activate.bat
+  ```
+
+- Windows PowerShell:
+
+  ```powershell
+  <venv>\Scripts\Activate.ps1
+  ```
+
+- Linux/macOS:
+
+  ```bash
+  source <venv>/bin/activate
+  ```
+
+Cài các package cần thiết:
+
+```bash
+pip install flask markdown
+```
+
+## Tạo ứng dụng Flask
+
+Tạo `main.py` ở thư mục gốc dự án:
+
+```python
+from flask import Flask, render_template
+import markdown
+
+app = Flask(__name__)
+```
+
+Định nghĩa route trang chủ:
+
+```python
+@app.route('/')
+def home():
+    return render_template('index.html')
+```
+
+Định nghĩa route cho từng bài viết:
+
+```python
+@app.route('/posts/<path:path>')
+def post(path):
+    with open(f'posts/{path}.md', 'r') as file:
+        content = file.read()
+        html = markdown.markdown(content)
+        return render_template('post.html', content=html)
+```
+
+Tạo thư mục `templates` và hai file sau. `index.html`:
+
+```html
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>My Blog</title>
+  </head>
+  <body>
+    <h1>My Blog</h1>
+    {% for post in posts %}
+    <h2><a href="/posts/{{ post }}">{{ post }}</a></h2>
+    {% endfor %}
+  </body>
+</html>
+```
+
+`post.html`:
+
+```html
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>{{ title }}</title>
+  </head>
+  <body>
+    <h1>{{ title }}</h1>
+    <div>{{ content|safe }}</div>
+  </body>
+</html>
+```
+
+Thay định nghĩa `home` trước đó bằng đoạn sau để liệt kê bài viết:
+
+```python
+@app.route('/')
+def home():
+    posts = []
+    for file in os.listdir('posts'):
+        if file.endswith('.md'):
+            title = file[:-3]
+            posts.append(title)
+    return render_template('index.html', posts=posts)
+```
+
+## Thêm bài viết Markdown
+
+Tạo thư mục `posts`, rồi tạo file `hello.md`:
+
+```markdown
+# Hello
+
+This is my first blog post
+
+### Heading level 3
+
+#### Heading level 4
+
+##### Heading level 5
+
+###### Heading level 6
+
+I just love **bold text**.
+```
+
+Nguồn đề xuất chạy:
+
+```bash
+python main.py
+```
+
+Tuy nhiên các đoạn nguồn chưa có `app.run()`, nên lệnh trên tự nó không khởi động server. Sau khi bổ sung các phần còn thiếu, bạn có thể chạy lab bằng `flask --app main run`.
+
+Kết quả terminal minh họa trong nguồn:
+
+```bash
+ python main.py                                                                                                                * Serving Flask app 'main'                                                                                                     * Debug mode: on                                                                                                              WARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.
+ * Running on http://127.0.0.1:5000
+Press CTRL+C to quit
+ * Restarting with stat
+ * Debugger is active!
+```
+
+Mở `http://127.0.0.1:5000` trong trình duyệt để xem trang chủ. Địa chỉ `127.0.0.0` được nêu ở cuối bài gốc là lỗi ghi địa chỉ so với output.
+
+![Trang chủ blog](/static/images/90-ngay-devops-v2/day48-1.png)
+
+Chọn bài `hello` để xem nội dung:
+
+![Bài viết hello](/static/images/90-ngay-devops-v2/day48-2.png)
+
+## Tóm tắt
+
+Chúng ta đã xem cấu trúc một blog Flask đơn giản, cách đưa nội dung Markdown vào template và những phần cần bổ sung trước khi chạy. Tiếp theo, bạn có thể đọc [Ngày 49](https://vntechies.dev/courses/90-ngay-devops-v2/ngay-49-tong-quan-aws-cloud).
+
+> Bài viết được chuyển ngữ từ [Day 48 — 90DaysOfDevOps 2023](https://github.com/MichaelCade/90DaysOfDevOps/blob/main/2023/day48.md), thuộc dự án 90DaysOfDevOps; ghi công Michael Cade và các cộng tác viên. Bản tiếng Việt có hiệu đính, bổ sung ghi chú và được chia sẻ theo giấy phép [Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International](https://creativecommons.org/licenses/by-nc-sa/4.0/). Các ảnh minh họa được lấy từ bài gốc.

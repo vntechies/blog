@@ -1,0 +1,164 @@
+---
+title: 'Ngày 66 - High availability và disaster recovery'
+images: ['/static/images/ogps/90daysofdevopsv2d66.png']
+summary: 'Tìm hiểu RTO, RPO, replication và lab PostgreSQL primary/standby.'
+date: '2026-12-03'
+index: 66
+chapter: 'Tuần 10'
+---
+
+<TOCInline toc={props.toc} asDisclosure />
+
+## High availability và disaster recovery
+
+Sau [backup và restore](https://vntechies.dev/courses/90-ngay-devops-v2/ngay-65-backup-va-restore-database), chúng ta xem high availability (HA) và disaster recovery (DR). HA hướng tới duy trì hoặc nhanh chóng khôi phục dịch vụ khi một thành phần gặp lỗi; DR chuẩn bị phục hồi sau sự cố lớn như mất site. Phạm vi và thời gian thực tế phụ thuộc thiết kế và thử nghiệm.
+
+## RTO, RPO và standby
+
+- **RTO:** thời gian gián đoạn tối đa có thể chấp nhận sau sự cố.
+- **RPO:** mức mất dữ liệu tối đa có thể chấp nhận, thường biểu diễn bằng khoảng thời gian.
+
+Backup có thể là một phần của DR, nhưng cần kiểm tra liệu việc tìm backup, restore và đưa ứng dụng hoạt động có đáp ứng RTO/RPO hay không.
+
+Một warm standby ở site khác có thể nhận thay đổi bằng log shipping: restore bản gốc rồi chuyển và áp dụng các log tiếp theo. Khi site chính gặp sự cố, standby được đưa online và ứng dụng chuyển kết nối. Tần suất chuyển log và độ trễ ảnh hưởng lượng dữ liệu có thể mất.
+
+Replication bất đồng bộ cũng có thể tạo standby: primary không đợi xác nhận từ standby trước khi hoàn tất commit, vì vậy standby có thể bị trễ. Độ trễ phụ thuộc mạng, tải và tốc độ xử lý. Replication đồng bộ chờ xác nhận theo cấu hình, đổi lại độ trễ commit có thể tăng. HA không mặc định là failover tức thời hoặc không mất dữ liệu; các đảm bảo phụ thuộc chế độ xác nhận, số replica, quorum, failover và điều kiện lỗi.
+
+## Lab replication PostgreSQL
+
+Bài gốc tạo primary và standby, **không** cấu hình automatic failover. PostgreSQL cần giải pháp bên ngoài hoặc quy trình quản trị để tự động chuyển đổi; xem [tài liệu failover](https://www.postgresql.org/docs/current/warm-standby-failover.html).
+
+> **Bối cảnh lab:** Lệnh và credential dưới đây là ví dụ nguồn. Không dùng `trust`, mật khẩu công khai hoặc thư mục chia sẻ này cho production. Các lệnh `docker run` nhiều dòng trong nguồn thiếu ký tự nối dòng; thêm cú pháp phù hợp với shell trước khi chạy. Kiểm tra địa chỉ mạng thực tế, quyền file, phiên bản image và bảo vệ backup.
+
+Tạo mạng bridge:
+
+```text
+docker network create postgres
+```
+
+Tạo primary:
+
+```text
+docker run -d
+--publish 5432:5432
+--network=postgres
+--volume C:\temp\base:/postgres/archive/base
+--env POSTGRES_PASSWORD=Testing1122
+--name demo-container
+ghcr.io/dbafromthecold/demo-postgres
+```
+
+`--network` kết nối tới bridge; volume ánh xạ thư mục host chứa base backup. Ví dụ dùng đường dẫn Windows `C:\temp\base`; thay bằng đường dẫn phù hợp với máy của bạn.
+
+Vào container và mở `pg_hba.conf`:
+
+```text
+docker exec -it -u postgres demo-container bash
+```
+
+```text
+vim $PGDATA/pg_hba.conf
+```
+
+Nguồn thêm:
+
+```text
+# TYPE  DATABASE        USER            ADDRESS                 METHOD
+host    replication     replicator      172.18.0.1/24           trust
+```
+
+`trust` bỏ qua kiểm tra mật khẩu cho kết nối khớp quy tắc; chỉ dùng trong lab cô lập. CIDR trong nguồn là ví dụ, cần kiểm tra network Docker thực tế.
+
+Tạo replication user và slot, sau đó kiểm tra slot:
+
+```text
+CREATE USER replicator WITH REPLICATION ENCRYPTED PASSWORD 'Testing1122';
+```
+
+```text
+SELECT * FROM pg_create_physical_replication_slot('replication_slot_slave1');
+```
+
+```text
+SELECT * FROM pg_replication_slots;
+```
+
+![Replication slot](/static/images/90-ngay-devops-v2/day66-1.png)
+
+Replication slot giúp primary giữ WAL cần cho standby, nhưng không bảo đảm standby luôn cập nhật. Slot bị bỏ quên hoặc standby bị trễ có thể làm WAL tích lũy, nên cần giám sát dung lượng.
+
+Tạo base backup:
+
+```text
+pg_basebackup -D /postgres/archive/base -S replication_slot_slave1 -X stream -U replicator -Fp -R
+```
+
+`-D` chỉ thư mục đích, `-S` chọn slot, `-X stream` stream WAL trong backup, `-U` chọn user, `-Fp` dùng plain format và `-R` tạo cấu hình standby. Xem [pg_basebackup](https://www.postgresql.org/docs/current/app-pgbasebackup.html).
+
+Tạo secondary, ánh xạ port host 5433 và thư mục base backup làm data directory:
+
+```text
+docker run -d
+--publish 5433:5432
+--network=postgres
+--volume C:\temp\base:/var/lib/postgresql/data
+--env POSTGRES_PASSWORD=Testing1122
+--name demo-container2
+ghcr.io/dbafromthecold/demo-postgres
+```
+
+Vào secondary và mở cấu hình:
+
+```text
+docker exec -it -u postgres demo-container2 bash
+```
+
+```text
+vim $PGDATA/postgresql.auto.conf
+```
+
+Nguồn thay `primary_conninfo` bằng:
+
+```text
+primary_conninfo = 'host=demo-container port=5432 user=replicator password=Testing1122'
+```
+
+Bảo vệ credential và dùng phương thức xác thực phù hợp. Restart cả hai container:
+
+```text
+docker container restart demo-container demo-container2
+```
+
+Trên primary, tạo bảng và import dữ liệu lab:
+
+```text
+CREATE TABLE test_table (
+  id smallint,
+  first_name VARCHAR(50),
+  last_name VARCHAR(50),
+  dob DATE,
+  email VARCHAR(255),
+  CONSTRAINT test_table_pkey PRIMARY KEY (id)
+)
+
+COPY test_table(id,first_name, last_name, dob, email)
+FROM '/dvdrental/test_data.csv'
+DELIMITER ','
+CSV HEADER;
+```
+
+Kết nối secondary qua port 5433 và kiểm tra:
+
+```text
+SELECT * FROM test_table
+```
+
+![Dữ liệu trên standby](/static/images/90-ngay-devops-v2/day66-2.png)
+
+Ví dụ nguồn chứng minh replication, chưa cấu hình synchronous standby hoặc automatic failover; không nên diễn giải đây là minh chứng HA không mất dữ liệu. Lab chưa được chạy lại trong bản dịch.
+
+## Tóm tắt
+
+Chúng ta đã phân biệt HA, DR, RTO và RPO, rồi xem cách tạo standby PostgreSQL. Tiếp theo là [Ngày 67](https://vntechies.dev/courses/90-ngay-devops-v2/ngay-67-toi-uu-hieu-nang-database) về tối ưu hiệu năng.
+
+> Bài viết được chuyển ngữ từ [Day 66 — 90DaysOfDevOps 2023](https://github.com/MichaelCade/90DaysOfDevOps/blob/main/2023/day66.md), của Andrew Pruski, Taylor Riggan và dự án 90DaysOfDevOps; ghi công Michael Cade và các cộng tác viên. Bản tiếng Việt có hiệu đính, bổ sung ghi chú và được chia sẻ theo giấy phép [Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International](https://creativecommons.org/licenses/by-nc-sa/4.0/). Các ảnh minh họa được lấy từ bài gốc.

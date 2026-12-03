@@ -1,0 +1,69 @@
+---
+title: 'Ngày 50 - Tạo tài khoản AWS và cảnh báo chi phí'
+images: ['/static/images/ogps/90daysofdevopsv2d50.png']
+summary: 'Các bước đăng ký AWS, thiết lập cảnh báo chi phí và bảo vệ tài khoản.'
+date: '2026-12-03'
+index: 50
+chapter: 'Tuần 8'
+---
+
+<TOCInline toc={props.toc} asDisclosure />
+
+## Tạo tài khoản AWS
+
+Sau [Ngày 49](https://vntechies.dev/courses/90-ngay-devops-v2/ngay-49-tong-quan-aws-cloud), chúng ta xem quy trình đăng ký tài khoản và thiết lập cảnh báo chi phí.
+
+> **Bối cảnh năm 2023:** Ảnh và các bước dưới đây phản ánh giao diện trong bài gốc. Chính sách Free Tier và điều kiện ưu đãi có thể thay đổi; không phải mọi dịch vụ hoặc mức sử dụng đều miễn phí. Hãy kiểm tra [AWS Free Tier](https://aws.amazon.com/free/) và giá hiện hành trước khi tạo tài nguyên. Cảnh báo chi phí không tự động ngăn phát sinh phí.
+
+## Bước 1: Truy cập AWS
+
+Truy cập [trang AWS](https://aws.amazon.com) và chọn tạo tài khoản AWS.
+
+![Trang AWS](/static/images/90-ngay-devops-v2/day50-1.png)
+
+## Bước 2: Đăng ký
+
+Nếu đã có tài khoản, bạn có thể đăng nhập. Nếu chưa, cung cấp email và tên tài khoản, sau đó xác minh email bằng mã nhận được.
+
+![Bắt đầu đăng ký](/static/images/90-ngay-devops-v2/day50-2.png)
+
+![Xác minh email](/static/images/90-ngay-devops-v2/day50-3.png)
+
+## Bước 3: Cung cấp thông tin
+
+Làm theo giao diện để đặt mật khẩu, cung cấp tên, thông tin công ty và số điện thoại khi được yêu cầu.
+
+![Thiết lập mật khẩu](/static/images/90-ngay-devops-v2/day50-5.png)
+
+![Thông tin liên hệ](/static/images/90-ngay-devops-v2/day50-4.png)
+
+## Bước 4: Thông tin thanh toán và xác minh
+
+AWS có thể yêu cầu thông tin thanh toán và xác minh danh tính qua điện thoại. Kiểm tra điều khoản và hạn mức miễn phí áp dụng cho tài khoản trước khi tiếp tục.
+
+![Thông tin thanh toán](/static/images/90-ngay-devops-v2/day50-6.png)
+
+![Xác minh danh tính](/static/images/90-ngay-devops-v2/day50-7.png)
+
+## Bước 5: Chọn gói hỗ trợ
+
+Bài gốc chọn gói Basic support miễn phí rồi hoàn tất đăng ký. Kiểm tra lựa chọn và mức phí đang hiển thị tại thời điểm đăng ký.
+
+![Chọn hỗ trợ](/static/images/90-ngay-devops-v2/day50-8.png)
+
+## Các bước tiếp theo
+
+1. [Tạo cảnh báo chi phí](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/monitor_estimated_charges_with_cloudwatch.html) và theo dõi chi phí thường xuyên.
+2. [Bật MFA cho root user](https://docs.aws.amazon.com/accounts/latest/reference/root-user-mfa.html).
+3. Dùng danh tính riêng cho công việc thường ngày và chỉ dùng root khi tác vụ bắt buộc. Nguồn hướng dẫn [tạo IAM user](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_users_create.html); hãy xem hướng dẫn AWS hiện hành để chọn cơ chế truy cập phù hợp, ưu tiên danh tính liên kết và credential tạm thời khi thích hợp.
+
+## Tài liệu tham khảo
+
+- [Create your free AWS account](https://youtu.be/uZT8dA3G-S4)
+- [Generate credentials, budget, and billing alarms via CLI](https://youtu.be/OdUnNuKylHg)
+
+## Tóm tắt
+
+Chúng ta đã xem các bước đăng ký AWS, tạo cảnh báo chi phí và bảo vệ tài khoản. Tiếp theo là [Ngày 51](https://vntechies.dev/courses/90-ngay-devops-v2/ngay-51-iac-va-cloudformation).
+
+> Bài viết được chuyển ngữ từ [Day 50 — 90DaysOfDevOps 2023](https://github.com/MichaelCade/90DaysOfDevOps/blob/main/2023/day50.md), thuộc dự án 90DaysOfDevOps; ghi công Michael Cade và các cộng tác viên. Bản tiếng Việt có hiệu đính, bổ sung ghi chú và được chia sẻ theo giấy phép [Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International](https://creativecommons.org/licenses/by-nc-sa/4.0/). Các ảnh minh họa được lấy từ bài gốc.

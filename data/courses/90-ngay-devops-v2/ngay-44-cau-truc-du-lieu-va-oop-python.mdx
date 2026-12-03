@@ -1,0 +1,136 @@
+---
+title: 'Ngày 44 - Cấu trúc dữ liệu và OOP trong Python'
+images: ['/static/images/ogps/90daysofdevopsv2d44.png']
+summary: 'Tìm hiểu list, tuple, dictionary, set và các khái niệm hướng đối tượng trong Python.'
+date: '2026-12-03'
+index: 44
+chapter: 'Tuần 7'
+---
+
+<TOCInline toc={props.toc} asDisclosure />
+
+## Cấu trúc dữ liệu và lập trình hướng đối tượng
+
+Sau khi tìm hiểu [vòng lặp, hàm và module](https://vntechies.dev/courses/90-ngay-devops-v2/ngay-43-vong-lap-ham-module-python), chúng ta tiếp tục với cấu trúc dữ liệu và lập trình hướng đối tượng (OOP) trong Python.
+
+## Cấu trúc dữ liệu
+
+### List
+
+List lưu nhiều phần tử, kể cả các list khác. Bạn có thể truy cập phần tử theo chỉ số và thêm, xóa hoặc thay đổi phần tử vì list có thể thay đổi (mutable):
+
+```python
+thislist = ["apple", "banana", "orange"]
+print(thislist[0]) # OUTPUT apple
+print(thislist[2]) # OUTPUT orange
+```
+
+### Tuple
+
+Tuple tương tự list nhưng bản thân tuple không thể thay đổi sau khi tạo. Dấu ngoặc đơn thường được dùng để code dễ đọc hơn:
+
+```python
+my_tuple = (1, 2, [4, 5])
+print(my_tuple[0])   # OUTPUT 1
+print(my_tuple[2])   # OUTPUT "three"
+print(my_tuple[3][0]) # OUTPUT 4
+```
+
+> **Hiệu đính ví dụ nguồn:** `my_tuple[2]` trả về `[4, 5]`, còn `my_tuple[3]` gây `IndexError` vì tuple chỉ có ba phần tử. Để lấy số `4`, dùng `my_tuple[2][0]`. Tuple không thể thay phần tử của nó, nhưng list nằm bên trong tuple vẫn có thể thay đổi.
+
+### Dictionary
+
+Dictionary lưu các cặp key-value. Key phải duy nhất và có thể băm (hashable), ví dụ string hoặc số; value có thể thuộc nhiều kiểu. Bạn có thể thêm, xóa và thay đổi các cặp:
+
+```python
+my_dict = {"name": "Rishab", "project": "90DaysOfDevOps", "country": "Canada"}
+print(my_dict["name"])   # OUTPUT "Rishab"
+print(my_dict["project"])   # OUTPUT "90DaysOfDevOps"
+print(my_dict["country"])  # OUTPUT "Canada"
+```
+
+### Set
+
+Set lưu các phần tử duy nhất và hỗ trợ các phép hợp, giao và hiệu. Set có thể thêm hoặc xóa phần tử, còn mỗi phần tử cần có thể băm:
+
+```python
+my_set = {1, 2, 3, 4, 5}
+other_set = {3, 4, 5, 6, 7}
+print(my_set.union(other_set))  # {1, 2, 3, 4, 5, 6, 7}
+print(my_set.intersection(other_set)) # {3, 4, 5}
+print(my_set.difference(other_set))  # {1, 2}
+```
+
+Thứ tự hiển thị các phần tử của set không nên được xem là cố định.
+
+## Lập trình hướng đối tượng
+
+OOP giúp tổ chức code thành các thành phần có thể tái sử dụng. Chúng ta xem ba khái niệm: class, kế thừa và đa hình.
+
+### Class
+
+Class là khuôn mẫu tạo object, xác định thuộc tính và phương thức của object. Dùng từ khóa `class` để định nghĩa class và gọi constructor để tạo object:
+
+```python
+class Person:
+    def __init__(self, name, country):
+        self.name = name
+        self.country = country
+person = Person("Rishab", "Canada")
+print(person.name)   # OUTPUT "Alice"
+print(person.country)    # OUTPUT "Canada"
+```
+
+> **Hiệu đính:** `person.name` trong ví dụ trả về `Rishab`, không phải `Alice` như chú thích nguồn.
+
+### Kế thừa
+
+Một class con (subclass) kế thừa thuộc tính và phương thức từ class cha (superclass), đồng thời có thể mở rộng hoặc ghi đè chúng:
+
+```python
+class Student(Person):
+    def __init__(self, name, country, major):
+        super().__init__(name, country)
+        self.major = major
+
+student = Student("Rishab", "Canada", "Computer Science")
+print(student.name)   # OUTPUT "Rishab"
+print(student.country)    # OUTPUT "Canada"
+print(student.major)  # OUTPUT "Computer Science"
+```
+
+Ví dụ này dùng class `Person` đã định nghĩa ở trên.
+
+### Đa hình
+
+Đa hình cho phép các object có hành vi khác nhau qua cùng một giao diện. Ví dụ, `Person` và `Student` cùng có phương thức `speak()`, nhưng `Student` ghi đè cách thực hiện:
+
+```python
+class Person:
+    def __init__(self, name, country):
+        self.name = name
+        self.country = country
+
+    def speak(self):
+        print("Hello, my name is {} and I am from {}.".format(self.name, self.country))
+
+class Student(Person):
+    def __init__(self, name, country, major):
+        super().__init__(name, country)
+        self.major = major
+
+    def speak(self):
+        print("Hello, my name is {} and I am a {} major.".format(self.name, self.major))
+
+person = Person("Rishab", "Canada")
+student = Student("John", "Canada", "Computer Science")
+
+person.speak()   # "Hello, my name is Rishab and I am from Canada."
+student.speak()  # "Hello, my name is John and I am a Computer Science major."
+```
+
+## Tóm tắt
+
+Chúng ta đã xem bốn cấu trúc dữ liệu thông dụng và các khái niệm class, kế thừa và đa hình. Tiếp theo, bạn có thể đọc [Ngày 45](https://vntechies.dev/courses/90-ngay-devops-v2/ngay-45-debug-test-regex-python).
+
+> Bài viết được chuyển ngữ từ [Day 44 — 90DaysOfDevOps 2023](https://github.com/MichaelCade/90DaysOfDevOps/blob/main/2023/day44.md), thuộc dự án 90DaysOfDevOps; ghi công Michael Cade và các cộng tác viên. Bản tiếng Việt có hiệu đính, bổ sung ghi chú và được chia sẻ theo giấy phép [Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International](https://creativecommons.org/licenses/by-nc-sa/4.0/).

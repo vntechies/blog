@@ -1,0 +1,172 @@
+---
+title: 'Ngày 68 - Bảo mật database'
+images: ['/static/images/ogps/90daysofdevopsv2d68.png']
+summary: 'Quản lý quyền truy cập, bảo vệ dữ liệu và tìm hiểu pgcrypto trong PostgreSQL.'
+date: '2026-12-03'
+index: 68
+chapter: 'Tuần 10'
+---
+
+<TOCInline toc={props.toc} asDisclosure />
+
+## Bảo mật database
+
+Sau [Ngày 67](https://vntechies.dev/courses/90-ngay-devops-v2/ngay-67-toi-uu-hieu-nang-database), chúng ta xem quyền truy cập tại lớp server, database và dữ liệu. Mục tiêu là cấp đúng quyền cần thiết và giảm phạm vi ảnh hưởng khi một danh tính bị lộ.
+
+## Bảo mật server và database
+
+Xác định ai cần quyền quản trị server và ai cần quyền trên database; không mặc định cấp quyền rộng chỉ vì thuận tiện. Tài khoản chạy database service nên có quyền tối thiểu cần thiết, được tách biệt và giám sát. Quyền quản trị hệ điều hành vẫn rất nhạy cảm: tùy hệ thống, người quản trị host có thể đọc file hoặc can thiệp tiến trình database, nên không thể giả định tách quyền database là đủ để ngăn mọi truy cập từ host.
+
+Cấp cho ứng dụng, công cụ báo cáo và monitoring đúng database, bảng và thao tác cần thiết. Xem xét danh tính, vòng đời credential và các quyền thừa.
+
+## Lab role PostgreSQL
+
+Khởi chạy container mẫu:
+
+```text
+docker run -d \
+--publish 5432:5432 \
+--env POSTGRES_PASSWORD=Testing1122 \
+--name demo-container \
+ghcr.io/dbafromthecold/demo-postgres
+```
+
+Kết nối qua pgAdmin, xem user:
+
+```text
+SELECT usename FROM pg_user;
+```
+
+![User ban đầu](/static/images/90-ngay-devops-v2/day68-1.png)
+
+Tạo user lab:
+
+```text
+CREATE USER test_user WITH PASSWORD 'Testing1122'
+```
+
+```text
+SELECT usename FROM pg_user;
+```
+
+![User mới](/static/images/90-ngay-devops-v2/day68-2.png)
+
+Xem danh sách role trong ví dụ:
+
+```text
+
+SELECT groname FROM pg_group;
+```
+
+![Role có sẵn](/static/images/90-ngay-devops-v2/day68-3.png)
+
+Xem [predefined roles](https://www.postgresql.org/docs/current/predefined-roles.html). Nguồn cấp role đọc rộng để minh họa:
+
+```text
+GRANT pg_read_all_data TO test_user;
+```
+
+Role `pg_read_all_data` có phạm vi rộng trên các bảng, view và sequence; không nên cấp mặc định nếu ứng dụng chỉ cần một phần dữ liệu. Quyền kết nối và row-level security cũng cần xem xét riêng.
+
+Đăng nhập bằng user lab và thử đọc:
+
+```text
+SELECT * FROM actor
+```
+
+![Kết quả SELECT](/static/images/90-ngay-devops-v2/day68-4.png)
+
+Sau đó thử ghi:
+
+```text
+UPDATE actor SET last_name = 'TEST'
+```
+
+![Lỗi UPDATE](/static/images/90-ngay-devops-v2/day68-5.png)
+
+Trong ví dụ, UPDATE bị từ chối do thiếu quyền ghi. Không thử câu lệnh cập nhật toàn bộ bảng trên dữ liệu thật.
+
+## Mã hóa dữ liệu
+
+Cân nhắc bảo vệ dữ liệu khi lưu, truyền và sao lưu, cùng quản lý khóa và quyền truy cập. Mã hóa không thay thế kiểm soát quyền; nếu attacker có cả quyền dùng khóa, dữ liệu vẫn có thể bị lộ. Chi phí hiệu năng và phạm vi bảo vệ tùy giải pháp.
+
+> **Hiệu đính quan trọng:** Mật khẩu đăng nhập của người dùng thường cần được lưu bằng hàm băm mật khẩu thích hợp, có salt và chi phí tính toán phù hợp, thay vì mã hóa có thể giải mã như ví dụ nguồn. Ví dụ sau chỉ minh họa mã hóa dữ liệu, không phải thiết kế lưu mật khẩu.
+
+## Lab pgcrypto
+
+Nguồn khởi chạy lại image:
+
+```text
+docker run -d
+--publish 5432:5432
+--env POSTGRES_PASSWORD=Testing1122
+--name demo-container
+ghcr.io/dbafromthecold/demo-postgres:latest
+```
+
+Lệnh nhiều dòng trong nguồn thiếu ký tự nối dòng; thêm cú pháp phù hợp với shell. Chỉ dùng credential minh họa trên môi trường cô lập.
+
+Cài [pgcrypto](https://www.postgresql.org/docs/current/pgcrypto.html):
+
+```text
+CREATE EXTENSION pgcrypto;
+```
+
+Tạo bảng và import CSV:
+
+```text
+CREATE TABLE test_table (
+  id smallint,
+  first_name VARCHAR(50),
+  last_name VARCHAR(50),
+  dob DATE,
+  email VARCHAR(255),
+  passwd VARCHAR(255),
+  CONSTRAINT test_table_pkey PRIMARY KEY (id)
+)
+```
+
+```text
+COPY test_table(id,first_name, last_name, dob, email)
+FROM '/dvdrental/test_data.csv'
+DELIMITER ','
+CSV HEADER;
+```
+
+Nguồn minh họa `pgp_sym_encrypt`:
+
+```text
+UPDATE test_table
+SET passwd = (pgp_sym_encrypt('Testing1122', ‘ENCRYPTIONPWD’))
+WHERE first_name = 'Andrew';
+
+UPDATE test_table
+SET passwd = (pgp_sym_encrypt('Testing3344', ‘ENCRYPTIONPWD’))
+WHERE first_name = 'Taylor';
+```
+
+> **Hiệu đính:** Các dấu nháy cong quanh key phải đổi thành nháy đơn thẳng. `pgp_sym_encrypt` trả về `bytea`; nên thiết kế cột chứa ciphertext với kiểu `bytea`, thay vì dựa vào `VARCHAR(255)` trong ví dụ. Không đặt khóa thật trực tiếp trong SQL hoặc log; quản lý khóa tách biệt và bảo vệ kênh kết nối.
+
+Truy vấn dữ liệu:
+
+```text
+SELECT first_name, last_name, passwd FROM test_table
+```
+
+![Giá trị mã hóa](/static/images/90-ngay-devops-v2/day68-6.png)
+
+Nguồn giải mã bằng khóa minh họa:
+
+```text
+SELECT first_name, last_name, pgp_sym_decrypt(passwd::bytea, 'ENCRYPTIONPWD') FROM test_table
+```
+
+![Giá trị giải mã](/static/images/90-ngay-devops-v2/day68-7.png)
+
+Xem thêm [các lựa chọn mã hóa PostgreSQL](https://www.postgresql.org/docs/current/encryption-options.html). Lab này chưa được chạy lại trong bản dịch.
+
+## Tóm tắt
+
+Chúng ta đã xem quyền tối thiểu cho server và database, role PostgreSQL và các lớp bảo vệ dữ liệu. Tiếp theo là [Ngày 69](https://vntechies.dev/courses/90-ngay-devops-v2/ngay-69-monitoring-va-troubleshooting-database) về monitoring và troubleshooting.
+
+> Bài viết được chuyển ngữ từ [Day 68 — 90DaysOfDevOps 2023](https://github.com/MichaelCade/90DaysOfDevOps/blob/main/2023/day68.md), của Andrew Pruski, Taylor Riggan và dự án 90DaysOfDevOps; ghi công Michael Cade và các cộng tác viên. Bản tiếng Việt có hiệu đính, bổ sung ghi chú và được chia sẻ theo giấy phép [Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International](https://creativecommons.org/licenses/by-nc-sa/4.0/). Các ảnh minh họa được lấy từ bài gốc.

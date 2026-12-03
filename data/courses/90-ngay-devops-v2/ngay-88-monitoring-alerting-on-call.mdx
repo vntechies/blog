@@ -1,0 +1,34 @@
+---
+title: 'Ngày 88 - Monitoring, alerting và on-call'
+images: ['/static/images/ogps/90daysofdevopsv2d88.png']
+summary: 'Thiết kế cảnh báo và lịch on-call theo nhu cầu người dùng và sức khỏe nhóm.'
+date: '2026-12-03'
+index: 88
+chapter: 'Tuần 13'
+---
+
+<TOCInline toc={props.toc} asDisclosure />
+
+## Monitoring, alerting và on-call
+
+Sau [Ngày 87](https://vntechies.dev/courses/90-ngay-devops-v2/ngay-87-trien-khai-khong-gian-doan), chúng ta xem cách phát hiện và phản ứng khi hệ thống gặp sự cố. Không có hệ thống hoàn toàn không lỗi; quy trình rõ ràng giúp nhóm xử lý bình tĩnh và học hỏi sau sự cố.
+
+## On-call
+
+Người on-call nhận cảnh báo, đánh giá tác động, chẩn đoán và phối hợp khôi phục. Mức hỗ trợ cần phù hợp kỳ vọng của người dùng. Một ứng dụng nội bộ chỉ dùng vào cuối tháng có thể có nhu cầu khác với hệ thống thanh toán hoạt động liên tục và ảnh hưởng hàng nghìn giao dịch.
+
+## Cảnh báo hữu ích
+
+Alert có thể dựa trên lỗi, timeout, traffic, HTTP status hoặc queue depth. Nó giúp phát hiện vấn đề và có thể kích hoạt quy trình xử lý hoặc scale. Nhưng quá nhiều cảnh báo sai hoặc không cần hành động sẽ gây alert fatigue và làm nhóm bỏ sót sự cố thực sự.
+
+Hãy chọn ngưỡng có ý nghĩa, người nhận, quy trình escalation và tài liệu xử lý; thường xuyên rà soát và điều chỉnh theo trải nghiệm vận hành. Không phải mọi mã 4xx đều là sự cố cần đánh thức người on-call.
+
+## Chi phí của on-call
+
+Lịch trực liên tục, thời gian phản hồi ngắn và việc bị gọi lúc nửa đêm có chi phí đối với cuộc sống và sức khỏe của nhóm. Nếu hệ thống cho phép, chọn thời gian phản hồi và khung cảnh báo phù hợp. Khi cần trực 24/7, đảm bảo phân công công bằng, hỗ trợ và theo dõi dấu hiệu quá tải hoặc burnout.
+
+## Tóm tắt
+
+Chúng ta đã xem cách cân bằng nhu cầu phát hiện sự cố, quy trình phản ứng và sức khỏe đội ngũ. Tiếp theo là [Ngày 89](https://vntechies.dev/courses/90-ngay-devops-v2/ngay-89-blameless-postmortem) về postmortem.
+
+> Bài viết được chuyển ngữ từ [Day 88 — 90DaysOfDevOps 2023](https://github.com/MichaelCade/90DaysOfDevOps/blob/main/2023/day88.md), thuộc dự án 90DaysOfDevOps; ghi công Michael Cade và các cộng tác viên. Bản tiếng Việt có hiệu đính, bổ sung ghi chú và được chia sẻ theo giấy phép [Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International](https://creativecommons.org/licenses/by-nc-sa/4.0/).

@@ -1,0 +1,304 @@
+---
+title: 'Ngày 58 - Cài đặt OpenShift trên VMware vSphere'
+images: ['/static/images/ogps/90daysofdevopsv2d58.png']
+summary: 'Thực hành quy trình cài đặt OpenShift trên vSphere và truy cập cluster.'
+date: '2026-12-03'
+index: 58
+chapter: 'Tuần 9'
+---
+
+<TOCInline toc={props.toc} asDisclosure />
+
+## Cài đặt OpenShift trên vSphere
+
+Sau khi tìm hiểu các phương pháp cài đặt ở [Ngày 57](https://vntechies.dev/courses/90-ngay-devops-v2/ngay-57-kien-truc-va-cai-dat-openshift), chúng ta xem ví dụ IPI trên VMware vSphere. Installer cấp phát hạ tầng trong quá trình triển khai, đồng thời cho phép tùy chỉnh cấu hình cluster.
+
+> **Bối cảnh năm 2023:** Bài gốc dùng OpenShift 4.12.6; giao diện, schema và điều kiện hỗ trợ có thể đã thay đổi. Đây là hướng dẫn theo nguồn, chưa được chạy lại. Kiểm tra tài liệu cho phiên bản và môi trường của bạn trước khi thực hành. Các credential và địa chỉ trong ví dụ là dữ liệu của bài gốc, không dùng cho môi trường thật.
+
+## Chuẩn bị
+
+Bạn cần jump host chạy installer, quyền quản lý DNS cho mạng cluster, pull secret từ Red Hat Cloud Console, SSH key và quyền vCenter phù hợp. Bài gốc đề cập thời hạn dùng thử 60 ngày; kiểm tra điều kiện hiện hành trước khi đăng ký.
+
+### Jump host
+
+Ví dụ dùng Ubuntu Server và OpenShift installer/client 4.12.6 từ [trang tải client](https://mirror.openshift.com/pub/openshift-v4/clients/ocp/).
+
+![Tải OpenShift client](/static/images/90-ngay-devops-v2/day58-1.jpg)
+
+Nguồn giải nén và sao chép các binary như sau:
+
+```text
+tar -zxvf openshift-client-linux.tar.gz
+tar -zxvf openshift-install-linux.tar.gz
+
+sudo cp openshift-install /usr/bin/local/openshift-install
+sudo cp oc /usr/bin/local/oc
+sudo cp kubectl /usr/bin/local/kubectl
+```
+
+> **Hiệu đính:** Đường dẫn `/usr/bin/local` trong nguồn thường không phải vị trí chuẩn; trên Ubuntu thông thường dùng `/usr/local/bin` và bảo đảm thư mục nằm trong `PATH`. Kiểm tra quyền và hệ điều hành của jump host trước khi thực hiện.
+
+Tạo hoặc chuẩn bị SSH key, ví dụ bằng `ssh-keygen`. Tải chứng chỉ gốc đáng tin cậy từ vCenter:
+
+```text
+curl -O https://{vCenter_FQDN}/certs/download.zip
+```
+
+Giải nén rồi nhập vào trust store theo hướng dẫn nguồn:
+
+```text
+unzip download.zip
+cp certs/win/* /usr/local/share/ca-certificates
+update-ca-certificates
+```
+
+Kiểm tra định dạng chứng chỉ và quyền ghi cho hệ điều hành của bạn; lệnh cập nhật trust store có thể cần quyền quản trị. Tác giả cũng cung cấp [PowerCLI script tạo role vCenter](https://github.com/saintdle/PowerCLI/blob/master/Create_vCenter_OpenShift_Install_Role.ps1); hãy đối chiếu quyền cần thiết với tài liệu phiên bản đang dùng.
+
+### DNS và tài nguyên tối thiểu
+
+Nguồn đưa ra các tên DNS mẫu:
+
+```text
+    {clusterID}.{domain_name}
+        example: ocp412.veducate.local
+    *.apps.{clusterID}.{domain_name}
+        example: *.apps.ocp412.veducate.local
+```
+
+Trong phần wizard bên dưới, API được nêu là `api.{cluster_name}.{base_domain}` và ứng dụng dùng `*.apps.{cluster_name}.{base_domain}`. Xác minh đầy đủ bản ghi DNS và các yêu cầu VIP theo tài liệu cài đặt cho môi trường cụ thể; các dòng mẫu trên không phải danh sách đầy đủ.
+
+![Ví dụ bản ghi DNS](/static/images/90-ngay-devops-v2/day58-2.jpg)
+
+Bài gốc nêu cấu hình lab gồm:
+
+```text
+    1 Bootstrap
+        This machine is created automatically and deleted after the cluster build.
+    3 Control Plane
+    2 Compute Plane
+```
+
+Máy bootstrap được xóa sau khi cài đặt. Xem [yêu cầu tài nguyên tối thiểu của OpenShift 4.12](https://docs.openshift.com/container-platform/4.12/installing/installing_vsphere/installing-vsphere.html#installation-minimum-resource-requirements_installing-vsphere) và tài liệu hiện hành trước khi chọn số lượng và kích thước node.
+
+![Yêu cầu tài nguyên](/static/images/90-ngay-devops-v2/day58-3.jpg)
+
+## Dùng openshift-install
+
+Các lệnh chính được nguồn mô tả:
+
+- `openshift-install create cluster`: chạy wizard nếu chưa có cấu hình và triển khai cluster.
+- `openshift-install create install-config`: tạo `install-config.yaml` để xem và chỉnh trước khi cài đặt; `--dir` chỉ định thư mục.
+- `openshift-install create manifests`: tạo manifest để tùy chỉnh; một số tích hợp cần thêm YAML.
+- `create ignition-configs`: tạo asset Ignition cho các quy trình phù hợp như UPI; kiểm tra `--help` của phiên bản đang sử dụng.
+
+![Trợ giúp lệnh create](/static/images/90-ngay-devops-v2/day58-4.jpg)
+
+Với `create cluster`, tác giả chọn SSH key và platform vSphere, rồi cung cấp vCenter FQDN, username, password, datastore và mạng. Nếu chứng chỉ vCenter không được tin cậy, kết nối có thể lỗi.
+
+![Wizard tạo cluster](/static/images/90-ngay-devops-v2/day58-5.jpg)
+
+Khi nhập API VIP và ingress VIP, tác giả gặp [lỗi installer](https://github.com/openshift/installer/pull/6783) ở phiên bản đang dùng, giới hạn mạng nhập vào; xem thêm [ghi chú Red Hat](https://access.redhat.com/solutions/6994972).
+
+![Lỗi validation trong installer](/static/images/90-ngay-devops-v2/day58-6.jpg)
+
+Cách xử lý trong bài gốc là tạo `install-config.yaml`, sau đó sửa machine network và VIP phù hợp trước khi chạy `create cluster`. Đây là workaround cho phiên bản cụ thể, không mặc định áp dụng cho phiên bản hiện tại.
+
+![Tạo install-config](/static/images/90-ngay-devops-v2/day58-7.jpg)
+
+Sao lưu cấu hình an toàn nếu cần, vì installer có thể tiêu thụ file trong quá trình cài. File có thể chứa password và pull secret dạng rõ; hạn chế quyền truy cập và không đưa lên repository.
+
+![Cấu hình install-config](/static/images/90-ngay-devops-v2/day58-8.jpg)
+
+Nguồn chỉ ra machine network:
+
+```text
+  machineNetwork:
+  - cidr: 10.0.0.0/16
+```
+
+Và hai địa chỉ VIP trong phần platform:
+
+```text
+platform:
+  vsphere:
+    apiVIP: 192.168.200.192 <<<<<<< This is your api.{cluster_name}.{base_domain} DNS record
+    cluster: Cluster-1
+    folder: /vEducate-DC/vm/OpenShift/
+    datacenter: vEducate-DC
+    defaultDatastore: Datastore01
+    ingressVIP: 192.168.200.193 <<<<<<< This is your *.apps.{cluster_name}.{base_domain} DNS record
+```
+
+Các ký hiệu `<<<<<<<` ở trên chỉ là chú thích trong bài gốc, không phải YAML hợp lệ. Thay subnet và VIP bằng giá trị phù hợp với DNS và mạng của bạn. Dưới đây là cấu hình minh họa đầy đủ từ nguồn; nó còn chứa giá trị cũ và các thông số ví dụ không nhất quán, cần đối chiếu tài liệu trước khi dùng:
+
+```text
+apiVersion: v1
+baseDomain: veducate.local
+compute:
+- hyperthreading: Enabled
+  name: worker
+  replicas: 1
+  platform:
+    vsphere:
+      cpus: 8
+      coresPerSocket: 4
+      memoryMB: 16384
+      osDisk:
+        diskSizeGB: 120
+controlPlane:
+  hyperthreading: Enabled
+  name: master
+  replicas: 3
+  platform:
+    vsphere:
+      cpus: 8
+      coresPerSocket: 4
+      memoryMB: 16384
+      osDisk:
+        diskSizeGB: 120
+metadata:
+  creationTimestamp: null
+  name: ocp48
+networking:
+  clusterNetwork:
+  - cidr: 10.128.0.0/14
+    hostPrefix: 23
+  machineNetwork:
+  - cidr: 10.0.0.0/16
+  networkType: OpenShiftSDN
+  serviceNetwork:
+  - 172.30.0.0/16
+platform:
+  vsphere:
+    apiVIP: 192.168.200.192
+    cluster: Cluster-1
+    folder: /vEducate-DC/vm/OpenShift/
+    datacenter: vEducate-DC
+    defaultDatastore: Datastore01
+    ingressVIP: 192.168.200.193
+    network: "network_NW1"
+    password: Password@!
+    username: admin@veducate.local
+    vCenter: vcenter.veducate.local
+publish: External
+pullSecret: '{"auths":{"cloud.openshift.com":{"auth":"bxxxxxx==","email":"openshift@veducate.co.uk"},"registry.redhat.io":{"auth":"Nxxx=","email":"openshift@veducate.co.uk"}}}'
+sshKey: |
+  ssh-rsa AAAABxxxxxx openshift@veducate
+```
+
+Ví dụ cấu hình tài nguyên VM ở `compute` và `controlPlane`. Xem [các tùy chỉnh được hỗ trợ](https://github.com/openshift/installer/blob/master/docs/user/customization.md), đồng thời bảo đảm không thấp hơn yêu cầu tối thiểu.
+
+Sau khi chuẩn bị cấu hình, chạy `openshift-install create cluster`; `--log-level` điều chỉnh mức logging. Output ví dụ của nguồn:
+
+```text
+dean@dean [ ~/90days-ocp412 ]  # ./openshift-install create cluster
+INFO Consuming Install Config from target directory
+INFO Creating infrastructure resources...
+
+INFO Waiting up to 20m0s (until 9:52AM) for the Kubernetes API at https://api.90days-ocp.simon.local:6443...
+INFO API v1.25.4+18eadca up
+INFO Waiting up to 30m0s (until 10:04AM) for bootstrapping to complete...
+INFO Destroying the bootstrap resources...
+INFO Waiting up to 40m0s (until 10:30AM) for the cluster at https://api.90days-ocp.simon.local:6443 to initialize...
+INFO Checking to see if there is a route at openshift-console/console...
+INFO Install complete!
+INFO To access the cluster as the system:admin user when using 'oc', run 'export KUBECONFIG=/home/dean/90days-ocp412/auth/kubeconfig'
+INFO Access the OpenShift web-console here: https://console-openshift-console.apps.90days-ocp.simon.local
+INFO Login to the console with user: "kubeadmin", and password: "ur6xT-gxmVW-WVUuD-Sd44J"
+INFO Time elapsed: 35m16s
+```
+
+![Kết quả cài đặt](/static/images/90-ngay-devops-v2/day58-9.jpg)
+
+### Log cài đặt
+
+Thư mục cài đặt gồm `auth` chứa kubeconfig, `tls` chứa chứng chỉ phục vụ thu thập log, các file Terraform state và file log ẩn `.openshift_install.log`. Các file này có thể chứa dữ liệu nhạy cảm và cần được bảo vệ.
+
+![Log cài đặt](/static/images/90-ngay-devops-v2/day58-10.jpg)
+
+## Kết nối cluster
+
+### CLI
+
+Đặt `KUBECONFIG` trỏ tới file trong `auth` như hướng dẫn trong output. Bạn có thể dùng `oc` hoặc `kubectl`; ví dụ:
+
+```text
+kubectl get ns
+oc get ns
+
+kubectl get pods -A
+oc get pods -A
+
+
+kubectl get pods -n openshift-apiserver
+oc get pods -n openshift-apiserver
+```
+
+![Pods trong namespace openshift-apiserver](/static/images/90-ngay-devops-v2/day58-11.jpg)
+
+![Pods trên toàn cluster](/static/images/90-ngay-devops-v2/day58-12.jpg)
+
+![Danh sách namespace](/static/images/90-ngay-devops-v2/day58-13.jpg)
+
+![So sánh trợ giúp oc và kubectl](/static/images/90-ngay-devops-v2/day58-14.jpg)
+
+Nguồn minh họa `oc login`:
+
+```text
+# Log in to the given server with the given credentials (will not prompt interactively)
+oc login localhost:8443 --username=myuser --password=mypass
+```
+
+Tránh đưa mật khẩu thật trực tiếp vào dòng lệnh vì có thể bị lưu trong lịch sử hoặc lộ qua thông tin tiến trình; dùng phương thức đăng nhập phù hợp của môi trường.
+
+Nguồn cũng nêu lệnh cấu hình image registry dùng `emptyDir` cho lab:
+
+```text
+oc patch configs.imageregistry.operator.openshift.io cluster --type merge --patch '{"spec":{"managementState":"Managed","storage":{"emptyDir":{}}}}'
+```
+
+Đây là lưu trữ tạm thời; dữ liệu có thể mất khi pod bị thay thế. Không dùng như thiết kế lưu trữ bền vững cho production.
+
+### Web console
+
+Output cài đặt cung cấp địa chỉ console và credential ban đầu:
+
+```text
+INFO Access the OpenShift web-console here: https://console-openshift-console.apps.90days-ocp.simon.local
+INFO Login to the console with user: "kubeadmin", and password: "ur6xT-gxmVW-WVUuD-Sd44J"
+```
+
+![Đăng nhập web console](/static/images/90-ngay-devops-v2/day58-15.jpg)
+
+Giao diện Administrator hiển thị trạng thái cluster, sự kiện và điều hướng quản trị. Người có quyền phù hợp có thể chuyển sang Developer view.
+
+![Trang Administrator](/static/images/90-ngay-devops-v2/day58-16.jpg)
+
+Developer view cung cấp các lựa chọn như Operator, Helm chart, import code Git, mẫu ứng dụng và container.
+
+![Trang Developer](/static/images/90-ngay-devops-v2/day58-17.jpg)
+
+Ví dụ nguồn triển khai [ứng dụng Pacman](https://github.com/saintdle/pacman-tanzu) từ [Helm chart](https://github.com/saintdle/helm-charts), rồi xem topology và thông tin từng thành phần.
+
+![Topology ứng dụng](/static/images/90-ngay-devops-v2/day58-18.jpg)
+
+Trang project cũng hiển thị mức sử dụng tài nguyên, sự kiện và quyền cộng tác.
+
+![Project của developer](/static/images/90-ngay-devops-v2/day58-19.jpg)
+
+## Tài liệu tham khảo
+
+- [OpenShift on VMware: storage, networking and monitoring](https://veducate.co.uk/openshift-on-vmware/)
+- [Cấu hình tài nguyên VM trên vSphere](https://veducate.co.uk/deploy-vsphere-openshift-machine-resources/)
+- [Scale và chỉnh sửa cluster vSphere](https://veducate.co.uk/openshift-vsphere-scale-clusters/)
+- [OpenShift Commons](https://cloud.redhat.com/blog/tag/openshift-commons)
+- [Deploy and run OpenShift on AWS](https://www.redhat.com/sysadmin/run-openshift-aws)
+- [Cài cluster trên Azure, OpenShift 4.12](https://docs.openshift.com/container-platform/4.12/installing/installing_azure/installing-azure-default.html)
+- [Video cài OpenShift 4.3 trên vSphere bằng UPI](https://www.youtube.com/watch?v=xZpoZZ2EfYc)
+- [OpenShift 4.10 trên VMware Cloud Foundation 4.5](https://core.vmware.com/resource/red-hat-openshift-container-platform-410-vmware-cloud-foundation-45)
+
+## Tóm tắt
+
+Chúng ta đã xem cài đặt OpenShift trên vSphere bằng IPI, cấu hình DNS, theo dõi installer và truy cập cluster. Các lựa chọn thử khác gồm [single-node OpenShift](https://cloud.redhat.com/blog/visual-guide-to-single-node-openshift-deploy), [Developer Sandbox](https://developers.redhat.com/developer-sandbox) và [OKD](https://www.okd.io/). Tiếp theo là [Ngày 59](https://vntechies.dev/courses/90-ngay-devops-v2/ngay-59-trien-khai-ung-dung-va-scc) về triển khai ứng dụng và Security Context Constraints.
+
+> Bài viết được chuyển ngữ từ [Day 58 — 90DaysOfDevOps 2023](https://github.com/MichaelCade/90DaysOfDevOps/blob/main/2023/day58.md), thuộc dự án 90DaysOfDevOps; ghi công Michael Cade và các cộng tác viên. Bản tiếng Việt có hiệu đính, bổ sung ghi chú và được chia sẻ theo giấy phép [Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International](https://creativecommons.org/licenses/by-nc-sa/4.0/). Các ảnh minh họa được lấy từ bài gốc.

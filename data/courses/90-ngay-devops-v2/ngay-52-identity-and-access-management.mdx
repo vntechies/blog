@@ -1,0 +1,44 @@
+---
+title: 'Ngày 52 - Identity and Access Management (IAM)'
+images: ['/static/images/ogps/90daysofdevopsv2d52.png']
+summary: 'Tìm hiểu IAM, user, group, policy và kiểm tra quyền truy cập AWS.'
+date: '2026-12-03'
+index: 52
+chapter: 'Tuần 8'
+---
+
+<TOCInline toc={props.toc} asDisclosure />
+
+## AWS IAM là gì?
+
+Sau [Ngày 51](https://vntechies.dev/courses/90-ngay-devops-v2/ngay-51-iac-va-cloudformation), chúng ta tìm hiểu Identity and Access Management (IAM), dịch vụ quản lý danh tính và quyền truy cập tài nguyên AWS. IAM giúp xác định **ai** được thực hiện **hành động nào** trên **tài nguyên nào**.
+
+![IAM: ai có thể truy cập tài nguyên nào](/static/images/90-ngay-devops-v2/day52-1.png)
+
+Với IAM, bạn quản lý user, group, role và policy để cấp hoặc từ chối quyền ở mức phù hợp. IAM role cũng hỗ trợ cấp quyền truy cập giữa các tài khoản.
+
+![Truy cập giữa nhiều tài khoản](/static/images/90-ngay-devops-v2/day52-2.png)
+
+> **Hiệu đính:** IAM quản lý danh tính và quyền, không phải dịch vụ tạo và quản lý nhiều tài khoản như bài gốc mô tả. AWS Organizations hỗ trợ quản lý nhiều tài khoản; IAM và role giúp kiểm soát truy cập giữa chúng.
+
+## Bắt đầu với IAM
+
+1. **Tạo tài khoản AWS:** xem lại [Ngày 50](https://vntechies.dev/courses/90-ngay-devops-v2/ngay-50-tao-tai-khoan-aws-va-canh-bao-chi-phi).
+2. **Mở IAM console:** đây là nơi quản lý user, group, role và policy.
+3. **Tạo IAM user cho lab:** user đại diện cho một danh tính trong IAM. Xem [hướng dẫn tạo user](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_users_create.html). Đối với truy cập của con người, xem hướng dẫn AWS hiện hành về danh tính liên kết và credential tạm thời trước khi chọn giải pháp.
+4. **Tạo group:** group là tập hợp IAM user. Đưa user cần kiểm thử vào group.
+5. **Gán quyền:** tạo hoặc chọn policy mô tả các quyền cần thiết và gắn vào group. Chỉ cấp quyền cần cho tác vụ.
+6. **Kiểm thử:** đăng nhập bằng danh tính thử nghiệm, xác nhận các hành động cần thiết được phép và các hành động ngoài phạm vi bị từ chối.
+
+## Tài liệu tham khảo
+
+- [IAM Basics](https://youtu.be/iF9fs8Rw4Uo)
+- [IAM User Guide: Getting started](https://docs.aws.amazon.com/IAM/latest/UserGuide/getting-started.html)
+- [IAM Video Tutorial & Deep Dive](https://youtu.be/ExjW3HCFG1U)
+- [Delegate access across AWS accounts using IAM roles](https://docs.aws.amazon.com/IAM/latest/UserGuide/tutorial_cross-account-with-roles.html)
+
+## Tóm tắt
+
+Chúng ta đã xem IAM user, group, role và policy cùng cách kiểm tra quyền. Tiếp theo là [Ngày 53](https://vntechies.dev/courses/90-ngay-devops-v2/ngay-53-aws-systems-manager).
+
+> Bài viết được chuyển ngữ từ [Day 52 — 90DaysOfDevOps 2023](https://github.com/MichaelCade/90DaysOfDevOps/blob/main/2023/day52.md), thuộc dự án 90DaysOfDevOps; ghi công Michael Cade và các cộng tác viên. Bản tiếng Việt có hiệu đính, bổ sung ghi chú và được chia sẻ theo giấy phép [Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International](https://creativecommons.org/licenses/by-nc-sa/4.0/). Các ảnh minh họa được lấy từ bài gốc.

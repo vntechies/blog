@@ -1,0 +1,42 @@
+---
+title: 'Ngày 84 - Viết một API'
+images: ['/static/images/ogps/90daysofdevopsv2d84.png']
+summary: 'Giới thiệu API và thiết kế ứng dụng generator/requestor cho phần Day 2 Ops.'
+date: '2026-12-03'
+index: 84
+chapter: 'Tuần 12'
+---
+
+<TOCInline toc={props.toc} asDisclosure />
+
+## API là gì?
+
+Sau phần service mesh ở [Ngày 83](https://vntechies.dev/courses/90-ngay-devops-v2/ngay-83-istio-ambient-mesh), chúng ta bắt đầu phần Day 2 Ops. API (application programming interface) là giao diện cho phép các chương trình tương tác theo một hợp đồng. Ví dụ, giao diện web có thể gọi backend để đọc dữ liệu hoặc gửi thay đổi; backend tiếp tục gọi các thành phần khác để lưu dữ liệu, cập nhật số liệu hoặc xử lý ảnh.
+
+API có thể được sử dụng giữa các thành phần nội bộ, giữa các nhóm hoặc bởi khách hàng và đối tác. Một đặc tả như [OpenAPI](https://swagger.io/resources/open-api/) có thể mô tả endpoint, input và output của HTTP API, giúp hai bên thống nhất hợp đồng và kiểm thử kỳ vọng. OpenAPI không bắt buộc cho mọi API hay tự đảm bảo API tuân thủ REST.
+
+## Thiết kế ví dụ
+
+Phần này xây dựng hai chương trình giao tiếp hai chiều:
+
+- **generator:** tạo chuỗi ngẫu nhiên khi được yêu cầu và lưu thông tin để theo dõi.
+- **requestor:** định kỳ yêu cầu một chuỗi, lưu lại và cung cấp endpoint để generator kiểm tra đã nhận hay chưa.
+
+Hai chiều giao tiếp tạo ra các tình huống lỗi có thể quan sát: một ứng dụng không phản hồi, request thất bại hoặc dữ liệu chưa được xác nhận. Chúng ta có thể theo dõi số lần gọi và trạng thái của từng thành phần.
+
+Các endpoint nguồn đề xuất:
+
+- Generator cung cấp `/new` để tạo chuỗi.
+- Requestor cung cấp `/strings/<STRING>` để kiểm tra chuỗi cụ thể.
+
+## Xây dựng API
+
+Code của ví dụ nằm trong [2023/day2-ops-code](https://github.com/MichaelCade/90DaysOfDevOps/tree/main/2023/day2-ops-code). Nguồn sử dụng HTTP server tích hợp của Go và goroutine để xử lý bất đồng bộ. Theo mô tả, generator định kỳ tìm các chuỗi chưa được xác nhận rồi gọi endpoint của requestor để kiểm tra.
+
+Đây là ứng dụng minh họa để học cách xây dựng, triển khai, theo dõi và vận hành dịch vụ, không phải thiết kế production hoàn chỉnh.
+
+## Tóm tắt
+
+Chúng ta đã xem API như một hợp đồng và thiết kế generator/requestor. Tiếp theo là [Ngày 85](https://vntechies.dev/courses/90-ngay-devops-v2/ngay-85-queue-va-kien-truc-bat-dong-bo) về queue và kiến trúc bất đồng bộ.
+
+> Bài viết được chuyển ngữ từ [Day 84 — 90DaysOfDevOps 2023](https://github.com/MichaelCade/90DaysOfDevOps/blob/main/2023/day84.md), thuộc dự án 90DaysOfDevOps; ghi công Michael Cade và các cộng tác viên. Bản tiếng Việt có hiệu đính, bổ sung ghi chú và được chia sẻ theo giấy phép [Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International](https://creativecommons.org/licenses/by-nc-sa/4.0/).

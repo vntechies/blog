@@ -1,0 +1,32 @@
+---
+title: 'Ngày 89 - Văn hóa blameless và postmortem'
+images: ['/static/images/ogps/90daysofdevopsv2d89.png']
+summary: 'Học hỏi từ sự cố qua an toàn tâm lý và postmortem không đổ lỗi.'
+date: '2026-12-03'
+index: 89
+chapter: 'Tuần 13'
+---
+
+<TOCInline toc={props.toc} asDisclosure />
+
+## Khi sự cố xảy ra
+
+Sau [Ngày 88](https://vntechies.dev/courses/90-ngay-devops-v2/ngay-88-monitoring-alerting-on-call), chúng ta xem cách học hỏi từ sự cố. Dù có resilience và monitoring, hệ thống vẫn có thể gặp tình huống chưa biết hoặc lỗi con người. Một nhóm cần có khả năng thảo luận trung thực để cải thiện các điều kiện dẫn tới sự cố.
+
+## Văn hóa blameless
+
+Blameless khuyến khích tìm hiểu những thông tin, áp lực và lựa chọn mà người tham gia có tại thời điểm xảy ra sự việc, thay vì dừng ở việc quy trách nhiệm cho một cá nhân. Nếu một thao tác nguy hiểm quá dễ thực hiện, hãy xem xét quyền, giao diện, guardrail và quy trình đã cho phép điều đó như thế nào.
+
+An toàn tâm lý giúp mọi người có thể hỏi, chia sẻ ý kiến và thừa nhận sai sót mà không sợ bị chế giễu hoặc trả đũa. Điều này hỗ trợ việc tìm hiểu sự thật và hợp tác cải tiến, đồng thời vẫn cần phân công rõ người chịu trách nhiệm thực hiện các thay đổi sau sự cố.
+
+## Postmortem
+
+Sau khi ổn định dịch vụ, hãy cùng những người liên quan trả lời: điều gì xảy ra, tác động là gì, những điều kiện nào góp phần và chúng ta có thể làm gì để giảm khả năng hoặc tác động khi lặp lại? Ghi lại timeline, những điều chưa chắc chắn, hành động, người phụ trách và cách theo dõi.
+
+Buổi thảo luận có thể không chính thức hoặc được tổ chức rộng hơn tùy mức độ ảnh hưởng. Điều quan trọng là tạo điều kiện để mọi người trình bày trung thực và chuyển bài học thành cải tiến. Xem [Retrospective Prime Directive](https://www.funretrospectives.com/the-retrospective-prime-directive/).
+
+## Tóm tắt
+
+Chúng ta đã xem văn hóa blameless, an toàn tâm lý và postmortem như một quá trình học hỏi. Tiếp theo là [Ngày 90](https://vntechies.dev/courses/90-ngay-devops-v2/ngay-90-tong-ket-90-ngay-devops), tổng kết series.
+
+> Bài viết được chuyển ngữ từ [Day 89 — 90DaysOfDevOps 2023](https://github.com/MichaelCade/90DaysOfDevOps/blob/main/2023/day89.md), thuộc dự án 90DaysOfDevOps; ghi công Michael Cade và các cộng tác viên. Bản tiếng Việt có hiệu đính, bổ sung ghi chú và được chia sẻ theo giấy phép [Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International](https://creativecommons.org/licenses/by-nc-sa/4.0/).

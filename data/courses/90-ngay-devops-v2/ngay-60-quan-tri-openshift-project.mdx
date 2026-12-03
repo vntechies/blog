@@ -1,0 +1,259 @@
+---
+title: 'Ngày 60 - Tạo, cấu hình và quản trị OpenShift Project'
+images: ['/static/images/ogps/90daysofdevopsv2d60.png']
+summary: 'Tìm hiểu OpenShift Project, quota, RBAC và chính sách Pod Security.'
+date: '2026-12-03'
+index: 60
+chapter: 'Tuần 9'
+---
+
+<TOCInline toc={props.toc} asDisclosure />
+
+## OpenShift Project và Kubernetes Namespace
+
+Sau [Ngày 59](https://vntechies.dev/courses/90-ngay-devops-v2/ngay-59-trien-khai-ung-dung-va-scc), chúng ta tìm hiểu OpenShift Project: một cách tổ chức tài nguyên dựa trên Kubernetes Namespace với các khả năng quản lý bổ sung. Project hỗ trợ tổ chức nhóm người dùng, RBAC, quota và limit; mức cô lập thực tế phụ thuộc cấu hình mạng, quyền và chính sách cluster.
+
+## Tạo và cấu hình Project
+
+Tạo project cùng mô tả và tên hiển thị:
+
+```text
+
+$ oc new-project my-sample-project --description="My Sample OpenShift Project" --display-name="Sample Project"
+```
+
+Chuyển project đang dùng trong context:
+
+```text
+$ oc project my-sample-project
+```
+
+### Resource quota
+
+Tạo `resource-quota.yaml`:
+
+```text
+
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: my-resource-quota
+spec:
+  hard:
+    requests.cpu: "2"
+    requests.memory: 2Gi
+    limits.cpu: "4"
+    limits.memory: 4Gi
+```
+
+Áp dụng quota vào project:
+
+```text
+$ oc apply -f resource-quota.yaml -n my-sample-project
+```
+
+Quota giới hạn tổng requests và limits CPU/memory theo các trường đã cấu hình; workload cũng cần đáp ứng yêu cầu của quota.
+
+### RBAC
+
+Tạo `developer-role.yaml`:
+
+```text
+
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: developer
+rules:
+- apiGroups: [""]
+  resources: ["pods", "services", "configmaps", "persistentvolumeclaims"]
+  verbs: ["create", "get", "list", "watch", "update", "delete"]
+```
+
+Áp dụng role và gán cho user:
+
+```text
+$ oc apply -f developer-role.yaml -n my-sample-project
+```
+
+```text
+$ oc policy add-role-to-user developer my-user -n my-sample-project
+```
+
+Role ví dụ cấp các thao tác liệt kê trên Pod, Service, ConfigMap và PVC trong project; kiểm tra quyền thực tế theo nguyên tắc tối thiểu.
+
+## SCC và Pod Security trong project
+
+Bài gốc tiếp tục từ SCC ở ngày 59 bằng một ví dụ với namespace và Nginx. **Hiệu đính:** các label `pod-security.kubernetes.io/*` cấu hình Pod Security Admission (PSA); chúng không cấp SCC `privileged` cho service account. Tắt đồng bộ label và đặt PSA thành `privileged` làm giảm kiểm tra PSA trong namespace, nhưng không tự thay đổi SCC được phép sử dụng. Không áp dụng cách này rộng rãi để sửa lỗi workload; kiểm tra event, SCC, RBAC và chính sách PSA riêng biệt.
+
+Nguồn tạo project và đổi context:
+
+```text
+$ oc new-project scc-ns-test
+
+$ oc project ssc-ns-test
+```
+
+Lệnh thứ hai có lỗi gõ `ssc-ns-test`; tên đúng đã tạo là `scc-ns-test`. Sau đó lưu Deployment dưới tên `ngnix.yaml` theo ví dụ nguồn:
+
+```text
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: nginx-deployment
+spec:
+  selector:
+    matchLabels:
+      app: nginx
+  replicas: 2 # tells deployment to run 2 pods matching the template
+  template:
+    metadata:
+      labels:
+        app: nginx
+    spec:
+      containers:
+      - name: nginx
+        image: nginx:1.14.2
+        ports:
+        - containerPort: 80
+```
+
+Áp dụng và xem cảnh báo của nguồn:
+
+```text
+$ oc apply -f ngnix.yaml
+
+Warning: would violate PodSecurity "restricted:v1.24": allowPrivilegeEscalation != false (container "nginx" must set securityContext.allowPrivilegeEscalation=false), unrestricted capabilities (container "nginx" must set securityContext.capabilities.drop=["ALL"]), runAsNonRoot != true (pod or container "nginx" must set securityContext.runAsNonRoot=true), seccompProfile (pod or container "nginx" must set securityContext.seccompProfile.type to "RuntimeDefault" or "Localhost")
+deployment.apps/nginx-deployment created
+```
+
+Cảnh báo cho biết Pod template không khớp các yêu cầu Pod Security `restricted`; Deployment được tạo nhưng trạng thái Pod cần kiểm tra bằng event và trạng thái ReplicaSet, không thể kết luận chỉ từ warning.
+
+Kiểm tra project:
+
+```text
+$ oc get project scc-ns-test -o json
+```
+
+```text
+{
+    "apiVersion": "project.openshift.io/v1",
+    "kind": "Project",
+    "metadata": {
+        "annotations": {
+            "openshift.io/description": "",
+            "openshift.io/display-name": "",
+            "openshift.io/requester": "system:admin",
+            "openshift.io/sa.scc.mcs": "s0:c27,c4",
+            "openshift.io/sa.scc.supplemental-groups": "1000710000/10000",
+            "openshift.io/sa.scc.uid-range": "1000710000/10000"
+        },
+        "creationTimestamp": "2023-03-29T09:23:18Z",
+        "labels": {
+            "kubernetes.io/metadata.name": "scc-ns-test",
+            "pod-security.kubernetes.io/audit": "restricted",
+            "pod-security.kubernetes.io/audit-version": "v1.24",
+            "pod-security.kubernetes.io/warn": "restricted",
+            "pod-security.kubernetes.io/warn-version": "v1.24"
+        },
+        "name": "scc-ns-test",
+        "resourceVersion": "11247602",
+        "uid": "3f720113-1e30-4a3f-b97e-48f88735e510"
+    },
+    "spec": {
+        "finalizers": [
+            "kubernetes"
+        ]
+    },
+    "status": {
+        "phase": "Active"
+    }
+}
+```
+
+Nguồn xóa deployment:
+
+```text
+$ oc delete -f nginx.yaml
+```
+
+> **Hiệu đính tên file:** Nguồn tạo `ngnix.yaml` nhưng lệnh xóa dùng `nginx.yaml`. Hãy dùng đúng tên file thực tế.
+
+Nguồn minh họa patch namespace để chuyển các label PSA sang `privileged` và tắt đồng bộ label:
+
+```text
+$ oc patch namespace/scc-ns-test -p '{"metadata":{"labels":{"pod-security.kubernetes.io/audit":"privileged","pod-security.kubernetes.io/enforce":"privileged","pod-security.kubernetes.io/warn":"privileged","security.openshift.io/scc.podSecurityLabelSync":"false"}}}'
+```
+
+Hoặc dùng file patch:
+
+```text
+metadata:
+  labels:
+    pod-security.kubernetes.io/audit: privileged
+    pod-security.kubernetes.io/enforce: privileged
+    pod-security.kubernetes.io/warn: privileged
+    security.openshift.io/scc.podSecurityLabelSync: false
+```
+
+```text
+oc patch namespace/scc-ns-test  --patch-file ns-patch.yaml
+```
+
+> **Hiệu đính:** Giá trị label Kubernetes phải là string; trong YAML, viết `"false"` thay vì boolean `false`. Cả hai cách thay đổi chính sách bảo mật namespace và cần được đánh giá, không tự cấp SCC.
+
+Kiểm tra project sau thay đổi:
+
+```text
+oc get project scc-ns-test -o json
+```
+
+```text
+{
+    "apiVersion": "project.openshift.io/v1",
+    "kind": "Project",
+    "metadata": {
+        "annotations": {
+            "openshift.io/description": "",
+            "openshift.io/display-name": "",
+            "openshift.io/requester": "system:admin",
+            "openshift.io/sa.scc.mcs": "s0:c27,c4",
+            "openshift.io/sa.scc.supplemental-groups": "1000710000/10000",
+            "openshift.io/sa.scc.uid-range": "1000710000/10000"
+        },
+        "creationTimestamp": "2023-03-29T09:23:18Z",
+        "labels": {
+            "kubernetes.io/metadata.name": "scc-ns-test",
+            "pod-security.kubernetes.io/audit": "privileged",
+            "pod-security.kubernetes.io/audit-version": "v1.24",
+            "pod-security.kubernetes.io/enforce": "privileged",
+            "pod-security.kubernetes.io/warn": "privileged",
+            "pod-security.kubernetes.io/warn-version": "v1.24",
+            "security.openshift.io/scc.podSecurityLabelSync": "false"
+        },
+        "name": "scc-ns-test",
+        "resourceVersion": "11479286",
+        "uid": "3f720113-1e30-4a3f-b97e-48f88735e510"
+    },
+    "spec": {
+        "finalizers": [
+            "kubernetes"
+        ]
+    },
+    "status": {
+        "phase": "Active"
+    }
+}
+```
+
+Nguồn đề xuất triển khai lại Nginx sau đó. Nếu Pod vẫn không chạy, kiểm tra các event và quyền SCC; ưu tiên cấu hình workload đáp ứng chính sách hiện hành.
+
+## Tóm tắt
+
+Chúng ta đã tạo project, thiết lập quota và role, đồng thời phân biệt cấu hình PSA với quyền sử dụng SCC. Bạn có thể tìm hiểu thêm [quản trị việc tạo project](https://docs.openshift.com/container-platform/4.12/applications/projects/configuring-project-creation.html). Tiếp theo là [Ngày 61](https://vntechies.dev/courses/90-ngay-devops-v2/ngay-61-xac-thuc-rbac-va-audit-openshift) về RBAC.
+
+## Tài liệu tham khảo
+
+- [OpenShift Projects, phiên bản 4.12](https://access.redhat.com/documentation/en-us/openshift_container_platform/4.12/html/building_applications/projects#doc-wrapper)
+
+> Bài viết được chuyển ngữ từ [Day 60 — 90DaysOfDevOps 2023](https://github.com/MichaelCade/90DaysOfDevOps/blob/main/2023/day60.md), thuộc dự án 90DaysOfDevOps; ghi công Michael Cade và các cộng tác viên. Bản tiếng Việt có hiệu đính, bổ sung ghi chú và được chia sẻ theo giấy phép [Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International](https://creativecommons.org/licenses/by-nc-sa/4.0/).

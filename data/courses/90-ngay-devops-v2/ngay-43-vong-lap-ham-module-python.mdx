@@ -1,0 +1,137 @@
+---
+title: 'Ngày 43 - Vòng lặp, hàm và module trong Python'
+images: ['/static/images/ogps/90daysofdevopsv2d43.png']
+summary: 'Tìm hiểu vòng lặp, hàm, module, thao tác file và xử lý ngoại lệ trong Python.'
+date: '2026-12-03'
+index: 43
+chapter: 'Tuần 7'
+---
+
+<TOCInline toc={props.toc} asDisclosure />
+
+## Tiếp tục với Python
+
+Trong [Ngày 42](https://vntechies.dev/courses/90-ngay-devops-v2/ngay-42-gioi-thieu-python), chúng ta đã làm quen với kiểu dữ liệu và biến. Hôm nay, chúng ta tìm hiểu vòng lặp, hàm, module, thư viện, thao tác file và xử lý ngoại lệ.
+
+## Vòng lặp
+
+Vòng lặp giúp chạy lặp lại một khối code.
+
+### Vòng lặp for
+
+Vòng lặp `for` chạy một lần với mỗi phần tử trong một chuỗi dữ liệu, ví dụ list, string hoặc tuple. Ví dụ sau in từng ngôn ngữ trong list:
+
+```python
+languages = ['Python', 'Go', 'JavaScript']
+
+# for loop
+for language in languages:
+    print(language)
+```
+
+Kết quả:
+
+```text
+Python
+Go
+JavaScript
+```
+
+### Vòng lặp while
+
+`while` chạy lặp lại khối code khi điều kiện còn đúng. Ví dụ sau in các số từ 1 đến 5:
+
+```python
+i = 1
+n = 5
+
+# while loop from i = 1 to 5
+while i <= n:
+    print(i)
+    i = i + 1
+```
+
+Kết quả:
+
+```text
+1
+2
+3
+4
+5
+```
+
+## Hàm
+
+Hàm là khối code có thể tái sử dụng, có thể nhận tham số và trả về giá trị. Dùng từ khóa `def` để định nghĩa hàm, gom logic và gọi lại khi cần. Ví dụ:
+
+```python
+# function has two arguments num1 and num2
+def add_numbers(num1, num2):
+    sum = num1 + num2
+    print('The sum is: ',sum)
+```
+
+```python
+# calling the function with arguments to add 5 and 2
+add_numbers(5, 2)
+
+# Output: The sum is: 9
+```
+
+Hàm trong ví dụ in kết quả; vì không có `return`, nó trả về `None`.
+
+## Module và thư viện
+
+Module Python là một file chứa các định nghĩa và câu lệnh, giúp tổ chức code và sử dụng lại trong nhiều ứng dụng. Thư viện chuẩn của Python cung cấp nhiều module, từ thao tác file đến biểu thức chính quy. Bạn cũng có thể cài thư viện bổ sung bằng công cụ quản lý package như `pip`.
+
+Dùng `import` để nạp module. Ví dụ sau dùng `sqrt()` của module `math` để tính căn bậc hai:
+
+```python
+import math
+
+print(math.sqrt(16)) # 4.0
+```
+
+## Đọc và ghi file
+
+File I/O dùng để đọc và ghi dữ liệu trên đĩa. Hàm `open()` mở file; các phương thức như `read()` và `write()` cho phép thao tác với nội dung. Sau khi dùng xong, hãy đóng file để giải phóng tài nguyên:
+
+```python
+f = open("90DaysOfDevOps.txt", "r")
+print(f.read())
+f.close()
+```
+
+Trong thực tế, `with open(...) as f:` giúp đóng file tự động, kể cả khi xảy ra ngoại lệ.
+
+## Xử lý ngoại lệ
+
+Ngoại lệ có thể xảy ra khi chương trình gặp tình huống bất ngờ, chẳng hạn chia cho 0 hoặc truy cập phần tử không tồn tại. Khối `try`/`except` cho phép xử lý ngoại lệ.
+
+Bài gốc đưa ra đoạn sau:
+
+```python
+try:
+  f = open("90DaysOfDevOps.txt")
+  try:
+    f.write("Python is great")
+  except:
+    print("Something went wrong when writing to the file")
+```
+
+> **Hiệu đính:** Ví dụ nguồn chưa đầy đủ: `try` bên ngoài thiếu `except` hoặc `finally`, nên đoạn code không hợp lệ; ngoài ra `open()` mặc định mở file chỉ để đọc. Ví dụ dưới đây mở file để ghi thêm, tự đóng file và bắt lỗi I/O cụ thể:
+
+```python
+try:
+    with open("90DaysOfDevOps.txt", "a") as f:
+        f.write("Python is great")
+except OSError as error:
+    print(f"Không thể ghi file: {error}")
+```
+
+## Tóm tắt
+
+Hôm nay, chúng ta đã thực hành vòng lặp, định nghĩa hàm, import module, đọc file và tìm hiểu cách xử lý ngoại lệ. Tiếp theo, bạn có thể đọc [Ngày 44](https://vntechies.dev/courses/90-ngay-devops-v2/ngay-44-cau-truc-du-lieu-va-oop-python).
+
+> Bài viết được chuyển ngữ từ [Day 43 — 90DaysOfDevOps 2023](https://github.com/MichaelCade/90DaysOfDevOps/blob/main/2023/day43.md), thuộc dự án 90DaysOfDevOps; ghi công Michael Cade và các cộng tác viên. Bản tiếng Việt có hiệu đính, bổ sung ghi chú và được chia sẻ theo giấy phép [Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International](https://creativecommons.org/licenses/by-nc-sa/4.0/).

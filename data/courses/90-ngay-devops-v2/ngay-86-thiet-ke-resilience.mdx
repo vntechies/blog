@@ -1,0 +1,40 @@
+---
+title: 'Ngày 86 - Thiết kế resilience, redundancy và reliability'
+images: ['/static/images/ogps/90daysofdevopsv2d86.png']
+summary: 'Tìm hiểu failure zone, replication, contract testing, queue, logging và tracing.'
+date: '2026-12-03'
+index: 86
+chapter: 'Tuần 13'
+---
+
+<TOCInline toc={props.toc} asDisclosure />
+
+## Thiết kế để chịu lỗi
+
+Sau khi thêm queue ở [Ngày 85](https://vntechies.dev/courses/90-ngay-devops-v2/ngay-85-queue-va-kien-truc-bat-dong-bo), chúng ta xem failure zone, replication, contract testing, logging và tracing. Mục tiêu là giảm ảnh hưởng của lỗi và giúp nhóm phục hồi khi lỗi xảy ra.
+
+## Failure zone và replication
+
+Nếu toàn bộ ứng dụng chạy trên một server, lỗi của server đó có thể làm dịch vụ ngừng hoạt động. Phân tán replica và dependency qua các failure zone độc lập giúp giảm rủi ro cùng hỏng; cần đánh giá cả nguồn điện, mạng, storage và dependency chung. Availability zone không nhất thiết tương đương một datacenter duy nhất; kiểm tra định nghĩa của nhà cung cấp.
+
+Không chỉ replica ứng dụng: dữ liệu cũng cần backup, replication và kế hoạch khôi phục. PostgreSQL có thể stream WAL tới standby; các hệ thống message có thể hỗ trợ replication theo cấu hình. Replication bất đồng bộ vẫn có thể mất phần dữ liệu chưa tới replica và không thay thế backup chống xóa hoặc hỏng dữ liệu.
+
+## Contract testing
+
+Thay đổi trong lúc triển khai có thể làm hai service không còn hiểu nhau. Contract test kiểm tra kỳ vọng trên giao diện và message trong quá trình phát triển/build, giúp phát hiện sớm thay đổi không tương thích. Cần kết hợp với các kiểm thử khác và theo dõi phiên bản hợp đồng.
+
+## Queue và xử lý bất đồng bộ
+
+Với tác vụ không cần hoàn tất ngay, như tạo PDF, producer có thể gửi yêu cầu vào queue và worker xử lý dần. Khi backlog tăng, có thể scale worker theo tín hiệu phù hợp; khi tải giảm, scale xuống. Cần tính capacity, retry, giới hạn queue, duplicate và idempotency để tránh biến backlog thành một điểm lỗi mới.
+
+## Logging và tracing
+
+Log và trace giúp theo dõi request qua nhiều service và thu hẹp phạm vi điều tra. Các mức TRACE, DEBUG, INFO, WARN và ERROR có thể điều chỉnh theo môi trường hoặc nhu cầu xử lý sự cố. Correlation ID và trace context giúp liên kết sự kiện; distributed tracing còn biểu diễn các span và quan hệ giữa chúng.
+
+Không phải càng ghi nhiều log càng tốt: chi phí, hiệu năng và dữ liệu nhạy cảm cần được cân nhắc. Chọn mức chi tiết, retention và quyền truy cập phù hợp.
+
+## Tóm tắt
+
+Chúng ta đã xem cách kết hợp failure zone, replication, contract test, queue và observability. Trên Kubernetes, [topology spread constraints](https://kubernetes.io/docs/concepts/scheduling-eviction/topology-spread-constraints/) có thể hỗ trợ phân bố replica; cần kiểm tra cả các dependency chung. Tiếp theo là [Ngày 87](https://vntechies.dev/courses/90-ngay-devops-v2/ngay-87-trien-khai-khong-gian-doan) về triển khai.
+
+> Bài viết được chuyển ngữ từ [Day 86 — 90DaysOfDevOps 2023](https://github.com/MichaelCade/90DaysOfDevOps/blob/main/2023/day86.md), thuộc dự án 90DaysOfDevOps; ghi công Michael Cade và các cộng tác viên. Bản tiếng Việt có hiệu đính, bổ sung ghi chú và được chia sẻ theo giấy phép [Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International](https://creativecommons.org/licenses/by-nc-sa/4.0/).

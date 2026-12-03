@@ -1,0 +1,85 @@
+---
+title: 'Ngày 69 - Monitoring và troubleshooting database'
+images: ['/static/images/ogps/90daysofdevopsv2d69.png']
+summary: 'Theo dõi database, thu thập log và xử lý vấn đề hiệu năng truy vấn.'
+date: '2026-12-03'
+index: 69
+chapter: 'Tuần 10'
+---
+
+<TOCInline toc={props.toc} asDisclosure />
+
+## Monitoring và xử lý sự cố database
+
+Sau [Ngày 68](https://vntechies.dev/courses/90-ngay-devops-v2/ngay-68-bao-mat-database), chúng ta kết thúc phần database bằng monitoring và troubleshooting. Khi sự cố xảy ra, cần khôi phục dịch vụ an toàn, bảo toàn thông tin cần thiết rồi tìm nguyên nhân và xử lý dài hạn. Vấn đề có thể xuất phát từ phần cứng, hệ điều hành, engine, truy vấn hoặc sự kết hợp của nhiều yếu tố.
+
+## Monitoring và cảnh báo
+
+Bắt đầu đo khi hệ thống hoạt động bình thường để có baseline. Kiểm thử HA và DR định kỳ: một cấu hình failover chưa được kiểm chứng có thể không hoạt động khi cần.
+
+Chọn công cụ phù hợp ngân sách, khả năng vận hành và kỹ năng của nhóm. Các chỉ số ví dụ gồm CPU, memory, disk, network throughput, transaction mỗi giây và dung lượng database; cần bổ sung metric theo hệ thống và mục tiêu dịch vụ. Gắn thông tin deployment với dashboard có thể giúp đối chiếu thời điểm thay đổi và thời điểm phát sinh vấn đề.
+
+Thiết kế cảnh báo để có thời gian xử lý, ví dụ trước khi disk đầy, nhưng tránh quá nhiều cảnh báo không cần hành động gây alert fatigue. Đặt mức độ và người nhận phù hợp, rồi rà soát chất lượng cảnh báo thường xuyên.
+
+## Thu thập log
+
+Database và hệ điều hành cung cấp log hữu ích khi điều tra. Thu thập tập trung giúp tìm kiếm và đối chiếu trên nhiều server, đồng thời có thể cảnh báo theo lỗi đã biết. Bảo vệ log và giới hạn dữ liệu nhạy cảm được ghi.
+
+Lab nguồn chạy PostgreSQL:
+
+```bash
+docker run -d \
+--publish 5432:5432 \
+--env POSTGRES_PASSWORD=Testing1122 \
+--name demo-container \
+ghcr.io/dbafromthecold/demo-postgres
+```
+
+Vào container và chỉnh cấu hình:
+
+```bash
+docker exec -it -u postgres demo-container bash
+vim $PGDATA/postgresql.conf
+```
+
+Nguồn thêm:
+
+```text
+logging_collector = on
+log_directory = log
+log_filename = ‘postgresql-%Y-%m-%d_%H%M%S.log’
+```
+
+> **Hiệu đính:** Trong `postgresql.conf`, dùng nháy đơn thẳng quanh chuỗi, ví dụ `log_directory = 'log'` và `log_filename = 'postgresql-%Y-%m-%d_%H%M%S.log'`. Lệnh restart trong nguồn là `docker restart container demo-container`, nhưng cú pháp đúng là `docker restart demo-container` hoặc `docker container restart demo-container`.
+
+Kết nối qua pgAdmin và tạo lỗi minh họa:
+
+```sql
+SELECT 1/0
+```
+
+![Lỗi chia cho 0](/static/images/90-ngay-devops-v2/day69-1.png)
+
+Vào container, tìm log và đọc file có tên thực tế:
+
+```bash
+docker exec -it -u postgres demo-container bash
+cd $PGDATA/log
+cat postgresql-2023-02-24_110854.log
+```
+
+![Lỗi trong log](/static/images/90-ngay-devops-v2/day69-2.png)
+
+Tên file trong nguồn là ví dụ; collector, đường dẫn và tên thực tế phụ thuộc cấu hình. Log có thể được chuyển tới hệ thống tập trung để phục vụ điều tra.
+
+## Hiệu năng truy vấn
+
+Theo dõi query structure, execution plan, index và thống kê. Sau thay đổi lớn về dữ liệu, thống kê cũ có thể khiến plan không phù hợp. Đánh giá index dựa trên mức sử dụng và chi phí ghi, đo bloat khi có dấu hiệu thay vì mặc định rebuild tất cả index theo lịch; phương pháp bảo trì phụ thuộc engine và workload.
+
+Công cụ theo dõi query giúp so sánh hiệu năng theo thời gian nhưng cũng tạo overhead và có thể thu thập dữ liệu nhạy cảm. Đo tác động trước khi bật mức thu thập chi tiết.
+
+## Tóm tắt
+
+Chúng ta đã xem baseline, cảnh báo, log tập trung và các điểm cần kiểm tra khi truy vấn chậm. Đến đây kết thúc phần database; tiếp theo là [Ngày 70](https://vntechies.dev/courses/90-ngay-devops-v2/ngay-70-serverless-la-gi).
+
+> Bài viết được chuyển ngữ từ [Day 69 — 90DaysOfDevOps 2023](https://github.com/MichaelCade/90DaysOfDevOps/blob/main/2023/day69.md), của Andrew Pruski, Taylor Riggan và dự án 90DaysOfDevOps; ghi công Michael Cade và các cộng tác viên. Bản tiếng Việt có hiệu đính, bổ sung ghi chú và được chia sẻ theo giấy phép [Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International](https://creativecommons.org/licenses/by-nc-sa/4.0/). Các ảnh minh họa được lấy từ bài gốc.
