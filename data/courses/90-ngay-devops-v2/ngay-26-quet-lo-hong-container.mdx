@@ -1,0 +1,154 @@
+---
+title: 'Ngày 26 - Quét lỗ hổng container'
+images: ['/static/images/ogps/90daysofdevopsv2d26.png']
+summary: 'Bảo vệ container từ image đến host, cấu hình mạng, Linux capabilities, quyền root và giới hạn tài nguyên.'
+date: '2026-12-03'
+index: 26
+chapter: 'Tuần 4'
+---
+
+<TOCInline toc={props.toc} asDisclosure />
+
+## Quét lỗ hổng container
+
+[Hôm qua](https://vntechies.dev/courses/90-ngay-devops-v2/ngay-25-quet-lo-hong-he-thong), chúng ta đã biết quét lỗ hổng là quá trình rà quét một hệ thống hoặc mạng để phát hiện các điểm yếu bảo mật đang tồn tại.
+Quét lỗ hổng container là một phần của quá trình đó, tập trung vào các container trong hệ thống.
+
+Trong [Ngày 14](https://vntechies.dev/courses/90-ngay-devops-v2/ngay-14-quet-container-image), chúng ta đã tìm hiểu việc quét lỗ hổng image container và lợi ích của nó.
+[Ngày 15](https://vntechies.dev/courses/90-ngay-devops-v2/ngay-15-quet-container-image-nang-cao) đi sâu hơn vào chủ đề này.
+Sau đó, trong các ngày [21](https://vntechies.dev/courses/90-ngay-devops-v2/ngay-21-tu-dong-quet-image-repository) và [22](https://vntechies.dev/courses/90-ngay-devops-v2/ngay-22-ra-quet-container-registry), chúng ta đã đưa việc quét vào pipeline CI/CD và registry để tự động hóa cũng như thực thi các chính sách bảo mật.
+
+Hôm nay, chúng ta sẽ xem xét thêm những khía cạnh khác trong việc kiểm tra và bảo vệ container.
+Quét lỗ hổng rất quan trọng, nhưng không phải là giải pháp vạn năng hay một lời bảo đảm rằng hệ thống đã an toàn.
+
+Có một vài lý do cho điều đó.
+
+Đầu tiên, quét image chủ yếu cho chúng ta biết các lỗ hổng **đã biết**.
+Những lỗ hổng chưa được phát hiện vẫn có thể tồn tại và bị khai thác.
+
+Thứ hai, độ an toàn của một lần triển khai không chỉ phụ thuộc vào image và số lượng lỗ hổng trong đó, mà còn phụ thuộc vào cách chúng ta triển khai nó.
+Ví dụ, nếu bạn đưa một ứng dụng không an toàn ra Internet, hoặc để máy ảo sử dụng thông tin đăng nhập SSH mặc định, kẻ tấn công có thể đi vào bằng những điểm yếu đó dù image không có CVE nào được trình quét phát hiện.
+
+Đó là lý do chúng ta cần nhìn xa hơn kết quả quét image.
+
+## Bảo mật host
+
+Container chạy trên các máy chủ, thường được gọi là **host**.
+
+Container Docker chạy trên host được cài Docker daemon.
+Tương tự, các container runtime như containerd, Podman hay CRI-O cũng cần một môi trường host để chạy container.
+
+Nếu host không được bảo vệ và bị xâm nhập, kẻ tấn công có thể giành quyền truy cập vào các container, khởi động, dừng hoặc sửa đổi chúng.
+
+Vì vậy, bảo vệ host là một phần thiết yếu của bảo mật container.
+
+Bảo mật máy ảo là một chủ đề lớn mà chúng ta sẽ không đi sâu trong bài này.
+Tuy nhiên, bạn có thể bắt đầu từ những việc cơ bản:
+
+- Hạn chế những dịch vụ của máy được phép tiếp xúc với mạng công cộng.
+- Nếu phù hợp, đặt các container sau một Load Balancer và không cho truy cập trực tiếp host từ Internet.
+- Đóng tất cả các cổng không cần thiết.
+- Sử dụng thông tin xác thực mạnh cho SSH và RDP.
+
+Ở cuối bài có các tài liệu về bảo mật máy ảo để bạn đọc thêm.
+
+## Bảo mật mạng
+
+Bảo mật mạng cũng là một chủ đề lớn, và chúng ta sẽ tìm hiểu kỹ hơn trong [Ngày 27](https://vntechies.dev/courses/90-ngay-devops-v2/ngay-27-quet-lo-hong-mang).
+
+Ở mức tối thiểu, bạn không nên mở những kết nối mạng mà ứng dụng không cần.
+Ví dụ, nếu container A không cần gọi container B, chúng ta nên có cấu hình ngăn kết nối đó ngay từ đầu.
+
+Trong Docker, bạn có thể lựa chọn và cấu hình các [network driver](https://docs.docker.com/engine/network/drivers/) phù hợp để tổ chức mạng cho container.
+Trong Kubernetes, [NetworkPolicy](https://kubernetes.io/docs/concepts/services-networking/network-policies/) giúp giới hạn những kết nối được phép tới và đi từ các Pod.
+
+> **Ghi chú biên tập:** NetworkPolicy chỉ có hiệu lực khi giải pháp mạng của cluster hỗ trợ việc thực thi chính sách. Chỉ tạo tài nguyên NetworkPolicy chưa đủ để bảo đảm lưu lượng đã bị chặn.
+
+## Cấu hình bảo mật sai
+
+Khi làm việc với container, một số lựa chọn cấu hình có thể vô tình tạo cơ hội cho kẻ tấn công.
+
+### Cấp quá nhiều capabilities
+
+Một ví dụ là cấp cho container nhiều quyền hơn mức cần thiết.
+
+[Linux capabilities](https://man7.org/linux/man-pages/man7/capabilities.7.html) chia các đặc quyền vốn gắn với tài khoản root thành những nhóm quyền riêng biệt.
+Chúng quyết định tiến trình có được thực hiện một số thao tác đặc quyền hay không.
+
+Thực hành tốt là xác định các capabilities mà container thực sự cần, rồi chỉ cấp những quyền đó.
+Như vậy, chúng ta giảm khả năng kẻ tấn công lợi dụng một quyền được cấp thừa.
+
+Trên thực tế, việc xác định chính xác các quyền cần thiết không đơn giản.
+Bạn có thể phải theo dõi hoạt động của ứng dụng trong một khoảng thời gian và kiểm thử các chức năng của nó.
+Ngay cả lập trình viên viết ứng dụng cũng chưa chắc biết chính xác những capabilities cần dùng, bởi họ thường làm việc ở mức trừu tượng cao hơn.
+
+Tuy vậy, chúng ta cần biết những capabilities nên tránh cấp vì phạm vi quyền quá rộng.
+
+Một ví dụ là `CAP_SYS_ADMIN`.
+Capability này cho phép thực hiện rất nhiều thao tác đặc quyền.
+Ngay cả [tài liệu Linux](https://man7.org/linux/man-pages/man7/capabilities.7.html) cũng khuyến cáo các nhà phát triển kernel tránh tiếp tục đưa thêm quyền vào nhóm này nếu có lựa chọn cụ thể hơn.
+
+### Chạy container bằng root
+
+Chạy ứng dụng trong container bằng tài khoản root làm tăng rủi ro và nên được hạn chế tối đa.
+
+Tất nhiên, một số thành phần hệ thống có thể cần quyền root hoặc các đặc quyền trên host để thực hiện nhiệm vụ.
+Tài liệu gốc lấy ví dụ các thành phần cốt lõi của Kubernetes.
+
+Nhưng nếu bạn chỉ chạy một web server thông thường, hãy kiểm tra xem ứng dụng có thể chạy bằng tài khoản không phải root hay không.
+
+> **Hiệu đính kỹ thuật:** Root trong container không mặc nhiên có toàn quyền trên host. Mức độ ảnh hưởng còn phụ thuộc vào user namespace, capabilities, chế độ `--privileged`, các mount và cấu hình runtime. Tuy vậy, quyền root có thể làm tăng hậu quả khi ứng dụng bị xâm nhập. Xem [tài liệu Docker về quyền của container](https://docs.docker.com/engine/containers/run/#runtime-privilege-and-linux-capabilities).
+
+Một số lỗ hổng của container runtime có điều kiện khai thác liên quan đến quyền root trong container.
+Vì vậy, giảm quyền vẫn là một lớp phòng thủ có giá trị.
+
+Các công cụ như [Falco](https://github.com/falcosecurity/falco) và [kube-bench](https://github.com/aquasecurity/kube-bench) có thể hỗ trợ kiểm tra hành vi hoặc cấu hình liên quan đến đặc quyền, tùy theo bộ quy tắc và môi trường triển khai.
+Từ những phát hiện đó, chúng ta có thể điều chỉnh cấu hình phù hợp.
+
+### Không đặt giới hạn tài nguyên
+
+Nếu không đặt giới hạn tài nguyên, một container có thể tiêu thụ quá nhiều CPU hoặc bộ nhớ và ảnh hưởng tới các workload khác trên cùng host.
+Điều này có thể xảy ra khi ứng dụng gặp lỗi hoặc bị tấn công từ chối dịch vụ phân tán (DDoS).
+
+Khi tải tăng, ứng dụng bắt đầu sử dụng nhiều tài nguyên hơn.
+Nếu không có giới hạn phù hợp, container có thể chiếm phần lớn tài nguyên của host, khiến các container khác không còn đủ tài nguyên để hoạt động.
+
+Trong trường hợp nghiêm trọng, host có thể mất ổn định.
+Tải sau đó dồn sang các host khác và tạo ra hiệu ứng dây chuyền trên toàn hệ thống.
+
+Đặt giới hạn hợp lý giúp thu hẹp mức độ ảnh hưởng của một workload.
+Tuy nhiên, cách xử lý khi chạm giới hạn phụ thuộc vào loại tài nguyên và nền tảng.
+
+> **Hiệu đính kỹ thuật:** Trong Kubernetes, giới hạn CPU được thực thi bằng cách hạn chế thời gian CPU (throttling), còn vượt giới hạn bộ nhớ có thể khiến tiến trình bị OOM-kill. Giới hạn tài nguyên giúp giảm rủi ro, nhưng không bảo đảm host và mọi container khác luôn an toàn. Xem [tài liệu quản lý tài nguyên của Kubernetes](https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/).
+
+## Tóm tắt
+
+Quét lỗ hổng container không chỉ là tìm CVE trong image.
+Chúng ta còn cần quan tâm tới bảo mật host, kết nối mạng, các quyền được cấp và giới hạn tài nguyên.
+
+Không có một công cụ duy nhất giải quyết toàn bộ những vấn đề này.
+Thay vào đó, chúng ta có thể kết hợp các giải pháp mã nguồn mở và những tính năng bảo mật sẵn có của nền tảng.
+
+Các nguyên tắc trên áp dụng cho nhiều môi trường: Kubernetes, OpenShift, AWS ECS, Docker Compose hay máy ảo chạy Docker.
+Điều quan trọng là điều chỉnh chúng cho đúng nền tảng bạn đang sử dụng.
+
+Một số nền tảng có nhiều cơ chế hỗ trợ hơn các nền tảng khác.
+Ví dụ, Kubernetes có [dynamic admission control](https://kubernetes.io/docs/reference/access-authn-authz/extensible-admission-controllers/), cho phép kiểm tra các tài nguyên trước khi chấp nhận chúng vào cluster.
+
+Docker Compose không có sẵn một cơ chế admission controller tương đương của Kubernetes.
+Nếu cần kiểm tra các quy tắc riêng, bạn có thể đưa bước kiểm tra cấu hình vào quy trình CI/CD trước khi triển khai.
+
+## Tài liệu tham khảo
+
+[Bài viết của Sysdig](https://www.sysdig.com/learn-cloud-native/container-security-best-practices) tổng hợp nhiều thực hành bảo mật container.
+Một số nội dung như quét image và quét Infrastructure as Code đã xuất hiện trong các ngày trước.
+Ngoài ra, bạn có thể tìm hiểu thêm về kiểm tra host, ghi log, giám sát thời gian thực và các cấu hình bảo mật sai.
+
+Về bảo mật máy ảo, tài liệu gốc giới thiệu:
+
+- [Bảo mật Amazon EC2](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-security.html).
+- [Bảo mật VMware vSphere 7.0](https://docs.vmware.com/en/VMware-vSphere/7.0/com.vmware.vsphere.security.doc/GUID-60025A18-8FCF-42D4-8E7A-BB6E14708787.html) — liên kết theo bài gốc năm 2023.
+
+Hẹn gặp lại bạn vào [Ngày 27](https://vntechies.dev/courses/90-ngay-devops-v2/ngay-27-quet-lo-hong-mang).
+
+> Bài viết được chuyển ngữ từ [Day 26 — Containers Vulnerability Scanning](https://github.com/MichaelCade/90DaysOfDevOps/blob/main/2023/day26.md), thuộc dự án [90DaysOfDevOps](https://github.com/MichaelCade/90DaysOfDevOps) của Michael Cade và các cộng tác viên. Bản tiếng Việt có hiệu đính, bổ sung ghi chú và được chia sẻ theo giấy phép [Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International](https://creativecommons.org/licenses/by-nc-sa/4.0/).

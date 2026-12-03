@@ -1,0 +1,173 @@
+---
+title: 'Ngày 29 - Giám sát cấp ứng dụng'
+images: ['/static/images/ogps/90daysofdevopsv2d29.png']
+summary: 'Thu thập log với Loki và quan sát hành vi ứng dụng bằng Falco, Prometheus, Grafana.'
+date: '2026-12-03'
+index: 29
+chapter: 'Tuần 5'
+---
+
+<TOCInline toc={props.toc} asDisclosure />
+
+## Nhìn lại ngày hôm qua
+
+Trong [Ngày 28](https://vntechies.dev/courses/90-ngay-devops-v2/ngay-28-giam-sat-va-kiem-toan-he-thong), chúng ta đã tìm hiểu vì sao giám sát, logging và auditing là nền tảng của phòng thủ runtime.
+Bạn không thể bảo vệ một hệ thống đang chạy nếu không biết điều gì đang diễn ra bên trong nó.
+
+Chúng ta cũng đã dựng Minikube cùng Prometheus và Grafana.
+Hôm nay, chúng ta tiếp tục xây dựng trên bộ công cụ đó. 😎
+
+## Thu thập log ứng dụng
+
+Log là một trong những cách giúp người vận hành biết ứng dụng đang làm gì trên hạ tầng của mình.
+Từ góc độ bảo mật, log cung cấp dữ liệu để phát hiện và điều tra sự cố.
+
+Khi phân tích log, đội ngũ bảo mật có thể nhận ra các lần đăng nhập thất bại, truy cập tới dữ liệu nhạy cảm hoặc những hành động đáng ngờ khác.
+Log cũng hỗ trợ lần lại thời điểm, cách thức kẻ tấn công vào hệ thống và những gì chúng đã thực hiện sau đó.
+
+Ngoài ra, dữ liệu log phù hợp có thể hỗ trợ việc chứng minh các biện pháp bảo vệ dữ liệu và đáp ứng những yêu cầu tuân thủ áp dụng với tổ chức.
+
+**Loki** là thành phần lưu trữ và truy vấn log trong hệ sinh thái Grafana.
+Trong lab gốc, **Promtail** thu thập log từ các Pod rồi gửi tới Loki, tương tự việc Prometheus thu thập metrics.
+
+> **Cập nhật công cụ:** Phần thực hành dưới đây phản ánh bộ công cụ năm 2023. [Promtail đã hết vòng đời hỗ trợ từ 02/03/2026](https://grafana.com/docs/loki/latest/send-data/promtail/); khi xây hệ thống mới, hãy tham khảo Grafana Alloy hoặc client đang được hỗ trợ. Bản dịch giữ lại lab để giải thích kiến trúc, không khẳng định các chart và lệnh cũ tương thích với phiên bản mới nhất.
+
+### Cài Loki và Promtail
+
+Cài Helm chart trong namespace `monitoring`:
+
+```bash
+helm install loki --namespace=monitoring --create-namespace grafana/loki-stack
+```
+
+> **Hiệu đính namespace:** Lệnh đã được thêm `--create-namespace` để không lỗi nếu namespace chưa có. Vì Loki nằm trong `monitoring`, các lệnh kiểm tra và URL bên dưới cũng dùng đúng namespace này. Cấu hình demo không phải cấu hình production.
+
+Chart triển khai Loki cùng Promtail vào cluster và bắt đầu thu thập log.
+Kiểm tra các Pod đã sẵn sàng:
+
+```bash
+$ kubectl get pods -n monitoring | grep loki
+loki-0                                               1/1     Running       0             8m25s
+loki-promtail-mpwgq                                  1/1     Running       0             8m25s
+```
+
+Mở lại giao diện Grafana như ngày hôm qua:
+
+```bash
+kubectl get secret --namespace default grafana -o jsonpath="{.data.admin-password}" | base64 --decode ; echo
+minikube service grafana-np --url
+```
+
+Lệnh đầu lấy mật khẩu quản trị nếu bạn chưa đổi; lệnh sau trả về URL của dịch vụ Grafana.
+
+### Thêm Loki làm nguồn dữ liệu
+
+Trong Grafana, thêm một **Data source** giống như cách chúng ta đã làm với Prometheus.
+
+![Các bước mở phần quản lý nguồn dữ liệu trong Grafana](/static/images/90-ngay-devops-v2/day29-1.gif)
+
+Chọn nguồn dữ liệu **Loki**.
+Grafana của ngày 28 nằm trong namespace `default`, còn Loki vừa cài ở `monitoring`, nên URL cần trỏ tới `http://loki.monitoring.svc.cluster.local:3100`.
+
+![Cấu hình Loki trong ảnh minh họa gốc năm 2023](/static/images/90-ngay-devops-v2/day29-2.png)
+
+> **Lưu ý về ảnh:** Ảnh gốc hiển thị `http://loki:3100`, chỉ phù hợp khi DNS và namespace cho phép phân giải tên ngắn đó. Trong cấu hình lab của bài dịch, dùng URL có namespace như trên; tên Service thực tế có thể khác tùy chart.
+
+Chọn **Save & test** để kiểm tra kết nối.
+Sau đó mở **Explore** ở menu bên trái để bắt đầu truy vấn log.
+
+### Thử truy vấn log etcd
+
+Chúng ta sẽ tìm thời điểm container etcd thực hiện thao tác compaction trong một giờ vừa qua.
+
+Chọn nguồn dữ liệu Loki, chuyển từ trình dựng truy vấn trực quan sang chế độ **Code** rồi nhập:
+
+```
+{container="etcd"} |= `compaction`
+```
+
+Chọn **Run query** ở góc trên bên phải.
+Nếu dữ liệu tương ứng đã được thu thập, bạn sẽ thấy các dòng log như ví dụ:
+
+![Truy vấn log compaction của etcd trong Grafana](/static/images/90-ngay-devops-v2/day29-3.png)
+
+Vậy là chúng ta đã có một hệ thống logging tập trung! 😉
+
+## Giám sát hành vi ứng dụng
+
+Tiếp theo, chúng ta chuyển từ việc đọc log do ứng dụng ghi ra sang quan sát hoạt động ở mức thấp hơn để phục vụ bảo mật.
+Một hướng tiếp cận là sử dụng **eBPF** (extended Berkeley Packet Filter).
+
+eBPF hỗ trợ thu thập thông tin chi tiết về các sự kiện trong hệ thống, chẳng hạn lời gọi hệ thống và lưu lượng mạng.
+Nhờ vậy, chúng ta có thể phân tích cách ứng dụng thực sự hoạt động, thay vì chỉ dựa vào những gì ứng dụng chủ động ghi vào log.
+
+Những lợi ích được bài gốc nhấn mạnh gồm:
+
+1. **Quan sát chi tiết:** theo dõi hoạt động của hệ thống và ứng dụng để tìm dấu hiệu bất thường.
+2. **Chi phí thu thập tương đối thấp:** phù hợp với nhiều tình huống vận hành, nhưng mức ảnh hưởng thực tế vẫn phụ thuộc vào chương trình và lượng sự kiện được theo dõi.
+3. **Tùy biến:** xây dựng các phép phân tích theo nhu cầu của ứng dụng và môi trường.
+4. **Phản hồi kịp thời:** phát hiện các sự kiện khi chúng diễn ra để giảm thời gian phản ứng.
+
+### Cài Falco và exporter
+
+[Falco](https://falco.org/) là dự án mã nguồn mở hỗ trợ phát hiện hành vi đáng ngờ khi ứng dụng và container đang chạy.
+Trong lab này, Falco dùng driver eBPF để quan sát sự kiện trên các node Kubernetes.
+
+Chúng ta sẽ đưa metrics về các sự kiện Falco sang Prometheus thông qua exporter, rồi xem trên Grafana.
+Phần này dựa trên [hướng dẫn của dự án Falco](https://falco.org/blog/falco-kind-prometheus-grafana/).
+
+Đầu tiên, cần tạo khóa và chứng chỉ cho kết nối giữa Falco với exporter.
+Bài gốc dùng `falcoctl`; bạn cũng có thể tạo chúng bằng OpenSSL.
+
+Ví dụ cài `falcoctl` trên Linux với CPU amd64:
+
+```bash
+LATEST=$(curl -sI https://github.com/falcosecurity/falcoctl/releases/latest | awk '/location: /{gsub("\r","",$2);split($2,v,"/");print substr(v[8],2)}')
+curl --fail -LS "https://github.com/falcosecurity/falcoctl/releases/download/v${LATEST}/falcoctl_${LATEST}_linux_amd64.tar.gz" | tar -xz
+sudo install -o root -g root -m 0755 falcoctl /usr/local/bin/falcoctl
+```
+
+Nếu dùng hệ điều hành hoặc kiến trúc khác, hãy tham khảo [hướng dẫn cài đặt của falcoctl](https://github.com/falcosecurity/falcoctl#installation).
+
+> **Bối cảnh phiên bản:** Các bước TLS, driver `ebpf` và Helm values dưới đây là cách thiết lập trong bài gốc 2023. Lệnh tải `latest` không cố định phiên bản, nên không bảo đảm tương thích với cú pháp cũ. Khi tái hiện lab, cần chọn bộ phiên bản tương thích và kiểm tra tài liệu của [Falco](https://falco.org/docs/) cùng [falcoctl](https://github.com/falcosecurity/falcoctl).
+
+Tạo bộ chứng chỉ và khóa:
+
+```bash
+FALCOCTL_NAME=falco-grpc.default.svc.cluster.local FALCOCTL_PATH=$PWD falcoctl tls install
+```
+
+Thêm Helm repo rồi cài Falco và exporter:
+
+```bash
+helm repo add falcosecurity https://falcosecurity.github.io/charts
+helm repo update
+helm install falco falcosecurity/falco --set driver.kind=ebpf --set-file certs.server.key=$PWD/server.key,certs.server.crt=$PWD/server.crt,certs.ca.crt=$PWD/ca.crt --set falco.grpc.enabled=true,falco.grpcOutput.enabled=true,falco.grpc_output.enabled=true
+helm install falco-exporter  --set-file certs.ca.crt=$PWD/ca.crt,certs.client.key=$PWD/client.key,certs.client.crt=$PWD/client.crt falcosecurity/falco-exporter
+```
+
+Kiểm tra các Pod hoạt động:
+
+```bash
+$ kubectl get pods  | grep falco
+falco-exporter-mlc5h                                 1/1     Running       3 (32m ago)   38m
+falco-mlvc4                                          2/2     Running       0             31m
+```
+
+Trong môi trường của bài gốc, Prometheus thu thập metrics của exporter và chúng ta đã cấu hình nguồn dữ liệu Prometheus từ hôm trước.
+Nếu không thấy dữ liệu, hãy kiểm tra target và cấu hình scrape của Prometheus; việc thu thập tự động phụ thuộc vào chart và cấu hình đang dùng.
+
+Cuối cùng, import [dashboard Falco](https://grafana.com/grafana/dashboards/11914-falco-dashboard/) trong Grafana.
+Mở **Dashboards → Import**, nhập ID `11914` vào ô **Import via grafana.com**, rồi chọn **Load**.
+
+![Dashboard sự kiện Falco trong Grafana](/static/images/90-ngay-devops-v2/day29-4.png)
+
+## Tóm tắt
+
+Hôm nay, chúng ta đã kết nối hai nguồn dữ liệu bổ sung cho nhau: log ứng dụng qua Loki và metrics về hành vi đáng ngờ từ Falco qua Prometheus.
+Grafana giúp chúng ta truy vấn và quan sát cả hai.
+
+Ngày mai, chúng ta sẽ tạo các hành vi thử nghiệm, tìm hiểu quy tắc của Falco và xem quá trình phát hiện hoạt động như thế nào.
+Hẹn gặp lại bạn vào [Ngày 30](https://vntechies.dev/courses/90-ngay-devops-v2/ngay-30-phat-hien-hanh-vi-ung-dung-dang-ngo)! 😃
+
+> Bài viết được chuyển ngữ từ [Day 29 — 90DaysOfDevOps 2023](https://github.com/MichaelCade/90DaysOfDevOps/blob/main/2023/day29.md), do Ben Hirschberg đóng góp trong dự án của Michael Cade và các cộng tác viên. Bản tiếng Việt có hiệu đính, bổ sung ghi chú và được chia sẻ theo giấy phép [Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International](https://creativecommons.org/licenses/by-nc-sa/4.0/). Các ảnh minh họa thực hành được lấy theo liên kết trong bài gốc.

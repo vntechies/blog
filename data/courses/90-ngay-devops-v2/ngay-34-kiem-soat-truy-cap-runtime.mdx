@@ -1,0 +1,307 @@
+---
+title: 'Ngày 34 - Kiểm soát truy cập runtime'
+images: ['/static/images/ogps/90daysofdevopsv2d34.png']
+summary: 'Phân biệt xác thực, phân quyền RBAC và admission control; thực hành chính sách Kubernetes với Kyverno.'
+date: '2026-12-03'
+index: 34
+chapter: 'Tuần 5'
+---
+
+<TOCInline toc={props.toc} asDisclosure />
+
+## Kiểm soát truy cập khi hệ thống đang chạy
+
+Trong [Ngày 33](https://vntechies.dev/courses/90-ngay-devops-v2/ngay-33-chinh-sach-runtime-cho-ung-dung-va-mang), chúng ta đã giới hạn những hành vi và kết nối mà ứng dụng được phép thực hiện.
+Hôm nay, chúng ta xem ai hoặc tiến trình nào được tương tác với cluster, được làm gì và các request cần đáp ứng những điều kiện nào.
+
+Một cluster có nhiều thành phần và tài nguyên liên kết với nhau.
+Nếu quyền truy cập không được kiểm soát, một tài khoản hoặc workload bị xâm nhập có thể trở thành điểm khởi đầu cho sự cố lớn hơn.
+
+Kiểm soát truy cập giúp:
+
+- **Ngăn truy cập trái phép:** chỉ cho phép danh tính có quyền tương tác với API server và những tài nguyên tương ứng.
+- **Hạn chế sử dụng tài nguyên sai mục đích:** kiểm soát ai được tạo hoặc thay đổi workload; phối hợp với những cơ chế quản lý tài nguyên khác.
+- **Hỗ trợ thực thi chính sách và tuân thủ:** tạo cơ sở để áp dụng các yêu cầu bảo mật phù hợp với tổ chức.
+- **Hỗ trợ kiểm toán và trách nhiệm giải trình:** kết hợp cùng audit log để biết ai đã thao tác trên tài nguyên nào, vào lúc nào.
+
+> **Hiệu đính phạm vi:** Kiểm soát truy cập không tự giới hạn CPU hay bộ nhớ của ứng dụng và cũng không tự tạo audit log đầy đủ. Những việc đó cần cấu hình riêng như resource limits, quota và auditing.
+
+Kubernetes cung cấp nhiều cơ chế liên quan, gồm xác thực, phân quyền RBAC, admission control và NetworkPolicy.
+Chúng bảo vệ những lớp khác nhau và cần được cấu hình phối hợp.
+
+## Xác thực
+
+**Xác thực** (authentication) là quá trình kiểm tra danh tính của người dùng hoặc tiến trình muốn truy cập API server.
+Những cơ chế phổ biến trong Kubernetes gồm chứng chỉ client X.509, bearer token và tích hợp nhà cung cấp danh tính.
+
+### Chứng chỉ client X.509
+
+Client đưa chứng chỉ tới API server.
+API server kiểm tra chứng chỉ theo cấu hình CA tin cậy để xác định danh tính.
+
+Chứng chỉ là một lựa chọn thường gặp, nhưng không có cơ chế nào mặc nhiên “an toàn nhất” cho mọi môi trường như cách diễn đạt trong bài gốc.
+Việc bảo vệ khóa riêng tư, cấp phát và quản lý vòng đời cũng rất quan trọng.
+
+### Bearer token
+
+Bearer token là thông tin xác thực mà bên nắm giữ có thể dùng để gửi request dưới danh tính tương ứng.
+Cách kiểm tra phụ thuộc loại token và cấu hình API server.
+
+> **Hiệu đính cơ chế:** Không phải mọi bearer token đều được API server gửi tới một dịch vụ TokenReview bên ngoài. Chẳng hạn, ServiceAccount token có cơ chế xác minh riêng; webhook token authentication mới gửi yêu cầu xác thực tới webhook được cấu hình. Xem [tài liệu xác thực Kubernetes](https://kubernetes.io/docs/reference/access-authn-authz/authentication/).
+
+### OIDC và webhook
+
+OpenID Connect (OIDC) là lớp định danh xây dựng trên OAuth 2.0.
+Kubernetes có thể tích hợp với nhà cung cấp danh tính để kiểm tra token theo cấu hình phù hợp.
+Ví dụ của bài gốc đề cập các nhà cung cấp như Google, Microsoft và Okta.
+
+OIDC giúp giải quyết **xác thực**; việc danh tính đó được làm gì trong Kubernetes vẫn cần cơ chế **phân quyền**.
+
+Kubernetes cũng hỗ trợ webhook authentication: API server gọi một dịch vụ đã cấu hình để xác minh token và nhận kết quả xác thực.
+
+### Xác thực và phân quyền bổ sung cho nhau
+
+Biết người gửi là ai chưa đủ để cho họ truy cập mọi tài nguyên.
+Sau bước xác thực, Kubernetes còn đánh giá quyền đối với request.
+
+RBAC là một cơ chế phổ biến cho việc đó.
+Ngoài RBAC, Kubernetes còn có các cơ chế khác như Node authorization và ABAC, tùy cấu hình.
+
+Người quản trị cần lựa chọn cơ chế phù hợp, hạn chế phạm vi truy cập API server và rà soát những quyền được cấp.
+Đây là chủ đề cần cập nhật theo hướng dẫn bảo mật và phiên bản Kubernetes đang vận hành.
+
+### Ví dụ về rủi ro khi token bị lộ
+
+Token và credential là thành phần quan trọng của hệ thống kiểm soát truy cập.
+Một danh tính hợp lệ có thể bị sử dụng ngoài mục đích dự kiến nếu credential của nó rơi vào tay người khác.
+
+Bài gốc minh họa điều này trên **cluster Minikube lab** bằng ServiceAccount token của kube-proxy.
+Lệnh sau đọc token từ một Pod kube-proxy mà người thực hành đã có quyền `exec` vào:
+
+```bash
+kubectl -n kube-system exec $(kubectl get pods -n kube-system | grep kube-proxy | head -n 1 | awk '{print $1}') -- cat /var/run/secrets/kubernetes.io/serviceaccount/token
+```
+
+Đây không phải ví dụ vượt qua xác thực mà không có quyền trước đó.
+Nó cho thấy vì sao quyền đọc token hoặc `exec` vào workload đặc quyền cần được bảo vệ.
+
+Nguồn dùng JWT debugger để xem nội dung token:
+
+![Ảnh minh họa cấu trúc JWT trong bài gốc năm 2023](/static/images/90-ngay-devops-v2/day34-1.png)
+
+> **Ghi chú thực hành:** Chỉ dùng token của lab được phép kiểm tra. Không đưa token thật của hệ thống đang vận hành lên dịch vụ giải mã bên ngoài; có thể đọc cấu trúc JWT bằng công cụ cục bộ. Giải mã payload không đồng nghĩa xác minh chữ ký hoặc xác nhận token còn hiệu lực.
+
+Tiếp theo, nguồn tạo một kubeconfig context riêng để sử dụng token đó:
+
+```bash
+export KUBE_PROXY_POD_NAME=`kubectl get pods -n kube-system | grep kube-proxy | head -n 1 | awk '{print $1}'`
+export TOKEN=`kubectl -n kube-system exec $KUBE_PROXY_POD_NAME -- cat /var/run/secrets/kubernetes.io/serviceaccount/token`
+export API_SERVER_URL=`kubectl config view --minify --output jsonpath="{.clusters[*].cluster.server}"`
+kubectl -n kube-system exec $KUBE_PROXY_POD_NAME -- cat /var/run/secrets/kubernetes.io/serviceaccount/ca.crt > /tmp/ca.crt
+kubectl config set-cluster access-test --server=$API_SERVER_URL --certificate-authority=/tmp/ca.crt
+kubectl config set-context access-test --cluster=access-test
+kubectl config set-credentials user --token=$TOKEN
+kubectl config set-context access-test --user=user
+kubectl config use-context access-test
+```
+
+Lệnh trên tạo context `access-test` và chuyển `kubectl` sang context đó.
+Các giá trị token/CA được lấy từ cluster lab của người thực hành, không phải dữ liệu được cung cấp sẵn trong bài.
+
+Thử liệt kê node:
+
+```bash
+kubectl get nodes
+```
+
+Nếu ServiceAccount đó có quyền tương ứng, request sẽ thành công.
+Đây là ví dụ cho thấy người có token có thể thực hiện các thao tác được cấp cho danh tính sở hữu token.
+
+Sau khi thử xong trên Minikube, quay lại context ban đầu bằng `kubectl config use-context minikube`.
+Khi thực hành, cần kiểm tra context hiện tại trước mỗi bước để không thao tác nhầm cluster.
+
+## Phân quyền
+
+**Phân quyền** (authorization) quyết định danh tính đã được xác thực có được thực hiện một thao tác trên tài nguyên cụ thể hay không.
+Trong Kubernetes, RBAC mô tả quyền bằng các vai trò và đối tượng liên kết vai trò.
+
+- **Role/ClusterRole:** tập hợp các quyền đối với tài nguyên và thao tác API.
+- **RoleBinding/ClusterRoleBinding:** gán một vai trò cho user, group hoặc ServiceAccount.
+
+Khi nhận request, API server đánh giá các quyền phù hợp.
+Nếu danh tính có quyền thực hiện hành động đó trong phạm vi tài nguyên yêu cầu, request có thể được cho phép; nếu không, nó bị từ chối.
+
+RBAC có thể kiểm soát việc truy cập Pod, Service, Deployment và nhiều tài nguyên khác.
+Quyền có thể được áp dụng trong một namespace hoặc ở phạm vi cluster, tùy đối tượng được sử dụng.
+
+### Kiểm tra quyền của kube-proxy
+
+Trong ví dụ trên, workload kube-proxy sử dụng một ServiceAccount.
+Kiểm tra tên bằng:
+
+```bash
+kubectl -n kube-system get daemonset kube-proxy -o=jsonpath='{.spec.template.spec.serviceAccount}'
+```
+
+Trong môi trường của bài gốc, kết quả là `kube-proxy`.
+Để xem các ClusterRoleBinding liên quan:
+
+```bash
+kubectl get clusterrolebindings -o wide | grep kube-proxy
+```
+
+Đọc `roleRef` của binding để biết chính xác ClusterRole được gán.
+Bài gốc đề cập những tên liên quan như `kubeadm:node-proxier` và `system:node-proxier`; cần phân biệt tên binding với tên role trong output thực tế.
+
+Xem nội dung vai trò:
+
+```bash
+kubectl get clusterrole system:node-proxier -o yaml
+```
+
+Trong ví dụ nguồn, vai trò có các quyền như:
+
+- Liệt kê và theo dõi thay đổi của Endpoint, Service.
+- Đọc, liệt kê và theo dõi Node.
+- Tạo hoặc cập nhật Event theo các rule của vai trò.
+
+Đó là cơ sở để lệnh `kubectl get nodes` ở phần trước có thể thành công.
+Quyền cụ thể có thể khác giữa các phiên bản hoặc cách cài cluster, nên hãy đọc rule thực tế thay vì mặc định danh sách trên luôn giống nhau.
+
+Một ví dụ khác là vai trò `system:controller:deployment-controller`:
+
+```bash
+kubectl get clusterrole system:controller:deployment-controller -o yaml
+```
+
+Deployment controller cần quản lý ReplicaSet để đưa trạng thái thực tế về đúng cấu hình Deployment.
+Vì thế, bạn sẽ thấy các quyền phù hợp với nhiệm vụ đó, chẳng hạn tạo, cập nhật hoặc xóa ReplicaSet.
+
+### Giới hạn của RBAC
+
+RBAC là một cơ chế phân quyền hữu ích, nhưng việc quản lý có thể phức tạp khi có nhiều vai trò và binding.
+Ngoài ra, quyền thường được mô tả bằng tổ hợp **thao tác + loại tài nguyên**.
+
+Ví dụ, cho phép một người tạo Pod không đồng thời giới hạn nội dung của mọi Pod mà họ tạo.
+RBAC đơn thuần không diễn đạt điều kiện “chỉ được tạo Pod không đặc quyền” dựa vào trường `securityContext` trong manifest.
+
+Chúng ta cần thêm một lớp kiểm tra nội dung request.
+
+## Admission control
+
+Admission control là lớp có thể kiểm tra hoặc thay đổi đối tượng sau bước xác thực/phân quyền và trước khi đối tượng được lưu vào hệ thống.
+Nó giúp thực thi các yêu cầu như bắt buộc label hoặc từ chối container chạy ở chế độ đặc quyền.
+
+Ngoài những admission controller tích hợp sẵn, Kubernetes có cơ chế webhook để mở rộng việc kiểm tra:
+
+- **Mutating admission webhook:** có thể thay đổi đối tượng trong request.
+- **Validating admission webhook:** đánh giá tính hợp lệ, cho phép hoặc từ chối request theo chính sách.
+
+Nhờ vậy, tổ chức có thể bổ sung những điều kiện cụ thể mà RBAC không biểu diễn được.
+
+Hai dự án mã nguồn mở được nguồn giới thiệu là [OPA Gatekeeper](https://open-policy-agent.github.io/gatekeeper/website/docs/) và [Kyverno](https://kyverno.io/).
+Trong lab này, chúng ta sử dụng Kyverno.
+
+### Cài Kyverno
+
+Kyverno cho phép mô tả policy dưới dạng tài nguyên Kubernetes, thường viết bằng YAML.
+Policy có thể áp dụng lên Pod, Deployment và các tài nguyên khác theo chức năng và cấu hình tương ứng.
+
+Cài Kyverno vào Minikube:
+
+```bash
+helm repo add kyverno https://kyverno.github.io/kyverno/
+helm repo update
+helm install kyverno kyverno/kyverno -n kyverno --create-namespace --set replicaCount=1
+helm install kyverno-policies kyverno/kyverno-policies -n kyverno
+```
+
+> **Bối cảnh phiên bản:** Các Helm values và schema policy trong phần này được giữ theo bài gốc 2023. Cần kiểm tra tương thích với phiên bản [Kyverno](https://kyverno.io/docs/) được cài; không mặc định cú pháp cũ sẽ phù hợp với chart mới nhất.
+
+### Từ chối container đặc quyền
+
+Tạo một policy kiểm tra trường `privileged`:
+
+```bash
+kubectl apply -f - << EOF
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: no-privileged-containers
+  annotations:
+    policies.kyverno.io/title: No Privileged Containers
+    policies.kyverno.io/subject: Pod
+spec:
+  validationFailureAction: Enforce
+  rules:
+    - name: no-privileged-containers
+      match:
+        any:
+        - resources:
+            kinds:
+              - Pod
+      validate:
+        message: >-
+          Privileged containers are not allowed!
+        pattern:
+          spec:
+            containers:
+              - =(securityContext):
+                  =(privileged): "false"
+EOF
+```
+
+Ví dụ yêu cầu các container trong `spec.containers` không có giá trị `securityContext.privileged: true`.
+`validationFailureAction: Enforce` trong schema của ví dụ yêu cầu từ chối request vi phạm.
+
+Policy trên minh họa một trường hợp cụ thể; nếu cần bao phủ các trường hợp khác như init container, cần thiết kế quy tắc tương ứng hoặc dùng policy đã được rà soát cho phạm vi đó.
+
+### Thử một Pod vi phạm
+
+Gửi manifest tạo container đặc quyền:
+
+```bash
+kubectl apply -f - << EOF
+apiVersion: v1
+kind: Pod
+metadata:
+  name: privileged-container-demo
+spec:
+  containers:
+  - name: privileged-container-demo
+    image: nginx:latest
+    securityContext:
+      privileged: true
+EOF
+```
+
+Nếu policy và webhook hoạt động như trong lab, request sẽ bị từ chối.
+Ví dụ thông báo từ nguồn:
+
+```
+admission webhook "validate.kyverno.svc-fail" denied the request:
+
+policy Pod/default/privileged-container-demo for resource violation:
+
+no-privileged-containers:
+  no-privileged-containers: 'validation error: Privileged containers are not allowed!.
+    rule no-privileged-containers failed at path /spec/containers/0/securityContext/privileged/'
+```
+
+Nếu không có chính sách hoặc lớp kiểm soát khác ngăn chặn, Pod kiểu này có thể được chấp nhận với danh tính có quyền tạo Pod.
+Admission control bổ sung điều kiện vào nội dung tài nguyên, thay vì chỉ kiểm tra quyền tạo tài nguyên đó.
+
+## Tóm tắt
+
+Hôm nay, chúng ta đã phân biệt ba câu hỏi:
+
+- **Xác thực:** request đến từ danh tính nào?
+- **Phân quyền:** danh tính đó được làm gì với tài nguyên?
+- **Admission control:** nội dung tài nguyên có đáp ứng chính sách để được chấp nhận hay không?
+
+Ví dụ ServiceAccount token cho thấy tầm quan trọng của việc bảo vệ credential.
+Ví dụ Kyverno cho thấy cách kiểm tra nội dung Pod để bổ sung cho giới hạn của RBAC.
+
+Hẹn gặp lại bạn vào [Ngày 35](https://vntechies.dev/courses/90-ngay-devops-v2/ngay-35-tam-quan-trong-cua-quan-ly-secrets), khi chúng ta bắt đầu chủ đề quản lý secrets.
+
+> Bài viết được chuyển ngữ từ [Day 34 — 90DaysOfDevOps 2023](https://github.com/MichaelCade/90DaysOfDevOps/blob/main/2023/day34.md), do Ben Hirschberg đóng góp trong dự án của Michael Cade và các cộng tác viên. Bản tiếng Việt có hiệu đính, bổ sung ghi chú và được chia sẻ theo giấy phép [Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International](https://creativecommons.org/licenses/by-nc-sa/4.0/). Các ảnh minh họa thực hành được lấy theo liên kết trong bài gốc.

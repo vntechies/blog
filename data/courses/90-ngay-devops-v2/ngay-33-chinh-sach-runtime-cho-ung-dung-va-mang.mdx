@@ -1,0 +1,375 @@
+---
+title: 'Ngày 33 - Chính sách runtime cho ứng dụng và mạng'
+images: ['/static/images/ogps/90daysofdevopsv2d33.png']
+summary: 'Thực hành securityContext, seccomp và NetworkPolicy; tìm hiểu cách sinh chính sách từ hành vi ứng dụng.'
+date: '2026-12-03'
+index: 33
+chapter: 'Tuần 5'
+---
+
+<TOCInline toc={props.toc} asDisclosure />
+
+## Chính sách runtime cho ứng dụng
+
+Trong [Ngày 32](https://vntechies.dev/courses/90-ngay-devops-v2/ngay-32-quan-ly-lo-hong-va-ban-va), chúng ta đã tìm hiểu cách theo dõi lỗ hổng và cấu hình sai.
+Hôm nay, chúng ta chuyển sang những quy tắc xác định ứng dụng được phép làm gì khi đang chạy.
+
+**Chính sách runtime** là tập hợp các quy tắc và biện pháp kiểm soát giúp giới hạn hành vi của ứng dụng trong phạm vi dự kiến.
+Ví dụ:
+
+- Kiểm soát ai được truy cập các thành phần của ứng dụng và với quyền nào.
+- Giới hạn tài nguyên hệ thống mà ứng dụng được sử dụng.
+- Hạn chế tài nguyên mạng, đích kết nối và loại lưu lượng mà ứng dụng được gửi hoặc nhận.
+
+Các chính sách có thể được thực thi bằng framework bảo mật, cấu hình của ứng dụng hoặc phần mềm chuyên dụng.
+Chẳng hạn, WAF có thể phân tích request tới ứng dụng web rồi cho phép hoặc chặn theo quy tắc đã định.
+
+Khi được thiết kế và thực thi phù hợp, các lớp kiểm soát này giúp giảm nguy cơ truy cập trái phép, rò rỉ dữ liệu hoặc hành vi vượt khỏi mục đích của ứng dụng.
+Chúng cũng giúp hệ thống hoạt động trong những giới hạn mà người vận hành đã lựa chọn.
+
+Tuy nhiên, xây dựng và duy trì chính sách không đơn giản:
+
+1. **Ứng dụng phức tạp:** nhiều thành phần, dependency và kết nối, đặc biệt trong kiến trúc microservices, khiến việc bao phủ đủ tình huống trở nên khó khăn.
+2. **Thay đổi nhanh:** ứng dụng và nền tảng liên tục được cập nhật, nên chính sách cũng cần được xem xét lại.
+3. **Cân bằng bảo mật và vận hành:** quá chặt có thể làm hỏng chức năng hợp lệ; quá rộng lại giảm tác dụng bảo vệ.
+4. **Nguồn lực triển khai:** cần thời gian, kinh phí và chuyên môn để xây dựng cũng như duy trì.
+
+Chúng ta sẽ thực hành một số chính sách ứng dụng/mạng trên Kubernetes và tìm hiểu hướng tiếp cận sinh chính sách từ hành vi đã quan sát.
+
+> **Bối cảnh thực hành:** Các lệnh giữ theo bài gốc năm 2023 và chưa được chạy lại trên cluster trong quá trình dịch. Với công cụ hoặc image dùng tag không cố định, cần đối chiếu phiên bản và hướng dẫn hiện hành trước khi tái hiện lab.
+
+## Security context của Pod
+
+Đầu tiên, khởi động Minikube với CNI hỗ trợ NetworkPolicy để chuẩn bị cho phần mạng phía sau:
+
+```bash
+minikube start --cni cilium
+```
+
+Chúng ta lấy Nginx làm ví dụ.
+Kubernetes và container runtime cho phép thiết lập `securityContext` để giới hạn các khía cạnh của môi trường thực thi container.
+
+### User ID và group ID
+
+Nếu image hoặc cấu hình chạy không chỉ định người dùng khác, tiến trình có thể chạy dưới UID `0`, tức root.
+Root trong container vẫn chịu những giới hạn của container và không mặc nhiên có toàn quyền trên host.
+Tuy vậy, chạy ứng dụng với quyền root thường làm tăng rủi ro nếu ứng dụng bị xâm nhập.
+
+Do đó, chúng ta nên sử dụng UID/GID không phải root khi ứng dụng cho phép.
+Bạn cần bảo đảm image được xây dựng để hoạt động với các quyền đó.
+Ví dụ Nginx mặc định trong bài gốc không được cấu hình giống image dành riêng cho chế độ không đặc quyền.
+
+Tạo một Pod sử dụng image `nginxinc/nginx-unprivileged`:
+
+```bash
+kubectl apply -f - << EOF
+apiVersion: v1
+kind: Pod
+metadata:
+  name: nginx-non-root
+spec:
+  containers:
+  - name: nginx
+    image: nginxinc/nginx-unprivileged
+    securityContext:
+        runAsUser: 1000
+        runAsGroup: 1000
+        allowPrivilegeEscalation: false
+
+EOF
+```
+
+`runAsUser` và `runAsGroup` đặt UID/GID cho tiến trình.
+`allowPrivilegeEscalation: false` kiểm soát khả năng tiến trình có thêm đặc quyền khi thực thi chương trình khác.
+
+> **Hiệu đính kỹ thuật:** Bài gốc liên hệ cờ này với sticky bit. Cơ chế thực tế liên quan tới `no_new_privs`, không phải sticky bit của thư mục. Những cơ chế như setuid/setgid mới liên quan tới việc thực thi chương trình có thể tăng đặc quyền. Xem [tài liệu security context](https://kubernetes.io/docs/tasks/configure-pod-container/security-context/). Image cũng cần có quyền truy cập file phù hợp với UID/GID được cấu hình.
+
+### Giới hạn lời gọi hệ thống bằng seccomp
+
+Tiến trình giao tiếp với kernel thông qua các lời gọi hệ thống (syscall).
+Tập syscall có sẵn và các giới hạn mặc định phụ thuộc kernel, kiến trúc, runtime và cấu hình đang áp dụng.
+
+Nếu một ứng dụng bị xâm nhập, kẻ tấn công có thể tìm cách lợi dụng các syscall để tiếp tục tấn công kernel hoặc vượt khỏi ranh giới container.
+Trong khi đó, mỗi ứng dụng thường chỉ cần một phần khả năng của hệ điều hành.
+
+[Seccomp](https://kubernetes.io/docs/tutorials/security/seccomp/) giúp giới hạn các syscall mà tiến trình được phép sử dụng.
+Trong Kubernetes, chúng ta có thể cấu hình nó qua `securityContext`.
+
+Ví dụ dùng profile do container runtime cung cấp:
+
+```bash
+kubectl apply -f - << EOF
+apiVersion: v1
+kind: Pod
+metadata:
+  name: nginx-seccomp-confined
+spec:
+  securityContext:
+    seccompProfile:
+        type: RuntimeDefault
+  containers:
+  - name: nginx
+    image: nginxinc/nginx-unprivileged
+    securityContext:
+        runAsUser: 1000
+        runAsGroup: 1000
+        allowPrivilegeEscalation: false
+
+EOF
+```
+
+Trường `seccompProfile.type: RuntimeDefault` yêu cầu dùng profile mặc định của runtime.
+Đó là một điểm bắt đầu để giới hạn một số hoạt động không cần thiết.
+
+> **Hiệu đính phiên bản:** `RuntimeDefault` không có nghĩa mọi Pod đều tự động được áp dụng profile, và không có một tỷ lệ syscall cố định như “cho phép 90%” cho mọi hệ thống. Profile phụ thuộc runtime; việc áp dụng mặc định còn tùy cấu hình kubelet. Ví dụ trên chỉ định profile rõ ràng cho Pod.
+
+Ở cuối bài, chúng ta sẽ xem một cách tạo profile dựa trên hành vi quan sát được của ứng dụng.
+
+## NetworkPolicy gốc của Kubernetes
+
+Khi chưa có chính sách cách ly hoặc các cấu hình hạn chế khác, các Pod thường có thể giao tiếp với nhau trong mạng Pod.
+Phân đoạn mạng thành những phạm vi nhỏ giúp hạn chế **blast radius**, tức mức lan rộng của tác động nếu một workload bị xâm nhập.
+
+Ý tưởng là chỉ cho phép các kết nối mà ứng dụng thực sự cần.
+
+### Tạo workload để thử kết nối
+
+Tạo Deployment Nginx và Service:
+
+```bash
+kubectl create deployment nginx --image=nginx
+kubectl expose deployment nginx --port=80
+```
+
+Mở một Pod tạm có công cụ `curl`:
+
+```bash
+kubectl run curl --rm -ti --image=curlimages/curl:latest -- sh
+```
+
+Bên trong Pod đó, thử truy cập Service:
+
+```bash
+curl nginx
+```
+
+### Giới hạn nguồn được phép truy cập
+
+Chúng ta sẽ áp dụng một policy chỉ cho phép Pod có label `nginx=client` trong cùng namespace kết nối tới các Pod Nginx được chọn:
+
+```bash
+kubectl apply -f - << EOF
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: nginx-client-access
+spec:
+  podSelector:
+    matchLabels:
+      app: nginx
+  ingress:
+  - from:
+    - podSelector:
+        matchLabels:
+          nginx: "client"
+EOF
+```
+
+Policy chọn Pod đích qua label `app=nginx` và chỉ cho phép nguồn có label `nginx=client`.
+Ví dụ không chỉ định `ports`, nên không giới hạn riêng cổng 80 trong nhóm kết nối được phép.
+
+> **Điều kiện kiểm tra:** CNI phải thực thi NetworkPolicy. Đồng thời, không được có policy khác đang cho phép rộng hơn, vì các quyền cho phép từ nhiều policy có tính cộng gộp. Nếu Pod `curl` của bước trước còn chạy, hãy thoát shell để Pod tạm được xóa trước khi tạo lại với cùng tên.
+
+Chạy lại Pod chưa có label:
+
+```bash
+kubectl run curl --rm -ti --image=curlimages/curl:latest -- sh
+```
+
+Sau đó thử kết nối với thời gian chờ một giây:
+
+```bash
+curl --connect-timeout 1 nginx
+```
+
+Trong điều kiện lab nêu trên, kết nối này sẽ hết thời gian chờ.
+
+Thoát shell để xóa Pod tạm, rồi tạo lại với label được cho phép:
+
+```bash
+kubectl run curl --rm -ti --labels="nginx=client" --image=curlimages/curl:latest -- sh
+```
+
+Thử lại:
+
+```bash
+curl --connect-timeout 1 nginx
+```
+
+Lần này, kết nối được cho phép và request có thể nhận phản hồi. 😄
+Đây là ví dụ đơn giản về việc dùng label và NetworkPolicy để giới hạn giao tiếp giữa các workload.
+
+## Sinh chính sách từ hành vi ứng dụng
+
+Như đã thảo luận ở đầu bài, viết chính sách thủ công có thể mất nhiều công sức.
+Quá chặt dễ làm ứng dụng ngừng hoạt động; quá rộng lại giảm khả năng bảo vệ.
+
+Một hướng tiếp cận là quan sát hành vi ứng dụng trước, rồi dùng dữ liệu đó để đề xuất policy.
+[Inspektor Gadget](https://www.inspektor-gadget.io/) là ví dụ được bài gốc giới thiệu cho việc tạo profile seccomp và NetworkPolicy.
+
+> **Bối cảnh phiên bản:** Phần dưới giữ lại giao diện `kubectl gadget advise` trong nguồn năm 2023. Dự án đã phát triển giao diện và cách đóng gói khác; hãy đối chiếu [tài liệu Inspektor Gadget](https://www.inspektor-gadget.io/docs/latest/) nếu dùng bản hiện hành. Kết quả học được chỉ bao phủ những hành vi đã quan sát, nên cần rà soát và kiểm thử trước khi cưỡng chế.
+
+### Cài công cụ trong lab gốc
+
+Dùng [Krew](https://krew.sigs.k8s.io/) để cài plugin:
+
+```bash
+kubectl krew install gadget
+```
+
+Triển khai các thành phần Gadget:
+
+```bash
+kubectl gadget deploy
+```
+
+### Tạo profile seccomp
+
+Bắt đầu quan sát Pod Nginx:
+
+```bash
+kubectl gadget advise seccomp-profile start -n default -p $(kubectl get pods | grep nginx | head -n 1 | awk '{print $1}')
+```
+
+Lệnh trả về một trace ID.
+Sau khi đã tạo đủ các hoạt động ứng dụng cần quan sát, dừng phiên theo dõi bằng:
+
+```bash
+kubectl gadget advise seccomp-profile stop <traceid>
+```
+
+Ví dụ kết quả trong nguồn:
+
+```bash
+$ kubectl gadget advise seccomp-profile stop jd4VM2jWhnONfakF
+{
+  "defaultAction": "SCMP_ACT_ERRNO",
+  "architectures": [
+    "SCMP_ARCH_X86_64",
+    "SCMP_ARCH_X86",
+    "SCMP_ARCH_X32"
+  ],
+  "syscalls": [
+    {
+      "names": [
+        "access",
+        "arch_prctl",
+        "brk",
+        "chown",
+        "clone",
+        "close",
+        "connect",
+        "dup",
+        "dup2",
+        "execve",
+        "exit_group",
+        "faccessat",
+        "fcntl",
+        "fstat",
+        "futex",
+        "getcwd",
+        "getdents64",
+        "getegid",
+        "geteuid",
+        "getgid",
+        "getpgrp",
+        "getpid",
+        "getppid",
+        "getuid",
+        "ioctl",
+        "lseek",
+        "mmap",
+        "mprotect",
+        "munmap",
+        "openat",
+        "pipe",
+        "prlimit64",
+        "pselect6",
+        "read",
+        "rt_sigaction",
+        "rt_sigprocmask",
+        "rt_sigreturn",
+        "select",
+        "set_robust_list",
+        "set_tid_address",
+        "setns",
+        "setpgid",
+        "socket",
+        "stat",
+        "statfs",
+        "sysinfo",
+        "uname",
+        "wait4",
+        "write"
+      ],
+      "action": "SCMP_ACT_ALLOW"
+    }
+  ]
+}
+```
+
+Profile này dùng `SCMP_ACT_ERRNO` làm hành động mặc định và chỉ cho phép nhóm syscall đã được liệt kê.
+Không nên xem danh sách của một lần chạy là đầy đủ cho mọi chức năng hoặc mọi tình huống của ứng dụng.
+
+### Tạo NetworkPolicy
+
+Công cụ cũng có thể thu thập thông tin kết nối mạng:
+
+```bash
+kubectl gadget advise network-policy monitor -p $(kubectl get pods | grep nginx | head -n 1 | awk '{print $1}') --output /tmp/network.log
+```
+
+Sau khi thu thập đủ hoạt động, dừng bằng `Ctrl+C`, rồi sinh báo cáo policy:
+
+```bash
+kubectl gadget advise network-policy report --input /tmp/network.log
+```
+
+Ví dụ YAML được sinh trong bài gốc:
+
+```yaml
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  creationTimestamp: null
+  name: nginx-network
+  namespace: default
+spec:
+  ingress:
+    - from:
+        - podSelector: {}
+      ports:
+        - port: 80
+          protocol: TCP
+  podSelector:
+    matchLabels:
+      app: nginx
+  policyTypes:
+    - Ingress
+    - Egress
+status: {}
+```
+
+Hãy đọc lại trước khi áp dụng: policy này có cả `Ingress` và `Egress`, nhưng không có quy tắc `egress` cho phép đi ra.
+Vì vậy, nếu CNI hỗ trợ và không có policy khác mở thêm, những Pod được chọn sẽ bị cách ly egress.
+Đó có thể là điều bạn muốn, hoặc có thể làm hỏng các kết nối mà phiên quan sát chưa ghi nhận.
+
+## Tóm tắt
+
+Hôm nay, chúng ta đã giới hạn user/group, đặc quyền và syscall bằng `securityContext`, rồi kiểm soát kết nối bằng NetworkPolicy.
+Cuối cùng, chúng ta xem cách dùng hành vi quan sát được để hỗ trợ xây dựng chính sách.
+
+Các policy được sinh tự động là điểm khởi đầu để rà soát, không thay thế việc hiểu ứng dụng.
+Hẹn gặp lại bạn vào [Ngày 34](https://vntechies.dev/courses/90-ngay-devops-v2/ngay-34-kiem-soat-truy-cap-runtime).
+
+> Bài viết được chuyển ngữ từ [Day 33 — 90DaysOfDevOps 2023](https://github.com/MichaelCade/90DaysOfDevOps/blob/main/2023/day33.md), do Ben Hirschberg đóng góp trong dự án của Michael Cade và các cộng tác viên. Bản tiếng Việt có hiệu đính, bổ sung ghi chú và được chia sẻ theo giấy phép [Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International](https://creativecommons.org/licenses/by-nc-sa/4.0/). Các ảnh minh họa thực hành được lấy theo liên kết trong bài gốc.

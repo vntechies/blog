@@ -1,0 +1,153 @@
+---
+title: 'Ngày 30 - Phát hiện hành vi ứng dụng đáng ngờ'
+images: ['/static/images/ogps/90daysofdevopsv2d30.png']
+summary: 'Sử dụng quy tắc có sẵn và viết quy tắc Falco để phát hiện hành vi bất thường khi ứng dụng đang chạy.'
+date: '2026-12-03'
+index: 30
+chapter: 'Tuần 5'
+---
+
+<TOCInline toc={props.toc} asDisclosure />
+
+## Nhìn lại ngày hôm qua
+
+Trong [Ngày 29](https://vntechies.dev/courses/90-ngay-devops-v2/ngay-29-giam-sat-cap-ung-dung), chúng ta đã cài Falco trên Minikube để quan sát hành vi của ứng dụng và container khi đang chạy.
+Các sự kiện được xuất thành metrics để Prometheus thu thập, sau đó hiển thị trên dashboard Grafana.
+
+Hôm nay, chúng ta sẽ thử các quy tắc phát hiện có sẵn và viết một quy tắc riêng.
+Chuẩn bị cà phê và bắt đầu thôi! 😈
+
+## Phát hiện hành vi runtime với Falco
+
+Falco sử dụng cơ chế dựa trên quy tắc để nhận diện và cảnh báo về những hoạt động đáng ngờ.
+Bạn có thể dùng bộ quy tắc có sẵn hoặc bổ sung quy tắc phù hợp với môi trường của mình.
+
+Mỗi sự kiện có thể đi kèm metadata về container, Pod, namespace và các thông tin liên quan.
+Nhờ đó, đội ngũ vận hành có thêm bối cảnh để điều tra và phản ứng.
+
+> **Bối cảnh thực hành:** Bài này tiếp tục lab năm 2023 ở ngày 29, dùng cùng bộ phiên bản Falco/Helm values tương thích. Chỉ thực hiện các thao tác thử nghiệm trong cluster lab. Phát hiện một hành vi không đồng nghĩa Falco tự động ngăn chặn hành vi đó.
+
+## Dùng quy tắc có sẵn
+
+Đến đây, chúng ta cần có các thành phần sau:
+
+- Prometheus.
+- Grafana.
+- Falco và exporter.
+
+Hãy thử một việc khá bất thường trong production: mở shell trong workload rồi cài thêm một package khi container đang chạy.
+
+Trước tiên, tạo một Deployment Nginx tối giản:
+
+```bash
+kubectl create deployment nginx --image=nginx:1.19
+```
+
+Mở shell trong Pod của Deployment đó:
+
+```bash
+kubectl exec -it `kubectl get pod | grep nginx | awk '{print $1}'` -- bash
+```
+
+Sau đó, cài `curl` bằng APT:
+
+```bash
+apt update && apt install -y curl
+```
+
+Vì Falco đang quan sát hành vi ứng dụng, các hoạt động này có thể khớp với những quy tắc phát hiện đã bật.
+Hãy quay lại Grafana và mở **Explore**, chọn nguồn dữ liệu **Prometheus**.
+
+Trong trình dựng truy vấn, chọn metric `falco_events`, thêm bộ lọc label `k8s_pod_name` bằng tên Pod Nginx của bạn.
+Bạn sẽ thấy những sự kiện Falco liên quan tới Pod đó nếu bộ quy tắc và exporter đã được cấu hình như lab gốc.
+
+![Các sự kiện Falco sau khi cài package trong container](/static/images/90-ngay-devops-v2/day30-1.png)
+
+Chú ý trường tên quy tắc trong sự kiện.
+Trong bài gốc, lệnh `apt install` làm kích hoạt quy tắc **Launch Package Management Process in Container**.
+Đây là một cảnh báo về hành vi cài package trong container, không phải lỗi khiến lệnh cài package thất bại.
+
+Chỉ với bộ công cụ mã nguồn mở này, chúng ta đã có thêm khả năng biết chuyện gì đang diễn ra trong các workload cần bảo vệ.
+
+## Tạo quy tắc riêng
+
+Giả sử đội ngũ bảo mật muốn biết khi nào công cụ `curl` được chạy trong một Pod.
+Trong một số workload production, hành vi này hiếm khi cần thiết, nhưng có thể xuất hiện khi kẻ tấn công tải công cụ hoặc gửi dữ liệu ra ngoài.
+
+Chúng ta sẽ tạo một quy tắc Falco để phát hiện nó.
+
+### Viết quy tắc
+
+Các quy tắc được mô tả bằng YAML, thường gồm tên, phần giải thích, điều kiện khớp, thông điệp đầu ra và mức ưu tiên.
+
+Tạo file Helm values, chẳng hạn `rules-curl.yaml`, với nội dung:
+
+```yaml
+customRules:
+  rules-curl.yaml: |-
+    - rule: DetectCurlCommandExecution
+      desc: Detects the execution of the "curl" command
+      condition: spawned_process and proc.name == curl
+      output: "Curl command executed: %proc.cmdline"
+      priority: WARNING
+```
+
+> **Hiệu đính mô tả:** Bài gốc có một câu nhắc tới lệnh `apt`, nhưng quy tắc YAML thực tế kiểm tra `curl`. Bản dịch dùng đúng tên lệnh theo điều kiện của quy tắc. Đây là cấu trúc `customRules` trong Helm values, không phải chỉ một file rule độc lập.
+
+### Hiểu điều kiện phát hiện
+
+Falco thu nhận sự kiện từ kernel rồi đưa chúng qua bộ máy đánh giá quy tắc.
+Khi một sự kiện thỏa mãn điều kiện, Falco sinh ra sự kiện cảnh báo tương ứng.
+
+Trong quy tắc trên, trường `condition` là phần quan trọng nhất:
+
+- `spawned_process` là macro nhận biết sự kiện thực thi một tiến trình mới, chẳng hạn qua `execve`.
+- `proc.name == curl` giới hạn kết quả vào tiến trình có tên `curl`.
+
+Trường `output` đưa dòng lệnh của tiến trình vào thông điệp, còn `priority: WARNING` đặt mức ưu tiên cảnh báo.
+
+> **Phạm vi quy tắc:** Điều kiện trong bài gốc khớp tiến trình tên `curl` nói chung, chưa lọc riêng container hoặc namespace. Nếu chỉ muốn theo dõi một nhóm workload, cần bổ sung điều kiện phù hợp. Xem [tài liệu quy tắc Falco](https://falco.org/docs/rules/).
+
+### Áp dụng quy tắc
+
+Dùng Helm để cập nhật Deployment Falco với file vừa tạo:
+
+```bash
+helm upgrade --install  falco falcosecurity/falco --set driver.kind=ebpf --set-file certs.server.key=$PWD/server.key,certs.server.crt=$PWD/server.crt,certs.ca.crt=$PWD/ca.crt --set falco.grpc.enabled=true,falco.grpcOutput.enabled=true,falco.grpc_output.enabled=true -f <PATH_TO_RULE_YAML>
+```
+
+Thay `<PATH_TO_RULE_YAML>` bằng đường dẫn file Helm values của bạn.
+Kiểm tra Pod Falco được cập nhật và hoạt động bình thường.
+
+### Kích hoạt một sự kiện thử nghiệm
+
+Quay lại shell trong Pod Nginx:
+
+```bash
+kubectl exec -it `kubectl get pod | grep nginx | awk '{print $1}'` -- bash
+```
+
+Chúng ta đã cài `curl` ở bước trước, nên có thể chạy:
+
+```bash
+curl https://google.com
+```
+
+Đây là thao tác lành tính dùng để kiểm tra điều kiện phát hiện, không phải bằng chứng rằng mọi lần chạy `curl` đều là tấn công.
+
+Quay lại dashboard Falco trong Grafana để tìm sự kiện từ quy tắc mới:
+
+![Sự kiện khớp quy tắc DetectCurlCommandExecution](/static/images/90-ngay-devops-v2/day30-2.png)
+
+Vậy là bạn đã viết và áp dụng một quy tắc Falco của riêng mình! 🎉
+
+## Tóm tắt
+
+Các quy tắc có sẵn giúp chúng ta nhanh chóng phát hiện những hành vi thường được quan tâm, chẳng hạn cài package trong container.
+Quy tắc tùy chỉnh cho phép bổ sung những điều kiện riêng của từng môi trường.
+
+Hôm nay, chúng ta đã đi từ việc tạo một sự kiện thử nghiệm đến đọc cảnh báo và viết quy tắc phát hiện tiến trình `curl`.
+Ngày mai, chúng ta chuyển sang lớp mạng.
+Hẹn gặp lại bạn vào [Ngày 31](https://vntechies.dev/courses/90-ngay-devops-v2/ngay-31-bao-ve-va-chinh-sach-mang-runtime).
+
+> Bài viết được chuyển ngữ từ [Day 30 — 90DaysOfDevOps 2023](https://github.com/MichaelCade/90DaysOfDevOps/blob/main/2023/day30.md), do Ben Hirschberg đóng góp trong dự án của Michael Cade và các cộng tác viên. Bản tiếng Việt có hiệu đính, bổ sung ghi chú và được chia sẻ theo giấy phép [Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International](https://creativecommons.org/licenses/by-nc-sa/4.0/). Các ảnh minh họa thực hành được lấy theo liên kết trong bài gốc.
