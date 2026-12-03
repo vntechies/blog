@@ -1,0 +1,45 @@
+---
+title: 'Ngày 85 - Queue và kiến trúc bất đồng bộ'
+images: ['/static/images/ogps/90daysofdevopsv2d85.png']
+summary: 'Dùng queue, producer và consumer để tách các thành phần giao tiếp.'
+date: '2026-12-03'
+index: 85
+chapter: 'Tuần 13'
+---
+
+<TOCInline toc={props.toc} asDisclosure />
+
+## Queue và giao tiếp bất đồng bộ
+
+Trong [Ngày 84](https://vntechies.dev/courses/90-ngay-devops-v2/ngay-84-viet-mot-api), generator và requestor giao tiếp qua HTTP. Nếu một service không sẵn sàng hoặc nhiều instance cùng gọi, service phụ thuộc có thể quá tải hoặc request thất bại.
+
+[Circuit breaker](https://martinfowler.com/bliki/CircuitBreaker.html) giúp hạn chế các lời gọi tới dependency đang lỗi; retry là cơ chế riêng cần được thiết kế cùng timeout và backoff. Cả hai không tự biến một quy trình đồng bộ thành bất đồng bộ.
+
+Khi không cần phản hồi ngay, queue có thể tách producer và consumer: producer gửi message, consumer xử lý sau. Điều này giảm sự phụ thuộc trực tiếp về thời điểm hoạt động, nhưng bổ sung yêu cầu quản lý message, lỗi và hợp đồng dữ liệu.
+
+![Producer, queue và consumer](/static/images/90-ngay-devops-v2/day84-queues.png)
+
+_Nguồn hình: [Queue and asynchronous processing](https://dashbird.io/knowledge-base/well-architected/queue-and-asynchronous-processing/)._
+
+Queue chỉ giữ message theo các bảo đảm và giới hạn của hệ thống được cấu hình. Cần xem xét persistence, retention, capacity, retry, duplicate và idempotency; việc producer gửi thành công không có nghĩa consumer đã hoàn tất xử lý.
+
+## Luồng generator/requestor
+
+Nguồn đề xuất luồng:
+
+1. Requestor gửi yêu cầu tạo chuỗi vào queue.
+2. Generator nhận yêu cầu, tạo chuỗi và gửi kết quả qua queue khác.
+3. Requestor nhận, lưu chuỗi và gửi xác nhận.
+4. Generator nhận xác nhận và cập nhật trạng thái.
+
+Xác nhận này đơn giản hóa các quy trình thực tế, nơi phản hồi có thể chứa dữ liệu đã được xử lý thêm. Khi các thành phần được tách, chúng có thể được scale hoặc triển khai độc lập hơn, với điều kiện message và hợp đồng tương thích.
+
+## Điều chỉnh ứng dụng
+
+Thay các lời gọi HTTP trực tiếp bằng gửi message tới queue và đăng ký nhận response. Nguồn chọn [NATS](https://nats.io/) cho ví dụ; xem [README của day2-ops-code](https://github.com/MichaelCade/90DaysOfDevOps/tree/main/2023/day2-ops-code) để triển khai. Bảo đảm lựa chọn cụ thể cung cấp các bảo đảm lưu trữ và phân phối mà ứng dụng cần.
+
+## Tóm tắt
+
+Chúng ta đã xem cách queue giảm coupling về thời gian và những yêu cầu mới đối với message. Tiếp theo là [Ngày 86](https://vntechies.dev/courses/90-ngay-devops-v2/ngay-86-thiet-ke-resilience) về resilience.
+
+> Bài viết được chuyển ngữ từ [Day 85 — 90DaysOfDevOps 2023](https://github.com/MichaelCade/90DaysOfDevOps/blob/main/2023/day85.md), thuộc dự án 90DaysOfDevOps; ghi công Michael Cade và các cộng tác viên. Bản tiếng Việt có hiệu đính, bổ sung ghi chú và được chia sẻ theo giấy phép [Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International](https://creativecommons.org/licenses/by-nc-sa/4.0/). Sơ đồ được lấy từ bài gốc.

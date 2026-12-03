@@ -1,0 +1,387 @@
+---
+title: 'Ngày 59 - Triển khai ứng dụng và Security Context Constraints'
+images: ['/static/images/ogps/90daysofdevopsv2d59.png']
+summary: 'Tìm hiểu SCC và phân tích lỗi bảo mật khi triển khai MongoDB trên OpenShift.'
+date: '2026-12-03'
+index: 59
+chapter: 'Tuần 9'
+---
+
+<TOCInline toc={props.toc} asDisclosure />
+
+## Security Context Constraints
+
+Sau khi xem giao diện cluster ở [Ngày 58](https://vntechies.dev/courses/90-ngay-devops-v2/ngay-58-cai-dat-openshift-tren-vsphere), chúng ta tìm hiểu Security Context Constraints (SCC) qua ví dụ triển khai MongoDB. SCC cho phép administrator kiểm soát cấu hình bảo mật của Pod: UID/GID, SELinux, quyền privileged và truy cập tài nguyên host.
+
+OpenShift cung cấp các SCC như `restricted`, `restricted-v2`, `anyuid` và `hostaccess`. Quyền sử dụng SCC phụ thuộc phiên bản, cluster và danh tính. Theo bài gốc, cài đặt mới OCP 4.11 trở lên dùng `restricted-v2` trong nhiều trường hợp; kiểm tra cấu hình cluster thực tế.
+
+> Không sửa SCC mặc định: thay đổi có thể ảnh hưởng thành phần nền tảng hoặc bị ghi đè khi nâng cấp. Nếu cần ngoại lệ, hãy tạo SCC riêng, giới hạn quyền và đánh giá rủi ro.
+
+SCC có thể kiểm soát container privileged, privilege escalation, Linux capabilities, host directory, SELinux, UID, host namespace và network, FSGroup, supplemental group, quyền ghi root filesystem, volume type và seccomp profile. Xem [tài liệu SCC mặc định](https://docs.openshift.com/container-platform/4.12/authentication/managing-security-context-constraints.html#default-sccs_configuring-internal-oauth).
+
+![Danh sách SCC](/static/images/90-ngay-devops-v2/day59-1.jpg)
+
+## Cấu hình SCC và capabilities
+
+Các trường SCC có thể là boolean, một tập giá trị được phép hoặc strategy vừa sinh giá trị vừa kiểm tra giá trị được cung cấp. Ví dụ trường cho phép container privileged có giá trị mặc định hạn chế khi không được đặt.
+
+Danh sách capability CRI-O trong bài gốc:
+
+```text
+  default_capabilities = [
+	  "CHOWN",
+	  "DAC_OVERRIDE",
+	  "FSETID",
+	  "FOWNER",
+	  "SETGID",
+	  "SETUID",
+	  "SETPCAP",
+	  "NET_BIND_SERVICE",
+	  "KILL",
+  ]
+```
+
+Danh sách mặc định có thể khác theo phiên bản và cấu hình. Người viết Pod có thể yêu cầu thêm hoặc bỏ capability; SCC dùng `allowedCapabilities`, `defaultAddCapabilities` và `requiredDropCapabilities` để kiểm soát. Xem [capabilities](https://man7.org/linux/man-pages/man7/capabilities.7.html) và [tài liệu CRI-O](https://github.com/cri-o/cri-o/blob/main/docs/crio.conf.5.md#crioruntime-table).
+
+Ví dụ Pod yêu cầu thêm capability:
+
+```text
+apiVersion: v1
+kind: Pod
+metadata:
+  name: security-context-demo-4
+spec:
+  containers:
+  - name: sec-ctx-4
+    image: gcr.io/google-samples/node-hello:1.0
+    securityContext:
+      capabilities:
+        add: ["NET_ADMIN", "SYS_TIME"]
+```
+
+Việc yêu cầu không đảm bảo Pod được phép chạy: SCC và các chính sách admission vẫn có thể từ chối.
+
+### Restricted và restricted-v2
+
+SCC restricted giới hạn các tính năng host và kiểm soát UID, SELinux context theo namespace. Bài gốc mô tả `restricted-v2` chặn privileged và host directory, yêu cầu UID/MCS phù hợp, giới hạn privilege escalation và áp dụng các quy tắc bổ sung. Có thể kiểm tra cluster bằng `oc get scc restricted-v2 -o yaml`.
+
+> **Hiệu đính:** YAML dưới đây từ nguồn thực tế có `metadata.name: restricted` và `allowPrivilegeEscalation: true`, không phải output của `restricted-v2` như phần dẫn của nguồn. Không dùng nó để kết luận cấu hình `restricted-v2` của cluster.
+
+```text
+allowHostDirVolumePlugin: false
+allowHostIPC: false
+allowHostNetwork: false
+allowHostPID: false
+allowHostPorts: false
+allowPrivilegeEscalation: true
+allowPrivilegedContainer: false
+allowedCapabilities: null
+apiVersion: security.openshift.io/v1
+defaultAddCapabilities: null
+fsGroup:
+  type: MustRunAs
+groups: []
+kind: SecurityContextConstraints
+metadata:
+  annotations:
+    include.release.openshift.io/ibm-cloud-managed: "true"
+    include.release.openshift.io/self-managed-high-availability: "true"
+    include.release.openshift.io/single-node-developer: "true"
+    kubernetes.io/description: restricted denies access to all host features and requires
+      pods to be run with a UID, and SELinux context that are allocated to the namespace.
+    release.openshift.io/create-only: "true"
+  creationTimestamp: "2023-03-16T09:34:36Z"
+  generation: 1
+  name: restricted
+  resourceVersion: "401"
+  uid: 8ced4b4e-7fed-4369-a0b8-da40880f4a3d
+priority: null
+readOnlyRootFilesystem: false
+requiredDropCapabilities:
+- KILL
+- MKNOD
+- SETUID
+- SETGID
+runAsUser:
+  type: MustRunAsRange
+seLinuxContext:
+  type: MustRunAs
+supplementalGroups:
+  type: RunAsAny
+users: []
+volumes:
+- configMap
+- downwardAPI
+- emptyDir
+- ephemeral
+- persistentVolumeClaim
+- projected
+- secret
+```
+
+### Privileged
+
+`privileged` là SCC rộng, cho phép nhiều quyền host, user và capability. Chỉ cấp khi cần thiết và sau khi đánh giá rủi ro. Nguồn minh họa output của `oc get scc privileged -o yaml`:
+
+```text
+allowHostDirVolumePlugin: true
+allowHostIPC: true
+allowHostNetwork: true
+allowHostPID: true
+allowHostPorts: true
+allowPrivilegeEscalation: true
+allowPrivilegedContainer: true
+allowedCapabilities:
+- '*'
+allowedUnsafeSysctls:
+- '*'
+apiVersion: security.openshift.io/v1
+defaultAddCapabilities: null
+fsGroup:
+  type: RunAsAny
+groups:
+- system:cluster-admins
+- system:nodes
+- system:masters
+kind: SecurityContextConstraints
+metadata:
+  annotations:
+    include.release.openshift.io/ibm-cloud-managed: "true"
+    include.release.openshift.io/self-managed-high-availability: "true"
+    include.release.openshift.io/single-node-developer: "true"
+    kubernetes.io/description: 'privileged allows access to all privileged and host
+      features and the ability to run as any user, any group, any fsGroup, and with
+      any SELinux context.  WARNING: this is the most relaxed SCC and should be used
+      only for cluster administration. Grant with caution.'
+    release.openshift.io/create-only: "true"
+  creationTimestamp: "2023-03-16T09:34:35Z"
+  generation: 1
+  name: privileged
+  resourceVersion: "398"
+  uid: 19a16cc2-ce1f-4037-b70e-49ba261cb599
+priority: null
+readOnlyRootFilesystem: false
+requiredDropCapabilities: null
+runAsUser:
+  type: RunAsAny
+seLinuxContext:
+  type: RunAsAny
+seccompProfiles:
+- '*'
+supplementalGroups:
+  type: RunAsAny
+users:
+- system:admin
+- system:serviceaccount:openshift-infra:build-controller
+volumes:
+- '*'
+```
+
+Một số trường quan trọng: `allowedCapabilities` là capability có thể yêu cầu; `defaultAddCapabilities` thêm capability mặc định; `requiredDropCapabilities` yêu cầu loại bỏ; `runAsUser`, `seLinuxContext`, `fsGroup` và `supplementalGroups` xác định strategy; `volumes` giới hạn loại volume. Các trường `users` và `groups`, cùng quyền RBAC liên quan, ảnh hưởng tới khả năng dùng SCC.
+
+## Triển khai ứng dụng mẫu
+
+Nguồn dùng MongoDB, PVC và Secret từ [ứng dụng Pac-Man](https://github.com/saintdle/pacman-tanzu). Tạo namespace bằng `oc create ns pacman`, sau đó lưu YAML thành `mongo-test.yaml` và chạy `oc apply -f mongo-test.yaml`:
+
+```text
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  labels:
+    name: mongo
+  name: mongo
+  namespace: pacman
+  annotations:
+    source: "https://github.com/saintdle/pacman-tanzu"
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      name: mongo
+  template:
+    metadata:
+      labels:
+        name: mongo
+    spec:
+      initContainers:
+      - args:
+        - |
+          mkdir -p /bitnami/mongodb
+          chown -R "1001:1001" "/bitnami/mongodb"
+        command:
+        - /bin/bash
+        - -ec
+        image: docker.io/bitnami/bitnami-shell:10-debian-10-r158
+        imagePullPolicy: Always
+        name: volume-permissions
+        resources: {}
+        securityContext:
+          runAsUser: 0
+        terminationMessagePath: /dev/termination-log
+        terminationMessagePolicy: File
+        volumeMounts:
+        - mountPath: /bitnami/mongodb
+          name: mongo-db
+      restartPolicy: Always
+      schedulerName: default-scheduler
+      securityContext:
+        fsGroup: 1001
+      serviceAccountName: default
+      terminationGracePeriodSeconds: 30
+      volumes:
+      - name: mongo-db
+        persistentVolumeClaim:
+          claimName: mongo-storage
+      containers:
+      - image: bitnami/mongodb:4.4.8
+        name: mongo
+        env:
+        - name: MONGODB_ROOT_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              key: database-admin-password
+              name: mongodb-users-secret
+        - name: MONGODB_DATABASE
+          valueFrom:
+            secretKeyRef:
+              key: database-name
+              name: mongodb-users-secret
+        - name: MONGODB_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              key: database-password
+              name: mongodb-users-secret
+        - name: MONGODB_USERNAME
+          valueFrom:
+            secretKeyRef:
+              key: database-user
+              name: mongodb-users-secret
+        ports:
+        - name: mongo
+          containerPort: 27017
+        volumeMounts:
+          - name: mongo-db
+            mountPath: /bitnami/mongodb/
+---
+kind: PersistentVolumeClaim
+apiVersion: v1
+metadata:
+  name: mongo-storage
+  namespace: pacman
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 1Gi
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: mongodb-users-secret
+  namespace: pacman
+type: Opaque
+data:
+  database-admin-name: Y2x5ZGU=
+  database-admin-password: Y2x5ZGU=
+  database-name: cGFjbWFu
+  database-password: cGlua3k=
+  database-user: Ymxpbmt5
+```
+
+Các credential trong manifest được mã hóa base64, không phải mã hóa bảo mật. Chúng là dữ liệu minh họa công khai; không dùng trong môi trường thật. Image và phiên bản trong ví dụ có thể đã cũ.
+
+Nguồn ghi nhận cảnh báo Pod Security `restricted:v1.24` về `allowPrivilegeEscalation`, capabilities, `runAsNonRoot`, UID 0 và seccomp, sau đó Deployment và Secret được tạo. Khi kiểm tra, ReplicaSet không tạo được Pod:
+
+```text
+# oc get all -n pacman
+
+NAME                    READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/mongo   0/1     0            0           3m9s
+
+NAME                              DESIRED   CURRENT   READY   AGE
+replicaset.apps/mongo-56cc764fb   1         0         0       3m9s
+```
+
+Cảnh báo Pod Security và việc SCC từ chối admission là hai cơ chế khác nhau. Để xác nhận nguyên nhân cụ thể trên cluster, xem event của ReplicaSet/Pod và cấu hình admission thực tế; không suy ra hoàn toàn từ cảnh báo khi `apply`.
+
+## Phân tích và xử lý
+
+Init container trong nguồn yêu cầu chạy UID 0:
+
+```text
+securityContext:
+  runAsUser: 0
+```
+
+SCC hạn chế có thể từ chối yêu cầu này. Ưu tiên sửa image hoặc workload để chạy với UID được cấp và quyền tối thiểu. Nguồn minh họa một ngoại lệ bằng SCC tùy chỉnh; đây là ví dụ lab, không mặc nhiên phù hợp cho production:
+
+1. Lưu SCC sau thành `mongo-custom-scc.yaml`:
+
+```text
+apiVersion: security.openshift.io/v1
+kind: SecurityContextConstraints
+metadata:
+  name: mongo-custom-scc
+allowPrivilegedContainer: false
+allowHostNetwork: false
+allowHostPorts: false
+allowHostPID: false
+allowHostIPC: false
+runAsUser:
+  type: RunAsAny
+seLinuxContext:
+  type: MustRunAs
+fsGroup:
+  type: RunAsAny
+supplementalGroups:
+  type: RunAsAny
+```
+
+2. Áp dụng SCC:
+
+```text
+oc apply -f mongo-custom-scc.yaml
+```
+
+3. Cấp SCC cho service account của deployment; thay `<namespace>` bằng namespace tương ứng:
+
+```text
+oc adm policy add-scc-to-user mongo-custom-scc system:serviceaccount:<namespace>:default
+
+# In my environment, I run:
+oc adm policy add-scc-to-user mongo-custom-scc system:serviceaccount:pacman:default
+```
+
+SCC nguồn cho phép `RunAsAny` với user và dùng service account `default`, nên phạm vi rộng hơn chỉ một init container. Nếu thực sự cần ngoại lệ, dùng service account riêng, giới hạn quyền, kiểm tra SCC và RBAC, và đánh giá tất cả container được phép sử dụng SCC đó. Việc cấp SCC cũng không tự xử lý mọi chính sách Pod Security hoặc vấn đề storage.
+
+4. Nguồn scale deployment xuống rồi lên để thử lại:
+
+```text
+# oc scale deploy mongo -n pacman --replicas=0
+
+deployment.apps/mongo scaled
+
+# oc scale deploy mongo -n pacman --replicas=1
+
+deployment.apps/mongo scaled
+```
+
+Kiểm tra event, Pod, PVC và trạng thái ứng dụng sau khi thay đổi; ví dụ này chưa được chạy lại trên cluster.
+
+## Tài liệu tham khảo
+
+- [Managing security context constraints](https://docs.openshift.com/container-platform/4.12/authentication/managing-security-context-constraints.html)
+- [Managing SCCs in OpenShift](https://cloud.redhat.com/blog/managing-sccs-in-openshift)
+- [Capabilities and Seccomp Profiles](https://linuxera.org/capabilities-seccomp-kubernetes/)
+- [OpenShift và Pod Security Standards](https://connect.redhat.com/en/blog/important-openshift-changes-pod-security-standards)
+- [Pods fail to create due to allowPrivilegeEscalation](https://access.redhat.com/solutions/6976492)
+- [Using the legacy restricted SCC in OCP 4.11+](https://access.redhat.com/articles/6973044)
+- [Role-based access to SCCs](https://docs.openshift.com/container-platform/4.12/authentication/managing-security-context-constraints.html#role-based-access-to-ssc_configuring-internal-oauth)
+- [Configure a Security Context](https://kubernetes.io/docs/tasks/configure-pod-container/security-context/)
+
+## Tóm tắt
+
+Chúng ta đã xem SCC, cách phân tích một deployment có init container chạy root và ví dụ ngoại lệ của nguồn. Tiếp theo là [Ngày 60](https://vntechies.dev/courses/90-ngay-devops-v2/ngay-60-quan-tri-openshift-project) về project và quản trị.
+
+> Bài viết được chuyển ngữ từ [Day 59 — 90DaysOfDevOps 2023](https://github.com/MichaelCade/90DaysOfDevOps/blob/main/2023/day59.md), thuộc dự án 90DaysOfDevOps; ghi công Michael Cade và các cộng tác viên. Bản tiếng Việt có hiệu đính, bổ sung ghi chú và được chia sẻ theo giấy phép [Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International](https://creativecommons.org/licenses/by-nc-sa/4.0/). Ảnh minh họa được lấy từ bài gốc.

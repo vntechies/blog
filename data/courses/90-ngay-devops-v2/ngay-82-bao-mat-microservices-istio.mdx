@@ -1,0 +1,235 @@
+---
+title: 'Ngày 82 - Bảo mật microservices với Istio'
+images: ['/static/images/ogps/90daysofdevopsv2d82.png']
+summary: 'Thực hành peer authentication, mTLS và authorization policy trong Istio.'
+date: '2026-12-03'
+index: 82
+chapter: 'Tuần 12'
+---
+
+<TOCInline toc={props.toc} asDisclosure />
+
+## Bảo mật service-to-service
+
+Sau [Ngày 81](https://vntechies.dev/courses/90-ngay-devops-v2/ngay-81-observability-trong-service-mesh), chúng ta xem identity, authentication, authorization và mã hóa giữa các workload. Istio có thể cấp danh tính workload, dùng mTLS xác thực hai phía và áp dụng policy ở proxy đích. Service mesh là một lớp kiểm soát, không tự bảo đảm zero trust hoặc ngăn mọi thất thoát dữ liệu.
+
+Lab dùng Istio 1.16.1 và Bookinfo từ các ngày trước; chính sách dưới đây thay đổi truy cập của namespace hoặc mesh. Chỉ thử trong cluster lab và kiểm tra [tài liệu Istio](https://istio.io/latest/docs/concepts/security/) phù hợp với phiên bản của bạn.
+
+## PeerAuthentication và mTLS
+
+Các chế độ trong ví dụ:
+
+- `PERMISSIVE`: chấp nhận mTLS và plaintext, hữu ích khi chuyển đổi.
+- `STRICT`: yêu cầu mTLS cho lưu lượng được policy áp dụng.
+- `DISABLE`: vô hiệu mTLS theo phạm vi cấu hình.
+
+Tạo namespace `sleep` và triển khai Pod không có sidecar:
+
+```text
+kubectl create ns sleep
+```
+
+```text
+kubectl get ns
+```
+
+```text
+cd istio-1.16.1
+kubectl apply -f samples/sleep/sleep.yaml -n sleep
+```
+
+Thử truy cập productpage:
+
+```text
+kubectl exec "$(kubectl get pod -l app=sleep -n sleep -o jsonpath={.items..metadata.name})" -c sleep -n sleep -- curl productpage.default.svc.cluster.local:9080 -s -o /dev/null -w "%{http_code}\n"
+```
+
+```text
+200
+```
+
+Áp dụng PeerAuthentication `STRICT` trong root namespace của ví dụ:
+
+```text
+kubectl apply -f - <<EOF
+apiVersion: security.istio.io/v1beta1
+kind: PeerAuthentication
+metadata:
+  name: "default"
+  namespace: "istio-system"
+spec:
+  mtls:
+    mode: STRICT
+EOF
+```
+
+Nguồn ghi nhận request plaintext từ Pod không có sidecar thất bại sau đó. Phạm vi thực tế phụ thuộc root namespace, các policy cụ thể hơn và cấu hình mesh; kiểm tra trước khi áp dụng để tránh gián đoạn.
+
+## Authorization layer 7
+
+AuthorizationPolicy cho phép xác định nguồn và hành động được phép trên workload đích. Trước khi triển khai, lập bản đồ các luồng và áp dụng chính sách từng bước.
+
+![Luồng ứng dụng](/static/images/90-ngay-devops-v2/Day82-1.png)
+
+Nguồn tạo policy không có rule cho namespace `default`:
+
+```text
+kubectl apply -f - <<EOF
+apiVersion: security.istio.io/v1beta1
+kind: AuthorizationPolicy
+metadata:
+  name: allow-nothing
+  namespace: default
+spec:
+  {}
+EOF
+```
+
+Thử request từ Pod `sleep` trong namespace mặc định:
+
+```text
+kubectl exec "$(kubectl get pod -l app=sleep -o jsonpath={.items..metadata.name})" -c sleep  -- curl productpage.default.svc.cluster.local:9080 -s -o /dev/null -w "%{http_code}\n"
+```
+
+Output của nguồn trước và sau khi áp dụng:
+
+```text
+marinow@marinos-air ~ % kubectl exec "$(kubectl get pod -l app=sleep -o jsonpath={.items..metadata.name})" -c sleep  -- curl productpage.default.svc.cluster.local:9080 -s -o /dev/null -w "%{http_code}\n"
+200
+```
+
+```text
+marinow@marinos-air ~ % kubectl apply -f - <<EOF
+apiVersion: security.istio.io/v1beta1
+kind: AuthorizationPolicy
+metadata:
+  name: allow-nothing
+  namespace: default
+spec:
+  {}
+EOF
+authorizationpolicy.security.istio.io/allow-nothing created
+```
+
+```text
+marinow@marinos-air ~ % kubectl exec "$(kubectl get pod -l app=sleep -o jsonpath={.items..metadata.name})" -c sleep  -- curl productpage.default.svc.cluster.local:9080 -s -o /dev/null -w "%{http_code}\n"
+403
+marinow@marinos-air ~ %
+```
+
+Trong ví dụ, request sau policy trả `403`. Policy ALLOW rỗng có thể từ chối toàn bộ request tới các workload được chọn; cần đánh giá tác động trước khi thử.
+
+Cho phép GET tới productpage:
+
+```text
+kubectl apply -f - <<EOF
+apiVersion: security.istio.io/v1beta1
+kind: AuthorizationPolicy
+metadata:
+  name: "get-productpage"
+  namespace: default
+spec:
+  selector:
+    matchLabels:
+      app: productpage
+  action: ALLOW
+  rules:
+  - to:
+    - operation:
+        methods: ["GET"]
+EOF
+```
+
+Thử productpage và ratings:
+
+```text
+kubectl exec "$(kubectl get pod -l app=sleep -o jsonpath={.items..metadata.name})" -c sleep  -- curl productpage.default.svc.cluster.local:9080 -s -o /dev/null -w "%{http_code}\n"
+```
+
+```text
+kubectl exec "$(kubectl get pod -l app=sleep -o jsonpath={.items..metadata.name})" -c sleep  -- curl ratings.default.svc.cluster.local:9080 -s -o /dev/null -w "%{http_code}\n"
+```
+
+Policy `get-productpage` trong nguồn cho phép GET từ mọi nguồn khớp điều kiện còn lại, không chỉ một client cụ thể. Ratings chưa được cho phép trong ví dụ nên request trực tiếp bị từ chối.
+
+![Kết quả policy](/static/images/90-ngay-devops-v2/Day82-2.png)
+
+Cho productpage truy cập reviews:
+
+```text
+kubectl apply -f - <<EOF
+apiVersion: security.istio.io/v1beta1
+kind: AuthorizationPolicy
+metadata:
+  name: "get-reviews"
+  namespace: default
+spec:
+  selector:
+    matchLabels:
+      app: reviews
+  action: ALLOW
+  rules:
+  - from:
+    - source:
+        principals: ["cluster.local/ns/default/sa/bookinfo-productpage"]
+    to:
+    - operation:
+        methods: ["GET"]
+EOF
+```
+
+Cho reviews truy cập ratings:
+
+```text
+kubectl apply -f - <<EOF
+apiVersion: security.istio.io/v1beta1
+kind: AuthorizationPolicy
+metadata:
+  name: "get-ratings"
+  namespace: default
+spec:
+  selector:
+    matchLabels:
+      app: ratings
+  action: ALLOW
+  rules:
+  - from:
+    - source:
+        principals: ["cluster.local/ns/default/sa/bookinfo-reviews"]
+    to:
+    - operation:
+        methods: ["GET"]
+EOF
+```
+
+Cho productpage truy cập details:
+
+```text
+kubectl apply -f - <<EOF
+apiVersion: security.istio.io/v1beta1
+kind: AuthorizationPolicy
+metadata:
+  name: "get-details"
+  namespace: default
+spec:
+  selector:
+    matchLabels:
+      app: details
+  action: ALLOW
+  rules:
+  - from:
+    - source:
+        principals: ["cluster.local/ns/default/sa/bookinfo-productpage"]
+    to:
+    - operation:
+        methods: ["GET"]
+EOF
+```
+
+`principals` dựa trên danh tính workload; xác minh service account, trust domain và mTLS thực tế. Kiểm tra từng luồng sau khi áp dụng; các mẫu này chưa được chạy lại trong bản dịch.
+
+## Tóm tắt
+
+Chúng ta đã xem peer authentication, mTLS và authorization policy. Tìm hiểu thêm tại [70 Days of Service Mesh](https://github.com/distributethe6ix/70DaysOfServiceMesh). Tiếp theo là [Ngày 83](https://vntechies.dev/courses/90-ngay-devops-v2/ngay-83-istio-ambient-mesh).
+
+> Bài viết được chuyển ngữ từ [Day 82 — 90DaysOfDevOps 2023](https://github.com/MichaelCade/90DaysOfDevOps/blob/main/2023/day82.md), thuộc dự án 90DaysOfDevOps; ghi công Michael Cade và các cộng tác viên. Bản tiếng Việt có hiệu đính, bổ sung ghi chú và được chia sẻ theo giấy phép [Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International](https://creativecommons.org/licenses/by-nc-sa/4.0/). Các ảnh minh họa được lấy từ bài gốc.

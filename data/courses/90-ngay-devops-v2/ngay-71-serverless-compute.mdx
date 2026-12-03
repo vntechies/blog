@@ -1,0 +1,44 @@
+---
+title: 'Ngày 71 - Serverless compute'
+images: ['/static/images/ogps/90daysofdevopsv2d71.png']
+summary: 'So sánh AWS Lambda và Fargate trong thiết kế serverless compute.'
+date: '2026-12-03'
+index: 71
+chapter: 'Tuần 11'
+---
+
+<TOCInline toc={props.toc} asDisclosure />
+
+## Serverless compute
+
+Sau [Ngày 70](https://vntechies.dev/courses/90-ngay-devops-v2/ngay-70-serverless-la-gi), chúng ta xem nơi chạy business logic và cách chọn compute cho ứng dụng.
+
+![Lập trình viên làm việc](/static/images/90-ngay-devops-v2/day71-1.jpg)
+
+AWS Lambda thường được nhắc tới cùng serverless, nhưng một function không tự biến toàn bộ ứng dụng thành serverless. Thiết kế luồng sự kiện, các thành phần phụ trợ và trách nhiệm vận hành vẫn quan trọng.
+
+## AWS Lambda
+
+[AWS Lambda](https://aws.amazon.com/lambda/) chạy code theo sự kiện mà không yêu cầu bạn quản lý server trực tiếp. Các dịch vụ tương đương được nguồn nêu gồm [Azure Functions](https://learn.microsoft.com/en-us/azure/azure-functions/) và [Google Cloud Functions](https://cloud.google.com/functions). Runtime và tên dịch vụ có thể thay đổi; kiểm tra tài liệu nhà cung cấp khi triển khai.
+
+Trong infrastructure as code, bạn cấu hình tên function, code, execution role, runtime và các tùy chọn như timeout hoặc concurrency. Lambda tích hợp với nhiều dịch vụ, ví dụ S3 và SQS. [Giá Lambda](https://aws.amazon.com/lambda/pricing/) phụ thuộc request, thời gian chạy và cấu hình; cần tính tổng chi phí cho workload.
+
+![Lambda là một thành phần của ứng dụng](/static/images/90-ngay-devops-v2/day71-3.jpg)
+
+Function có thể không phù hợp với tác vụ dài hoặc yêu cầu tính toán đặc thù. Khi chuyển ứng dụng, không nhất thiết có ánh xạ một-một: cần xem lại ranh giới xử lý, state và luồng sự kiện. Việc chia monolith thành microservice cũng là một lựa chọn có chi phí vận hành, không phải yêu cầu bắt buộc.
+
+## AWS Fargate
+
+[AWS Fargate](https://docs.aws.amazon.com/AmazonECS/latest/userguide/what-is-fargate.html) cung cấp compute cho container mà không cần quản lý server trực tiếp. Container đóng gói ứng dụng và các dependency, hữu ích cho nhiều tình huống như di chuyển ứng dụng hoặc batch processing.
+
+![Fargate chạy workload container](/static/images/90-ngay-devops-v2/day71-2.jpg)
+
+Fargate có thể phù hợp khi nhóm đã có ứng dụng container hoặc muốn chuyển đổi với ít thay đổi code hơn; Lambda phù hợp với nhiều tác vụ hướng sự kiện ngắn. Lựa chọn phụ thuộc thời gian chạy, tài nguyên, vận hành, kinh nghiệm nhóm và giá. Hai dịch vụ là ví dụ trong hệ sinh thái AWS, không phải danh sách đầy đủ mọi lựa chọn serverless compute.
+
+Bài gốc cũng có trên [Medium](https://kristiperreault.medium.com/serverless-compute-b19df2ea0935) và [Dev.to](https://dev.to/aws-heroes/serverless-compute-3bgo).
+
+## Tóm tắt
+
+Chúng ta đã xem Lambda và Fargate, cùng các câu hỏi cần đặt ra khi chọn cách chạy code. Tiếp theo là [Ngày 72](https://vntechies.dev/courses/90-ngay-devops-v2/ngay-72-serverless-storage) về storage.
+
+> Bài viết được chuyển ngữ từ [Day 71 — 90DaysOfDevOps 2023](https://github.com/MichaelCade/90DaysOfDevOps/blob/main/2023/day71.md), của Kristi Perreault và dự án 90DaysOfDevOps; ghi công Michael Cade và các cộng tác viên. Bản tiếng Việt có hiệu đính, bổ sung ghi chú và được chia sẻ theo giấy phép [Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International](https://creativecommons.org/licenses/by-nc-sa/4.0/). Các ảnh minh họa được lấy từ bài gốc.

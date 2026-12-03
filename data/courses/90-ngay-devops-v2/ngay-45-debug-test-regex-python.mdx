@@ -1,0 +1,132 @@
+---
+title: 'Ngày 45 - Debug, kiểm thử và biểu thức chính quy trong Python'
+images: ['/static/images/ogps/90daysofdevopsv2d45.png']
+summary: 'Thực hành pdb, unittest, biểu thức chính quy và datetime trong Python.'
+date: '2026-12-03'
+index: 45
+chapter: 'Tuần 7'
+---
+
+<TOCInline toc={props.toc} asDisclosure />
+
+## Debug và kiểm thử
+
+Sau [Ngày 44](https://vntechies.dev/courses/90-ngay-devops-v2/ngay-44-cau-truc-du-lieu-va-oop-python), chúng ta tiếp tục với debug, kiểm thử, biểu thức chính quy và `datetime`.
+
+Debug là quá trình tìm và sửa lỗi trong code. Python có debugger `pdb`, cho phép chạy từng bước và kiểm tra biến. Ví dụ:
+
+```python
+import pdb
+
+def add_numbers(x, y):
+    result = x + y
+    pdb.set_trace() # Start the debugger at this point in the code
+    return result
+
+result = add_numbers(2, 3)
+print(result)
+```
+
+`pdb.set_trace()` dừng chương trình tại vị trí được chọn để bạn kiểm tra các biến và đi từng bước.
+
+Kiểm thử giúp xác nhận code hoạt động theo kỳ vọng bằng các test case. Module `unittest` cung cấp framework để viết và chạy kiểm thử:
+
+```python
+import unittest
+
+def is_prime(n):
+    if n < 2:
+        return False
+    for i in range(2, n):
+        if n % i == 0:
+            return False
+    return True
+
+class TestIsPrime(unittest.TestCase):
+    def test_is_prime(self):
+        self.assertTrue(is_prime(2))
+        self.assertTrue(is_prime(3))
+        self.assertTrue(is_prime(5))
+        self.assertFalse(is_prime(4))
+
+if __name__ == '__main__':
+    unittest.main()
+
+```
+
+Kết quả ví dụ:
+
+```bash
+----------------------------------------------------------------------
+Ran 1 test in 0.000s
+
+OK
+```
+
+## Biểu thức chính quy
+
+Biểu thức chính quy giúp tìm và so khớp mẫu ký tự trong string. Python cung cấp module `re` cho việc này. Ví dụ, bạn có thể tìm số điện thoại hoặc trích xuất các chuỗi giống địa chỉ email:
+
+```python
+import re
+
+# Search for a phone number in a string
+text = 'My phone number is 555-7777'
+match = re.search(r'\d{3}-\d{4}', text)
+if match:
+    print(match.group(0))
+
+# Extract email addresses from a string
+text = 'My email is example@devops.com, but I also use other@cloud.com'
+matches = re.findall(r'\S+@\S+', text)
+print(matches)
+```
+
+Kết quả:
+
+```bash
+555-7777
+['example@devops.com,', 'other@cloud.com']
+```
+
+Mẫu `\S+@\S+` minh họa cách tìm, không xác thực địa chỉ email; nó bao gồm cả dấu phẩy sau địa chỉ đầu tiên.
+
+## Module datetime
+
+`datetime` cung cấp các class và hàm để biểu diễn, định dạng và thao tác ngày giờ hoặc khoảng thời gian. Ví dụ sau lấy thời gian hiện tại và tính khoảng cách với một thời điểm đã chọn:
+
+```python
+from datetime import datetime, timedelta
+
+# Get the current date and time
+now = datetime.now()
+print(now) # Output: 2023-02-17 11:33:27.257712
+
+# Create a datetime object for a specific date and time
+date = datetime(2023, 2, 1, 12, 0)
+print(date) # Output: 2023-02-01 12:00:00
+
+# Calculate the difference between two dates
+delta = now - date
+print(delta) # Output: 15 days, 23:33:27.257712
+```
+
+Kết quả minh họa từ bài gốc sẽ thay đổi theo thời điểm chạy:
+
+```bash
+2023-02-17 11:33:27.257712
+2023-02-01 12:00:00
+15 days, 23:33:27.257712
+```
+
+## Tài liệu tham khảo
+
+- [pdb - The Python Debugger](https://docs.python.org/3/library/pdb.html)
+- [re - Regular expressions operations](https://docs.python.org/3/library/re.html)
+- [datetime - Basic date and time types](https://docs.python.org/3/library/datetime.html)
+
+## Tóm tắt
+
+Chúng ta đã tìm hiểu debug với `pdb`, kiểm thử với `unittest`, tìm mẫu bằng `re` và thao tác thời gian với `datetime`. Tiếp theo, bạn có thể đọc [Ngày 46](https://vntechies.dev/courses/90-ngay-devops-v2/ngay-46-phat-trien-web-voi-python).
+
+> Bài viết được chuyển ngữ từ [Day 45 — 90DaysOfDevOps 2023](https://github.com/MichaelCade/90DaysOfDevOps/blob/main/2023/day45.md), thuộc dự án 90DaysOfDevOps; ghi công Michael Cade và các cộng tác viên. Bản tiếng Việt có hiệu đính, bổ sung ghi chú và được chia sẻ theo giấy phép [Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International](https://creativecommons.org/licenses/by-nc-sa/4.0/).

@@ -1,0 +1,46 @@
+---
+title: 'Ngày 72 - Serverless storage'
+images: ['/static/images/ogps/90daysofdevopsv2d72.png']
+summary: 'Tìm hiểu S3, DynamoDB và các lựa chọn lưu trữ serverless.'
+date: '2026-12-03'
+index: 72
+chapter: 'Tuần 11'
+---
+
+<TOCInline toc={props.toc} asDisclosure />
+
+## Lưu trữ cho ứng dụng serverless
+
+Sau [Ngày 71](https://vntechies.dev/courses/90-ngay-devops-v2/ngay-71-serverless-compute), chúng ta xem cách lưu profile người dùng, file, ảnh hoặc dữ liệu ứng dụng. Lựa chọn phụ thuộc loại dữ liệu, tần suất truy cập, cách truy vấn, bảo mật và chi phí.
+
+![Các lựa chọn lưu trữ](/static/images/90-ngay-devops-v2/day72-1.jpg)
+
+## Amazon S3
+
+[Amazon S3](https://aws.amazon.com/s3/) là **Simple Storage Service**, dịch vụ [object storage](https://aws.amazon.com/what-is/object-storage/) cho tài liệu, ảnh, video và nhiều loại dữ liệu khác. Object được lưu trong bucket. Có thể hình dung prefix như thư mục để tổ chức tên, nhưng mô hình object và key không hoàn toàn giống filesystem phân cấp.
+
+![S3 object storage](/static/images/90-ngay-devops-v2/day72-2.jpg)
+
+S3 có thể phục vụ website tĩnh, tích hợp với Lambda và hỗ trợ các tùy chọn [bảo mật](https://aws.amazon.com/s3/security/) và [storage class](https://aws.amazon.com/s3/storage-classes/) phù hợp với các kiểu truy cập khác nhau. Bucket thuộc một region; quy tắc duy nhất của tên phụ thuộc loại bucket và partition. Chi phí và bảo mật phụ thuộc cấu hình, cách sử dụng và trách nhiệm của bạn, không thể mặc định tốt hơn mọi hệ thống tại chỗ.
+
+## Amazon DynamoDB
+
+[DynamoDB](https://aws.amazon.com/dynamodb/) là database NoSQL được quản lý, hỗ trợ các kiểu truy cập như query, scan, đọc và ghi. Dịch vụ có các lựa chọn backup và replication; hiệu năng, hạn mức, tính sẵn sàng và chi phí phụ thuộc thiết kế và cấu hình.
+
+![Tổ chức dữ liệu theo access pattern](/static/images/90-ngay-devops-v2/day72-3.jpg)
+
+Thiết kế tốt bắt đầu từ access pattern, [primary key](https://aws.amazon.com/premiumsupport/knowledge-center/primary-key-dynamodb-table/) và các [global secondary index](https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/GSI.html). [Single-table design](https://aws.amazon.com/blogs/compute/creating-a-single-table-design-with-amazon-dynamodb/) là một cách tiếp cận có thể hữu ích, nhưng không bắt buộc cho mọi ứng dụng; hãy so sánh với mô hình nhiều bảng theo workload và khả năng bảo trì của nhóm.
+
+## Các lựa chọn khác
+
+[Amazon EFS](https://aws.amazon.com/efs/) cung cấp file storage được quản lý. [RDS Proxy](https://aws.amazon.com/rds/proxy/) quản lý kết nối tới database quan hệ; đây là proxy, không phải database lưu trữ. [Aurora Serverless](https://aws.amazon.com/rds/aurora/serverless/), [Redshift Serverless](https://aws.amazon.com/redshift/redshift-serverless/) và [Neptune Serverless](https://aws.amazon.com/neptune/serverless/) phục vụ các nhu cầu quan hệ, phân tích và graph khác nhau.
+
+![File storage](/static/images/90-ngay-devops-v2/day72-4.jpg)
+
+Bài gốc cũng có trên [Medium](https://kristiperreault.medium.com/serverless-storage-4b7974683d3d) và [Dev.to](https://dev.to/aws-heroes/serverless-storage-50i3).
+
+## Tóm tắt
+
+Chúng ta đã xem object storage, NoSQL, file storage và một số dịch vụ database được quản lý. Tiếp theo là [Ngày 73](https://vntechies.dev/courses/90-ngay-devops-v2/ngay-73-serverless-api) về API.
+
+> Bài viết được chuyển ngữ từ [Day 72 — 90DaysOfDevOps 2023](https://github.com/MichaelCade/90DaysOfDevOps/blob/main/2023/day72.md), của Kristi Perreault và dự án 90DaysOfDevOps; ghi công Michael Cade và các cộng tác viên. Bản tiếng Việt có hiệu đính, bổ sung ghi chú và được chia sẻ theo giấy phép [Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International](https://creativecommons.org/licenses/by-nc-sa/4.0/). Các ảnh minh họa được lấy từ bài gốc.

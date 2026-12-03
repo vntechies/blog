@@ -1,0 +1,59 @@
+---
+title: 'Ngày 55 - AWS CodePipeline'
+images: ['/static/images/ogps/90daysofdevopsv2d55.png']
+summary: 'Tự động hóa quy trình phát hành bằng CodePipeline và thực hành CatPipeline.'
+date: '2026-12-03'
+index: 55
+chapter: 'Tuần 8'
+---
+
+<TOCInline toc={props.toc} asDisclosure />
+
+## AWS CodePipeline
+
+Sau [Ngày 54](https://vntechies.dev/courses/90-ngay-devops-v2/ngay-54-aws-codecommit), chúng ta kết thúc phần AWS với CodePipeline, dịch vụ continuous delivery được quản lý để tự động hóa quy trình phát hành phần mềm hoặc IaC.
+
+![AWS CodePipeline](/static/images/90-ngay-devops-v2/day55-01.jpg)
+
+Pipeline có thể kết hợp các bước build, test và triển khai. Chất lượng và độ tin cậy của việc phát hành vẫn phụ thuộc vào cách bạn thiết kế các bước kiểm thử, phê duyệt và triển khai.
+
+CodePipeline hỗ trợ các nhóm tích hợp:
+
+- [Source](https://docs.aws.amazon.com/codepipeline/latest/userguide/integrations-action-type.html#integrations-source)
+- [Build](https://docs.aws.amazon.com/codepipeline/latest/userguide/integrations-action-type.html#integrations-build)
+- [Test](https://docs.aws.amazon.com/codepipeline/latest/userguide/integrations-action-type.html#integrations-test)
+- [Deploy](https://docs.aws.amazon.com/codepipeline/latest/userguide/integrations-action-type.html#integrations-deploy)
+- [Approval](https://docs.aws.amazon.com/codepipeline/latest/userguide/integrations-action-type.html#integrations-approval)
+- [Invoke](https://docs.aws.amazon.com/codepipeline/latest/userguide/integrations-action-type.html#integrations-invoke)
+
+Dịch vụ cũng tích hợp các công cụ bên thứ ba và có thể hỗ trợ workflow qua nhiều tài khoản hoặc region.
+
+## Bắt đầu với CodePipeline
+
+Các [tutorial của AWS](https://docs.aws.amazon.com/codepipeline/latest/userguide/tutorials.html) minh họa những bước cơ bản:
+
+1. **Tạo IAM role:** cấp cho CodePipeline những quyền cần thiết để sử dụng tài nguyên liên quan; xem lại [Ngày 52](https://vntechies.dev/courses/90-ngay-devops-v2/ngay-52-identity-and-access-management).
+2. **Tạo pipeline:** trong console, chọn tạo pipeline và cấu hình source, build, deploy cùng role tương ứng.
+3. **Kiểm thử và triển khai:** đưa thay đổi qua pipeline và theo dõi từng bước trong console. Những hành động được thực hiện phụ thuộc cấu hình pipeline của bạn.
+
+## Bài tập tổng kết
+
+Tác giả gợi ý mini-project [CatPipeline](https://www.youtube.com/playlist?list=PLTk5ZYSbd9MgARTJHbAaRcGSn7EMfxRHm) của Adrian Cantrill, giới thiệu CodeCommit, CodeBuild, CodeDeploy và CodePipeline. Xem [repository bài lab](https://github.com/acantril/learn-cantrill-io-labs/tree/master/aws-codepipeline-catpipeline) và kiểm tra chi phí, điều kiện dịch vụ trước khi thực hành.
+
+## Tài liệu miễn phí
+
+- [AWS: Real-world CodePipeline CI/CD Examples](https://youtu.be/MNt2HGxClZ0)
+- [AWS CodePipeline User Guide](https://docs.aws.amazon.com/codepipeline/latest/userguide/welcome.html)
+- [AWS CodePipeline Tutorials](https://docs.aws.amazon.com/codepipeline/latest/userguide/tutorials.html)
+- [AWS CodeCommit tutorial](https://youtu.be/t7M8pHCh5Xs)
+- [AWS CodeCommit vs GitHub: Which will Shine in 2023?](https://appwrk.com/aws-codecommit-vs-github)
+
+## Tài liệu trả phí
+
+Nguồn gợi ý các khóa học của [Adrian Cantrill](https://learn.cantrill.io/), [Andrew Brown](https://www.exampro.co/) và [Stephane Maarek](https://www.udemy.com/user/stephane-maarek/). Hãy kiểm tra giá và nội dung trước khi mua.
+
+## Tóm tắt
+
+Chúng ta đã xem cách CodePipeline kết nối các bước phát hành và một bài thực hành tổng kết phần AWS. Tiếp theo là [Ngày 56 về Red Hat OpenShift](https://vntechies.dev/courses/90-ngay-devops-v2/ngay-56-tong-quan-red-hat-openshift).
+
+> Bài viết được chuyển ngữ từ [Day 55 — 90DaysOfDevOps 2023](https://github.com/MichaelCade/90DaysOfDevOps/blob/main/2023/day55.md), thuộc dự án 90DaysOfDevOps; ghi công Michael Cade và các cộng tác viên. Bản tiếng Việt có hiệu đính, bổ sung ghi chú và được chia sẻ theo giấy phép [Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International](https://creativecommons.org/licenses/by-nc-sa/4.0/). Ảnh minh họa được lấy từ bài gốc.

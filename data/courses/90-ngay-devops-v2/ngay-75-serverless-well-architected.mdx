@@ -1,0 +1,68 @@
+---
+title: 'Ngày 75 - Serverless và Well-Architected'
+images: ['/static/images/ogps/90daysofdevopsv2d75.png']
+summary: 'Đánh giá kiến trúc serverless qua sáu trụ cột AWS Well-Architected.'
+date: '2026-12-03'
+index: 75
+chapter: 'Tuần 11'
+---
+
+<TOCInline toc={props.toc} asDisclosure />
+
+## AWS Well-Architected
+
+Sau [Ngày 74](https://vntechies.dev/courses/90-ngay-devops-v2/ngay-74-dieu-phoi-serverless), chúng ta kết nối các thành phần compute, storage, API và orchestration bằng cách đánh giá kiến trúc. [AWS Well-Architected Framework](https://aws.amazon.com/architecture/well-architected/) đưa ra các câu hỏi và thực hành giúp nhóm nhận diện rủi ro và đánh đổi.
+
+![Các trụ cột](/static/images/90-ngay-devops-v2/day75-1.jpg)
+
+Framework trong bài gốc gồm sáu trụ cột. [Well-Architected Tool](https://aws.amazon.com/well-architected-tool/) hỗ trợ review; mỗi workload có bối cảnh khác nhau, nên hãy giải thích các quyết định và xem xét câu hỏi nào phù hợp.
+
+## Security
+
+![Bảo mật](/static/images/90-ngay-devops-v2/day75-2.jpg)
+
+Bạn xác thực và phân quyền thế nào? Hãy xem IAM role/policy, permission boundary, mã hóa, quản lý khóa và bảo vệ dữ liệu. Chọn kiểm soát theo rủi ro, ghi lại quyết định và rà soát khi hệ thống thay đổi. Xem [Security Pillar](https://docs.aws.amazon.com/wellarchitected/latest/security-pillar/welcome.html).
+
+## Cost optimization
+
+![Chi phí](/static/images/90-ngay-devops-v2/day75-3.jpg)
+
+Hiểu [mô hình giá](https://aws.amazon.com/pricing/), số request, mức sử dụng và các thành phần phụ trợ. Tối ưu chi phí đi cùng các đánh đổi về bảo mật, độ tin cậy và hiệu năng; không chỉ chọn con số thấp nhất. Xem [Cost Optimization Pillar](https://docs.aws.amazon.com/wellarchitected/latest/cost-optimization-pillar/welcome.html).
+
+## Operational excellence
+
+![Nhóm phát triển](/static/images/90-ngay-devops-v2/day75-4.jpg)
+
+Xây dựng code dễ bảo trì, thay đổi nhỏ, code review, xử lý lỗi, logging và monitoring. Quy trình vận hành và phản hồi giúp nhóm phát hiện vấn đề và cải tiến. Xem [Operational Excellence Pillar](https://docs.aws.amazon.com/wellarchitected/latest/operational-excellence-pillar/welcome.html).
+
+## Reliability
+
+![Độ tin cậy](/static/images/90-ngay-devops-v2/day75-5.jpg)
+
+Ứng dụng có backup, failover, khả năng xử lý tải và kế hoạch phục hồi được kiểm thử không? Xác định mục tiêu và kiểm tra các kịch bản gián đoạn. Xem [Reliability Pillar](https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/welcome.html) và [disaster recovery](https://docs.aws.amazon.com/whitepapers/latest/disaster-recovery-workloads-on-aws/disaster-recovery-options-in-the-cloud.html).
+
+## Performance efficiency
+
+![Hiệu năng](/static/images/90-ngay-devops-v2/day75-6.jpg)
+
+Chọn tài nguyên phù hợp, đo hiệu năng và xem khả năng scale. Serverless cung cấp các công cụ tự điều chỉnh nhưng không tự đảm bảo ứng dụng đạt mục tiêu; cần kiểm tra giới hạn và workload thực tế. Xem [Performance Efficiency Pillar](https://docs.aws.amazon.com/wellarchitected/latest/performance-efficiency-pillar/welcome.html).
+
+## Sustainability
+
+![Tính bền vững](/static/images/90-ngay-devops-v2/day75-7.jpg)
+
+Xem xét hiệu quả sử dụng tài nguyên và tác động môi trường trong suốt vòng đời workload. Tự động scale có thể giúp tránh cấp phát dư nhưng không tự chứng minh mức phát thải thấp hơn; đo và đánh giá theo trường hợp. Xem [Sustainability Pillar](https://docs.aws.amazon.com/wellarchitected/latest/sustainability-pillar/sustainability-pillar.html).
+
+## Serverless Lens
+
+![Lens](/static/images/90-ngay-devops-v2/day75-8.jpg)
+
+[Well-Architected Lenses](https://docs.aws.amazon.com/wellarchitected/latest/userguide/lenses.html) bổ sung hướng dẫn cho loại workload cụ thể. [Serverless Applications Lens](https://docs.aws.amazon.com/wellarchitected/latest/serverless-applications-lens/welcome.html) giúp nhóm đặt thêm câu hỏi liên quan đến ứng dụng serverless trong từng trụ cột.
+
+Bài gốc cũng có trên [Medium](https://kristiperreault.medium.com/serverless-well-architected-b379d5be10ad) và [Dev.to](https://dev.to/aws-heroes/serverless-well-architected-40jn).
+
+## Tóm tắt
+
+Chúng ta đã xem sáu trụ cột và cách dùng Serverless Lens để đánh giá quyết định thiết kế. Tiếp theo là [Ngày 76](https://vntechies.dev/courses/90-ngay-devops-v2/ngay-76-serverless-kien-thuc-tiep-theo).
+
+> Bài viết được chuyển ngữ từ [Day 75 — 90DaysOfDevOps 2023](https://github.com/MichaelCade/90DaysOfDevOps/blob/main/2023/day75.md), của Kristi Perreault và dự án 90DaysOfDevOps; ghi công Michael Cade và các cộng tác viên. Bản tiếng Việt có hiệu đính, bổ sung ghi chú và được chia sẻ theo giấy phép [Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International](https://creativecommons.org/licenses/by-nc-sa/4.0/). Các ảnh minh họa được lấy từ bài gốc.

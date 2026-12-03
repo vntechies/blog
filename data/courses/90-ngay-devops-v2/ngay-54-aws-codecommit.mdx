@@ -1,0 +1,38 @@
+---
+title: 'Ngày 54 - AWS CodeCommit'
+images: ['/static/images/ogps/90daysofdevopsv2d54.png']
+summary: 'Tổng quan CodeCommit và tích hợp quản lý mã nguồn trong AWS.'
+date: '2026-12-03'
+index: 54
+chapter: 'Tuần 8'
+---
+
+<TOCInline toc={props.toc} asDisclosure />
+
+## AWS CodeCommit
+
+Sau [Ngày 53](https://vntechies.dev/courses/90-ngay-devops-v2/ngay-53-aws-systems-manager), chúng ta xem AWS CodeCommit, dịch vụ quản lý mã nguồn cho private Git repository. CodeCommit hỗ trợ nhóm cộng tác trên code, kiểm soát truy cập và tích hợp các công cụ AWS.
+
+![AWS CodeCommit](/static/images/90-ngay-devops-v2/day54-01.png)
+
+Một số khả năng được bài gốc giới thiệu:
+
+- Git repository, code review và pull request.
+- Tích hợp IAM để kiểm soát truy cập.
+- Mã hóa dữ liệu khi lưu trữ và truyền tải.
+- Tích hợp với CodePipeline và CodeBuild trong quy trình build và triển khai.
+
+Bài viết phản ánh dịch vụ và so sánh từ năm 2023; kiểm tra tài liệu AWS hiện hành trước khi chọn dịch vụ cho dự án mới. Để sử dụng hiệu quả, bạn cần nắm Git; nguồn gợi ý một số [tutorial](https://www.youtube.com/playlist?list=PL2rC-8e38bUXloBOYChAl0EcbbuVjbE3t), [hướng dẫn](https://youtu.be/tRZGeaHPoaw), [bài học Git](https://youtu.be/USjZcfj8yxE) và [khóa học](https://youtu.be/RGOj5yH7evk).
+
+## Tài liệu tham khảo
+
+- [AWS CodeCommit User Guide](https://docs.aws.amazon.com/codecommit/latest/userguide/welcome.html)
+- [AWS CodeCommit Overview](https://youtu.be/5kFmfgFYOx4)
+- [AWS CodeCommit tutorial: your first Repo, Commit and Push](https://youtu.be/t7M8pHCh5Xs)
+- [AWS CodeCommit vs GitHub: Which will Shine in 2023?](https://appwrk.com/aws-codecommit-vs-github)
+
+## Tóm tắt
+
+Chúng ta đã xem CodeCommit và vai trò của repository trong workflow AWS. Tiếp theo là [Ngày 55](https://vntechies.dev/courses/90-ngay-devops-v2/ngay-55-aws-codepipeline).
+
+> Bài viết được chuyển ngữ từ [Day 54 — 90DaysOfDevOps 2023](https://github.com/MichaelCade/90DaysOfDevOps/blob/main/2023/day54.md), thuộc dự án 90DaysOfDevOps; ghi công Michael Cade và các cộng tác viên. Bản tiếng Việt có hiệu đính, bổ sung ghi chú và được chia sẻ theo giấy phép [Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International](https://creativecommons.org/licenses/by-nc-sa/4.0/). Ảnh minh họa được lấy từ bài gốc.

@@ -1,0 +1,35 @@
+---
+title: 'Ngày 51 - Infrastructure as Code và CloudFormation'
+images: ['/static/images/ogps/90daysofdevopsv2d51.png']
+summary: 'Tìm hiểu IaC và cách CloudFormation quản lý hạ tầng bằng template.'
+date: '2026-12-03'
+index: 51
+chapter: 'Tuần 8'
+---
+
+<TOCInline toc={props.toc} asDisclosure />
+
+## Infrastructure as Code và CloudFormation
+
+Sau khi chuẩn bị tài khoản ở [Ngày 50](https://vntechies.dev/courses/90-ngay-devops-v2/ngay-50-tao-tai-khoan-aws-va-canh-bao-chi-phi), chúng ta tìm hiểu Infrastructure as Code (IaC). IaC cho phép đội phát triển và vận hành định nghĩa, cấp phát và quản lý hạ tầng bằng code và công cụ tự động hóa, giúp triển khai nhất quán và có thể lặp lại.
+
+AWS CloudFormation dùng template YAML hoặc JSON để mô tả tài nguyên. Template có thể được quản lý phiên bản và chia sẻ trong nhóm, giúp cộng tác và giảm nguy cơ cấu hình lệch.
+
+![CloudFormation](/static/images/90-ngay-devops-v2/day51-1.png)
+
+CloudFormation hỗ trợ triển khai và quản lý các tài nguyên như máy ảo, database và cấu hình mạng. Khi cập nhật stack bằng template đã thay đổi, CloudFormation áp dụng các thay đổi tương ứng; hãy xem trước thay đổi và kiểm tra các giới hạn, tác động thay thế tài nguyên trước khi thực hiện.
+
+Dịch vụ cũng quản lý các dependency để cấp phát theo thứ tự phù hợp, hỗ trợ rollback trong những trường hợp được cấu hình và cho phép tái sử dụng template để triển khai ứng dụng. Kết quả rollback phụ thuộc trạng thái và loại tài nguyên; không nên giả định mọi thay đổi đều được hoàn tác tự động.
+
+## Tài liệu tham khảo
+
+- [What is AWS CloudFormation? Pros & Cons?](https://youtu.be/0Sh9OySCyb4)
+- [CloudFormation Tutorial](https://www.youtube.com/live/gJjHK28b0cM)
+- [AWS CloudFormation User Guide](https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/Welcome.html)
+- [AWS CloudFormation Getting Started](https://aws.amazon.com/cloudformation/getting-started/)
+
+## Tóm tắt
+
+Chúng ta đã tìm hiểu IaC và cách CloudFormation dùng template để triển khai, cập nhật và quản lý dependency của hạ tầng. Tiếp theo là [Ngày 52](https://vntechies.dev/courses/90-ngay-devops-v2/ngay-52-identity-and-access-management).
+
+> Bài viết được chuyển ngữ từ [Day 51 — 90DaysOfDevOps 2023](https://github.com/MichaelCade/90DaysOfDevOps/blob/main/2023/day51.md), thuộc dự án 90DaysOfDevOps; ghi công Michael Cade và các cộng tác viên. Bản tiếng Việt có hiệu đính, bổ sung ghi chú và được chia sẻ theo giấy phép [Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International](https://creativecommons.org/licenses/by-nc-sa/4.0/). Các ảnh minh họa được lấy từ bài gốc.

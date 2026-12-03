@@ -1,0 +1,74 @@
+---
+title: 'Ngày 63 - Giới thiệu cơ sở dữ liệu'
+images: ['/static/images/ogps/90daysofdevopsv2d63.png']
+summary: 'Tìm hiểu database quan hệ, NoSQL, index, transaction và cách lựa chọn.'
+date: '2026-12-03'
+index: 63
+chapter: 'Tuần 9'
+---
+
+<TOCInline toc={props.toc} asDisclosure />
+
+## Bắt đầu với cơ sở dữ liệu
+
+Sau phần OpenShift ở [Ngày 62](https://vntechies.dev/courses/90-ngay-devops-v2/ngay-62-compliance-va-quet-lo-hong-openshift), chúng ta dành bảy ngày tìm hiểu database: tổng quan, truy vấn, backup, high availability và disaster recovery, tối ưu hiệu năng, bảo mật, monitoring và xử lý sự cố. Mục tiêu là giúp bạn có cơ sở lựa chọn cách lưu trữ dữ liệu cho dự án.
+
+Các bài thực hành dùng [Docker Desktop](https://www.docker.com/products/docker-desktop/), image PostgreSQL tùy chỉnh và [pgAdmin](https://www.pgadmin.org/). Có thể dùng lựa chọn khác như Rancher Desktop hoặc Finch, nhưng lệnh và môi trường có thể khác. Kiểm tra điều kiện giấy phép Docker Desktop hiện hành cho tổ chức của bạn.
+
+Phần database do [Andrew Pruski](https://dbafromthecold.com/) và [Taylor Riggan](https://www.linkedin.com/in/triggan/) đóng góp. Andrew làm việc trong lĩnh vực data platform và Kubernetes; Taylor làm việc với graph và NoSQL database.
+
+## Vì sao cần database?
+
+Bài gốc trích một dự báo năm 2023 rằng dữ liệu tạo ra trên toàn cầu sẽ đạt 181 zettabyte năm 2025. Đây là dự báo được nguồn sử dụng, không phải số liệu thực tế đã xác minh.
+
+![Dự báo dữ liệu toàn cầu trong nguồn](/static/images/90-ngay-devops-v2/day63-1.png)
+
+[Nguồn của biểu đồ](https://www.statista.com/statistics/871513/worldwide-data-created/).
+
+Khi dữ liệu tăng, việc tìm, cập nhật hoặc xóa một bản ghi trong rất nhiều file trở nên khó quản lý. Database cung cấp các cơ chế tổ chức, lưu trữ và truy xuất dữ liệu để hỗ trợ những tác vụ này.
+
+## Database quan hệ
+
+SQL Server, Oracle Database, MySQL và PostgreSQL là những hệ quản trị database quan hệ. Năm 1970, Edgar Codd công bố [nghiên cứu về mô hình quan hệ](https://dl.acm.org/doi/pdf/10.1145/362384.362685), đặt nền tảng cho nhiều hệ thống sau này.
+
+### Mô hình dữ liệu
+
+Dữ liệu thường được tổ chức thành bảng gồm hàng và cột. Các bảng có thể liên kết thông qua key. Ví dụ, cột `AddressID` trong bảng Person tham chiếu một hàng trong bảng Address:
+
+![Mối quan hệ giữa Person và Address](/static/images/90-ngay-devops-v2/day63-2.png)
+
+`AddressID` là key của Address và là foreign key trong Person. Hình này là ví dụ đơn giản của [sơ đồ thực thể–quan hệ](https://en.wikipedia.org/wiki/Entity%E2%80%93relationship_model). Thiết kế cấu trúc và quan hệ giữa các bảng tạo thành schema; [chuẩn hóa](https://en.wikipedia.org/wiki/Database_normalization) là một tập kỹ thuật thiết kế schema, không đồng nghĩa với toàn bộ quá trình thiết kế.
+
+SQL (Structured Query Language) được dùng để truy vấn và thao tác dữ liệu. Chúng ta sẽ thực hành ở ngày 64.
+
+### Index và transaction
+
+Index giúp truy vấn tìm các hàng phù hợp mà không nhất thiết phải quét toàn bộ bảng. Giống mục lục của một cuốn sách, index giúp tìm vị trí nhanh hơn; đổi lại nó cũng cần dung lượng và chi phí cập nhật.
+
+Transaction là một đơn vị công việc logic có thể đọc hoặc thay đổi dữ liệu. Các thuộc tính [ACID](https://en.wikipedia.org/wiki/ACID) thường được mô tả như sau:
+
+- **Atomicity:** các thay đổi trong transaction được hoàn tất cùng nhau hoặc được rollback.
+- **Consistency:** transaction bảo toàn các ràng buộc và bất biến được thiết lập.
+- **Isolation:** các transaction đồng thời được cô lập theo mức isolation được chọn.
+- **Durability:** thay đổi đã commit được lưu bền theo cam kết của hệ thống.
+
+### Database phi quan hệ
+
+NoSQL bao gồm nhiều mô hình khác nhau như wide-column, key-value, document và graph. Schema có thể linh hoạt, nhưng điều đó không có nghĩa ứng dụng không có bất kỳ ràng buộc cấu trúc nào.
+
+- **Wide-column:** [Apache Cassandra](https://cassandra.apache.org/_/index.html) tổ chức dữ liệu theo partition và bảng, dùng Cassandra Query Language (CQL). Thiết kế mô hình thường bắt đầu từ cách truy vấn và yêu cầu phân tán. Wide-column và key-value có liên quan nhưng không phải cùng một mô hình.
+- **Document:** [MongoDB](https://www.mongodb.com/) lưu document dạng BSON, hỗ trợ truy vấn trên các trường lồng nhau. Cấu trúc document có thể linh hoạt và cũng có thể áp dụng schema validation.
+- **In-memory/key-value:** [Redis](https://redis.io/) hỗ trợ nhiều cấu trúc như list, hash, set và sorted set. Nó thường được dùng cho cache hoặc truy cập nhanh; các chế độ persistence có những đánh đổi riêng và cần cấu hình phù hợp.
+- **Graph:** [Neo4j](https://neo4j.com) biểu diễn dữ liệu bằng node, quan hệ và thuộc tính, hữu ích cho truy vấn đi qua nhiều mối liên kết.
+
+Nguồn nhắc tới [định lý CAP](https://en.wikipedia.org/wiki/CAP_theorem): khi có network partition, hệ thống phân tán phải đánh đổi giữa các đảm bảo nhất quán và availability theo định nghĩa của định lý. Đây không phải lựa chọn tự do hai trong ba trong mọi tình huống. NoSQL không đồng nghĩa với thiếu ACID; hỗ trợ transaction và consistency khác nhau theo sản phẩm và cấu hình.
+
+## Khi nào chọn loại nào?
+
+Lựa chọn phụ thuộc cấu trúc dữ liệu, cách truy cập, yêu cầu nhất quán, quy mô, vị trí triển khai và kinh nghiệm của nhóm. Database quan hệ thường phù hợp với dữ liệu có cấu trúc và truy vấn phức tạp; một mô hình NoSQL có thể phù hợp với truy cập theo key, document linh hoạt hoặc graph. Tuy nhiên, cả hai nhóm đều có nhiều biến thể: database quan hệ có thể chạy đa vùng, và nhiều database phi quan hệ hỗ trợ truy vấn phức tạp. Hãy đánh giá workload cụ thể thay vì chọn theo nhãn.
+
+## Tóm tắt
+
+Chúng ta đã xem database quan hệ và một số mô hình NoSQL, cùng index, transaction và các đánh đổi khi lựa chọn. Tiếp theo là [Ngày 64](https://vntechies.dev/courses/90-ngay-devops-v2/ngay-64-truy-van-du-lieu) về truy vấn.
+
+> Bài viết được chuyển ngữ từ [Day 63 — 90DaysOfDevOps 2023](https://github.com/MichaelCade/90DaysOfDevOps/blob/main/2023/day63.md), của Andrew Pruski, Taylor Riggan và dự án 90DaysOfDevOps; ghi công Michael Cade và các cộng tác viên. Bản tiếng Việt có hiệu đính, bổ sung ghi chú và được chia sẻ theo giấy phép [Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International](https://creativecommons.org/licenses/by-nc-sa/4.0/). Các ảnh minh họa được lấy từ bài gốc.

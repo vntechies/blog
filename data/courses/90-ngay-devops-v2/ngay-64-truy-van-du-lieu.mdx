@@ -1,0 +1,265 @@
+---
+title: 'Ngày 64 - Truy vấn dữ liệu trong database'
+images: ['/static/images/ogps/90daysofdevopsv2d64.png']
+summary: 'Thực hành PostgreSQL với SELECT, JOIN, INSERT, UPDATE, DELETE và tạo bảng.'
+date: '2026-12-03'
+index: 64
+chapter: 'Tuần 10'
+---
+
+<TOCInline toc={props.toc} asDisclosure />
+
+## Truy vấn dữ liệu
+
+Sau phần [giới thiệu database](https://vntechies.dev/courses/90-ngay-devops-v2/ngay-63-gioi-thieu-co-so-du-lieu), chúng ta chạy PostgreSQL trong container, truy vấn và thay đổi dữ liệu. Bài gốc dùng Docker và [pgAdmin](https://www.pgadmin.org/); kiểm tra [điều kiện Docker Desktop](https://www.docker.com/products/docker-desktop/) hiện hành trước khi sử dụng.
+
+## Chạy PostgreSQL
+
+Nguồn cung cấp image PostgreSQL tùy chỉnh có database mẫu `dvdrental`:
+
+```text
+docker run -d \
+--publish 5432:5432 \
+--env POSTGRES_PASSWORD=Testing1122 \
+--name demo-container \
+ghcr.io/dbafromthecold/demo-postgres:latest
+```
+
+Kiểm tra container:
+
+```text
+docker container ls
+```
+
+Mở pgAdmin, kết nối tới `localhost` với mật khẩu mẫu `Testing1122`. Image và kích thước được nêu trong bài gốc là dữ liệu năm 2023. Đây là credential lab công khai; tránh dùng cho môi trường thật. Port được publish ra host, nên hãy kiểm soát truy cập và dọn container sau khi thực hành.
+
+## SELECT và JOIN
+
+Chọn Query Tool của database `dvdrental`. Cấu trúc cơ bản của `SELECT`:
+
+```text
+SELECT data_we_want_to_retrieve
+FROM table
+WHERE some_condition
+```
+
+Lấy mọi cột của bảng `staff`:
+
+```text
+SELECT *
+FROM staff
+```
+
+Lọc nhân viên tên Mike:
+
+```text
+SELECT *
+FROM  staff
+WHERE first_name = ‘Mike’
+```
+
+> **Hiệu đính:** Nguồn dùng dấu nháy cong trong một số câu SQL; PostgreSQL cần nháy đơn thẳng, ví dụ `WHERE first_name = 'Mike'`.
+
+Bảng `staff` liên kết với `address` qua `address_id`, là primary key ở `address` và foreign key ở `staff`:
+
+![Quan hệ staff và address](/static/images/90-ngay-devops-v2/day64-1.png)
+
+Dùng `INNER JOIN` lấy các cặp hàng khớp:
+
+```text
+SELECT *
+FROM staff s
+INNER JOIN address a ON s.address_id = a.address_id
+```
+
+Lấy các cột cần thiết và lọc theo tên:
+
+```text
+SELECT s.first_name, s.last_name, a.address, a.district, a.phone
+FROM staff s
+INNER JOIN address a ON s.address_id = a.address_id
+WHERE first_name = ‘Mike’
+```
+
+Ngoài `INNER JOIN`, `LEFT OUTER JOIN` giữ tất cả hàng bảng bên trái, `RIGHT OUTER JOIN` giữ tất cả hàng bảng bên phải và `FULL OUTER JOIN` giữ hàng của cả hai bên, kể cả khi không có hàng khớp.
+
+```text
+SELECT *
+FROM staff s
+RIGHT OUTER JOIN address a ON s.address_id = a.address_id
+```
+
+```text
+SELECT *
+FROM staff s
+LEFT OUTER JOIN address a ON s.address_id = a.address_id
+```
+
+> **Hiệu đính:** `RIGHT JOIN` trả cả các hàng khớp lẫn hàng address không khớp, không chỉ những hàng không khớp như nguồn mô tả. `LEFT JOIN` vẫn trả hàng staff không có address tương ứng nếu dữ liệu/điều kiện cho phép; foreign key có thể ràng buộc quan hệ, còn `NOT NULL` là ràng buộc riêng.
+
+## INSERT
+
+Foreign key ngăn tham chiếu tới một `address_id` không tồn tại:
+
+```text
+ERROR:  insert or update on table "staff" violates foreign key constraint "staff_address_id_fkey"
+```
+
+Chèn ví dụ tham chiếu địa chỉ đã có:
+
+```text
+INSERT INTO staff(
+staff_id, first_name, last_name, address_id,
+email, store_id, active, username, password, last_update, picture)
+VALUES
+(999, 'Andrew', 'Pruski', 1, 'andrew.pruski@90daysofdevops.com',
+'2', 'T', 'apruski', 'Testing1122', CURRENT_DATE, '');
+```
+
+Kiểm tra:
+
+```text
+SELECT s.first_name, s.last_name, a.address, a.district, a.phone
+FROM staff s
+INNER JOIN address a ON s.address_id = a.address_id
+WHERE first_name = 'Andrew'
+```
+
+Credential trong dữ liệu mẫu chỉ dành cho lab. Một foreign key thông thường vẫn có thể cho phép `NULL` nếu cột không có ràng buộc `NOT NULL`.
+
+## UPDATE
+
+Cú pháp tổng quát:
+
+```text
+UPDATE table
+SET column = new_value
+WHERE some_condition
+```
+
+Xem email hiện tại:
+
+```text
+SELECT s.first_name, s.last_name, s.email
+FROM staff s
+WHERE first_name = 'Andrew'
+```
+
+Cập nhật:
+
+```text
+UPDATE staff
+SET email = 'apruski@90daysofdevops.com'
+WHERE first_name = 'Andrew'
+```
+
+Kiểm tra lại:
+
+```text
+SELECT s.first_name, s.last_name, s.email
+FROM staff s
+WHERE first_name = 'Andrew'
+```
+
+Nguồn mô tả một email đích khác với giá trị thực tế trong câu `UPDATE`; đoạn SQL trên là giá trị được áp dụng. Dùng khóa duy nhất trong `WHERE` khi muốn đảm bảo chỉ cập nhật một hàng.
+
+## DELETE
+
+Cú pháp:
+
+```text
+DELETE FROM table
+WHERE some_condition
+```
+
+Xóa bản ghi lab và kiểm tra:
+
+```text
+DELETE FROM staff
+WHERE first_name = ‘Andrew’
+```
+
+```text
+SELECT s.first_name, s.last_name, s.email
+FROM staff s
+WHERE first_name = 'Andrew'
+```
+
+Thay dấu nháy cong trong câu `DELETE` nguồn bằng dấu nháy đơn thẳng trước khi chạy. Điều kiện theo tên có thể khớp nhiều hàng; dùng khóa duy nhất để giới hạn phạm vi.
+
+## Tạo bảng và import dữ liệu
+
+Trong pgAdmin, chọn Scripts > CREATE Script để xem định nghĩa bảng. Một cột thường có tên, kiểu dữ liệu và ràng buộc:
+
+```text
+Name - Data type - Constraints
+```
+
+Ví dụ `address_id`:
+
+```text
+address_id smallint NOT NULL
+```
+
+Thuộc tính `NOT NULL` được định nghĩa riêng với foreign key. [Collation](https://www.postgresql.org/docs/current/collation.html) ảnh hưởng đến quy tắc so sánh và sắp xếp chuỗi.
+
+Nguồn minh họa giá trị mặc định:
+
+```text
+last_update timestamp without time zone NOT NULL DEFAULT 'now()'
+```
+
+Kiểm tra định nghĩa thực tế của schema và cách biểu diễn biểu thức `now()` khi tạo DDL; không nhầm biểu thức với chuỗi ký tự.
+
+Primary key:
+
+```text
+CONSTRAINT staff_pkey PRIMARY KEY (staff_id)
+```
+
+Foreign key:
+
+```text
+CONSTRAINT staff_address_id_fkey FOREIGN KEY (address_id)
+    REFERENCES public.address (address_id) MATCH SIMPLE
+    ON UPDATE CASCADE
+    ON DELETE RESTRICT
+```
+
+`ON UPDATE CASCADE` lan truyền cập nhật key được tham chiếu; `ON DELETE RESTRICT` ngăn xóa address đang được tham chiếu.
+
+Tạo bảng mẫu:
+
+```text
+CREATE TABLE test_table (
+  id smallint,
+  first_name VARCHAR(50),
+  last_name VARCHAR(50),
+  dob DATE,
+  email VARCHAR(255),
+  CONSTRAINT test_table_pkey PRIMARY KEY (id)
+)
+```
+
+`VARCHAR` là alias của `CHARACTER VARYING`. Ví dụ này có **năm** cột; nguồn ghi nhầm sáu. Import CSV từ đường dẫn phía server PostgreSQL:
+
+```text
+COPY test_table(id,first_name, last_name, dob, email)
+FROM '/dvdrental/test_data.csv'
+DELIMITER ','
+CSV HEADER;
+```
+
+Kiểm tra:
+
+```text
+SELECT * FROM test_table
+```
+
+Server-side `COPY` cần quyền phù hợp và file phải tồn tại trong môi trường server/container.
+
+## Tóm tắt
+
+Chúng ta đã thực hành truy vấn, join, thay đổi dữ liệu, tạo bảng và import CSV. Tiếp theo là [Ngày 65](https://vntechies.dev/courses/90-ngay-devops-v2/ngay-65-backup-va-restore-database) về backup và restore.
+
+> Bài viết được chuyển ngữ từ [Day 64 — 90DaysOfDevOps 2023](https://github.com/MichaelCade/90DaysOfDevOps/blob/main/2023/day64.md), của Andrew Pruski, Taylor Riggan và dự án 90DaysOfDevOps; ghi công Michael Cade và các cộng tác viên. Bản tiếng Việt có hiệu đính, bổ sung ghi chú và được chia sẻ theo giấy phép [Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International](https://creativecommons.org/licenses/by-nc-sa/4.0/). Ảnh minh họa được lấy từ bài gốc.

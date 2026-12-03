@@ -1,0 +1,58 @@
+---
+title: 'Ngày 74 - Điều phối serverless'
+images: ['/static/images/ogps/90daysofdevopsv2d74.png']
+summary: 'Tìm hiểu Step Functions, EventBridge, SQS và SNS trong luồng sự kiện.'
+date: '2026-12-03'
+index: 74
+chapter: 'Tuần 11'
+---
+
+<TOCInline toc={props.toc} asDisclosure />
+
+## Điều phối và kết nối dịch vụ
+
+Sau API ở [Ngày 73](https://vntechies.dev/courses/90-ngay-devops-v2/ngay-73-serverless-api), chúng ta xem các dịch vụ kết nối, điều phối và truyền thông trong kiến trúc hướng sự kiện.
+
+![Người điều phối](/static/images/90-ngay-devops-v2/day74-1.jpg)
+
+## AWS Step Functions
+
+[AWS Step Functions](https://aws.amazon.com/step-functions/) điều phối workflow thành các bước và giúp theo dõi tiến trình, xử lý lỗi và lựa chọn nhánh. Các [state](https://docs.aws.amazon.com/step-functions/latest/dg/concepts-states.html) có thể chờ, chọn nhánh hoặc chạy song song; workflow có thể tích hợp Lambda và nhiều dịch vụ AWS.
+
+![Các bước trong workflow](/static/images/90-ngay-devops-v2/day74-2.jpg)
+
+State machine có thể được định nghĩa bằng JSON và triển khai qua IaC như [AWS CDK](https://aws.amazon.com/cdk/). [Workflow Studio](https://docs.aws.amazon.com/step-functions/latest/dg/workflow-studio.html) cung cấp trình chỉnh sửa trực quan.
+
+![Workflow Studio](/static/images/90-ngay-devops-v2/day74-3.jpg)
+
+## Amazon EventBridge
+
+[EventBridge](https://aws.amazon.com/eventbridge/) hỗ trợ kết nối producer và consumer của sự kiện. Event bus định tuyến event theo rule; [Scheduler](https://aws.amazon.com/eventbridge/scheduler/) lập lịch tác vụ; [Pipes](https://aws.amazon.com/eventbridge/pipes/) kết nối nguồn và đích với khả năng lọc hoặc biến đổi theo cấu hình.
+
+![Cầu nối sự kiện](/static/images/90-ngay-devops-v2/day74-4.jpg)
+
+![EventBridge Pipes](/static/images/90-ngay-devops-v2/day74-5.jpg)
+
+Step Functions thường phù hợp để điều phối workflow có trạng thái và nhánh; EventBridge hữu ích cho định tuyến hoặc tích hợp event. Hai dịch vụ cũng có thể kết hợp trong cùng ứng dụng, tùy nhu cầu.
+
+## Amazon SQS
+
+[Amazon SQS](https://aws.amazon.com/sqs/) cung cấp queue để tách producer khỏi consumer và đệm message khi tốc độ xử lý khác nhau.
+
+![Hàng đợi](/static/images/90-ngay-devops-v2/day74-6.jpg)
+
+> **Hiệu đính:** SQS có cả standard và FIFO queue; không phải mọi SQS queue đều FIFO. Cần thiết kế xử lý retry, visibility timeout, retention, dead-letter queue và idempotency theo loại queue. Queue không tự bảo đảm không mất dữ liệu trong mọi lỗi hoặc cấu hình.
+
+## Amazon SNS
+
+[Amazon SNS](https://aws.amazon.com/sns/) là dịch vụ publish/subscribe và notification. Topic có thể gửi thông báo tới các endpoint được hỗ trợ như email, SMS, mobile push hoặc các dịch vụ khác. Xem [cách tạo topic và mã hóa](https://docs.aws.amazon.com/sns/latest/dg/sns-create-topic.html).
+
+![Thông báo](/static/images/90-ngay-devops-v2/day74-7.jpg)
+
+Bài gốc cũng có trên [Medium](https://kristiperreault.medium.com/serverless-orchestration-d012aa7cae38) và [Dev.to](https://dev.to/aws-heroes/serverless-orchestration-3879).
+
+## Tóm tắt
+
+Chúng ta đã phân biệt workflow, event routing, queue và notification qua bốn dịch vụ AWS. Tiếp theo là [Ngày 75](https://vntechies.dev/courses/90-ngay-devops-v2/ngay-75-serverless-well-architected) về Well-Architected.
+
+> Bài viết được chuyển ngữ từ [Day 74 — 90DaysOfDevOps 2023](https://github.com/MichaelCade/90DaysOfDevOps/blob/main/2023/day74.md), của Kristi Perreault và dự án 90DaysOfDevOps; ghi công Michael Cade và các cộng tác viên. Bản tiếng Việt có hiệu đính, bổ sung ghi chú và được chia sẻ theo giấy phép [Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International](https://creativecommons.org/licenses/by-nc-sa/4.0/). Các ảnh minh họa được lấy từ bài gốc.

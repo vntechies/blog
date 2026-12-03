@@ -1,0 +1,94 @@
+---
+title: 'Ngày 67 - Tối ưu hiệu năng database'
+images: ['/static/images/ogps/90daysofdevopsv2d67.png']
+summary: 'Tìm hiểu hiệu năng hạ tầng, database engine, execution plan và index.'
+date: '2026-12-03'
+index: 67
+chapter: 'Tuần 10'
+---
+
+<TOCInline toc={props.toc} asDisclosure />
+
+## Tối ưu hiệu năng database
+
+Sau [Ngày 66](https://vntechies.dev/courses/90-ngay-devops-v2/ngay-66-ha-va-disaster-recovery), chúng ta xem ba lớp thường cần khảo sát khi tối ưu hiệu năng: hạ tầng, database engine và truy vấn. Đây là chủ đề rộng; cần đo đạc theo workload và mục tiêu cụ thể.
+
+## Hạ tầng
+
+Trên máy vật lý, hãy xem CPU có đủ xử lý tải, memory có đủ cho dữ liệu và cache, storage có đáp ứng độ trễ và throughput cần thiết hay không. Với máy ảo, cần xem thêm tài nguyên host, các VM cùng chạy và mức oversubscription.
+
+Với container và Kubernetes, cần xem tài nguyên node, workload dùng chung cluster, request/limit, cấu hình deployment và storage. Hiểu toàn bộ môi trường giúp phân biệt vấn đề của engine với tình trạng tranh chấp tài nguyên bên dưới.
+
+## Database engine
+
+Database có nhiều tùy chọn cấu hình. Chẳng hạn cấp quá ít memory có thể làm giảm hiệu năng, còn không giới hạn phù hợp có thể gây áp lực lên hệ điều hành và dịch vụ khác. Không có một bộ thông số tối ưu cho mọi workload.
+
+Dùng môi trường thử nghiệm tương tự production, tạo workload đại diện, đo baseline, thay đổi có kiểm soát và đo lại. Cần nhớ môi trường phát triển thường có dữ liệu và throughput nhỏ hơn production.
+
+## Truy vấn và index
+
+Execution plan mô tả cách engine dự kiến truy xuất dữ liệu. Thống kê cũ có thể khiến optimizer chọn plan kém phù hợp; kiểm tra thống kê, plan và index hỗ trợ khi một truy vấn chậm.
+
+Index có thể giảm số hàng phải đọc nhưng tiêu tốn storage và cần cập nhật khi dữ liệu thay đổi, làm tăng chi phí ghi. Không phải truy vấn nào cũng nên dùng index: optimizer có thể chọn scan khi bảng nhỏ hoặc nhiều hàng phù hợp.
+
+### Lab PostgreSQL
+
+Nguồn dùng image `dvdrental`:
+
+```text
+docker run -d \
+--publish 5432:5432 \
+--env POSTGRES_PASSWORD=Testing1122 \
+--name demo-container \
+ghcr.io/dbafromthecold/demo-postgres:latest
+```
+
+Kết nối bằng pgAdmin tới `localhost` với mật khẩu lab `Testing1122`, sau đó chạy:
+
+```text
+SELECT * FROM actor WHERE last_name = ‘Cage’
+```
+
+> **Hiệu đính:** Dùng dấu nháy đơn thẳng trong SQL: `WHERE last_name = 'Cage'`. Bảng `actor` trong ví dụ có 200 hàng; số hàng trả về của truy vấn phụ thuộc dữ liệu, không mặc nhiên là 200.
+
+Chọn Explain để xem plan:
+
+![Execution plan với scan](/static/images/90-ngay-devops-v2/day67-1.png)
+
+Bảng có index trên `last_name`, nhưng optimizer vẫn có thể chọn scan vì bảng nhỏ:
+
+![Index last_name](/static/images/90-ngay-devops-v2/day67-2.png)
+
+Nguồn minh họa tắt ưu tiên sequential scan trong session:
+
+```text
+SET enable_seqscan=’false’
+```
+
+Dùng `SET enable_seqscan = false` với cú pháp hợp lệ. Đây là công cụ thử nghiệm, không phải cách khuyến nghị tối ưu production; thiết lập làm optimizer tránh scan khi có lựa chọn khác, không loại bỏ hoàn toàn khả năng scan. Khôi phục bằng `RESET enable_seqscan` sau thử nghiệm.
+
+![Plan sau khi thay đổi thiết lập](/static/images/90-ngay-devops-v2/day67-3.png)
+
+Xem truy vấn theo `first_name`:
+
+```text
+SELECT * FROM actor WHERE first_name = 'Nick'
+```
+
+![Plan first_name](/static/images/90-ngay-devops-v2/day67-4.png)
+
+Tạo index:
+
+```text
+CREATE INDEX idx_actor_first_name ON public.actor (first_name)
+```
+
+![Plan với index](/static/images/90-ngay-devops-v2/day67-5.png)
+
+Plan thực tế còn phụ thuộc kích thước bảng, thống kê, selectivity và thiết lập session. Đo lại với dữ liệu và tải đại diện trước khi quyết định giữ index; lab chưa được chạy lại trong bản dịch.
+
+## Tóm tắt
+
+Chúng ta đã xem cách khảo sát hạ tầng, cấu hình engine và execution plan, cùng đánh đổi của index. Tiếp theo là [Ngày 68](https://vntechies.dev/courses/90-ngay-devops-v2/ngay-68-bao-mat-database) về bảo mật database.
+
+> Bài viết được chuyển ngữ từ [Day 67 — 90DaysOfDevOps 2023](https://github.com/MichaelCade/90DaysOfDevOps/blob/main/2023/day67.md), của Andrew Pruski, Taylor Riggan và dự án 90DaysOfDevOps; ghi công Michael Cade và các cộng tác viên. Bản tiếng Việt có hiệu đính, bổ sung ghi chú và được chia sẻ theo giấy phép [Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International](https://creativecommons.org/licenses/by-nc-sa/4.0/). Các ảnh minh họa được lấy từ bài gốc.

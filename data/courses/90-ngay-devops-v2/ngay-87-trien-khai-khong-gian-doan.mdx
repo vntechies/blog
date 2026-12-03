@@ -1,0 +1,42 @@
+---
+title: 'Ngày 87 - Triển khai không gián đoạn'
+images: ['/static/images/ogps/90daysofdevopsv2d87.png']
+summary: 'So sánh rolling, surge, blue/green và canary deployment.'
+date: '2026-12-03'
+index: 87
+chapter: 'Tuần 13'
+---
+
+<TOCInline toc={props.toc} asDisclosure />
+
+## Triển khai không gián đoạn
+
+Sau [Ngày 86](https://vntechies.dev/courses/90-ngay-devops-v2/ngay-86-thiet-ke-resilience), chúng ta xem các chiến lược triển khai nhằm giảm ảnh hưởng của thay đổi. Mỗi phương án có chi phí và yêu cầu riêng; không chiến lược nào tự đảm bảo không downtime nếu ứng dụng, dữ liệu hoặc hạ tầng chưa được chuẩn bị.
+
+## Rolling deployment
+
+Rolling deployment thay dần các instance cũ bằng instance mới và kiểm tra readiness trước khi tiếp tục. Kubernetes Deployment thường dùng rolling update; cấu hình `maxSurge` và `maxUnavailable` quyết định mức tăng tạm thời và số instance có thể không sẵn sàng. Health check và capacity đúng là điều kiện quan trọng.
+
+## Surge deployment
+
+Với surge, hệ thống khởi chạy thêm instance mới trước khi giảm các instance cũ. Điều này giúp giữ capacity trong quá trình thay đổi, nhưng cần tài nguyên dự phòng và kiểm tra ứng dụng mới đủ khỏe trước khi nhận traffic.
+
+## Blue/green
+
+Blue/green chuẩn bị một môi trường hoặc phiên bản mới song song với bản đang chạy. Sau khi kiểm tra, traffic được chuyển sang bản mới; có thể giữ bản cũ để rollback nhanh. Cần tính chi phí chạy song song và xử lý tương thích dữ liệu khi rollback.
+
+## Canary
+
+Canary đưa một phần nhỏ traffic tới phiên bản mới, theo dõi metric như lỗi, latency và hành vi người dùng, rồi tăng dần hoặc rollback. Một số hệ thống tự động hóa quyết định dựa trên ngưỡng; cách này cần routing, quan sát và tiêu chí đánh giá đáng tin cậy.
+
+## Cân nhắc thiết kế ứng dụng
+
+Trong nhiều chiến lược, phiên bản cũ và mới cùng tồn tại. API, message và schema database cần tương thích trong giai đoạn chuyển đổi. Ví dụ, đổi tên cột ngay lập tức có thể làm bản cũ lỗi; hãy lên kế hoạch migration theo từng bước và kiểm tra rollback.
+
+Canary cũng cần health check, metrics, log và alert đủ chi tiết để phát hiện sự khác biệt giữa các phiên bản.
+
+## Tóm tắt
+
+Chúng ta đã so sánh rolling, surge, blue/green và canary cùng các điều kiện để giảm gián đoạn. Tiếp theo là [Ngày 88](https://vntechies.dev/courses/90-ngay-devops-v2/ngay-88-monitoring-alerting-on-call) về monitoring và on-call.
+
+> Bài viết được chuyển ngữ từ [Day 87 — 90DaysOfDevOps 2023](https://github.com/MichaelCade/90DaysOfDevOps/blob/main/2023/day87.md), thuộc dự án 90DaysOfDevOps; ghi công Michael Cade và các cộng tác viên. Bản tiếng Việt có hiệu đính, bổ sung ghi chú và được chia sẻ theo giấy phép [Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International](https://creativecommons.org/licenses/by-nc-sa/4.0/).

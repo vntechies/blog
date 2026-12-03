@@ -1,0 +1,393 @@
+---
+title: 'Ngày 61 - Xác thực, RBAC và audit trong OpenShift'
+images: ['/static/images/ogps/90daysofdevopsv2d61.png']
+summary: 'Cấu hình danh tính, quản lý quyền và xem audit log trong OpenShift.'
+date: '2026-12-03'
+index: 61
+chapter: 'Tuần 9'
+---
+
+<TOCInline toc={props.toc} asDisclosure />
+
+## Authentication, Authorization và Accounting
+
+Sau [Ngày 60](https://vntechies.dev/courses/90-ngay-devops-v2/ngay-60-quan-tri-openshift-project), chúng ta chuyển từ quyền của workload sang quyền truy cập của người dùng. Mô hình AAA gồm:
+
+- **Authentication:** xác minh danh tính, chẳng hạn qua mật khẩu, MFA hoặc SSO.
+- **Authorization:** xác định tài nguyên và hành động mà danh tính được phép sử dụng.
+- **Accounting:** ghi nhận hoạt động để phục vụ theo dõi, audit và xử lý sự cố.
+
+OpenShift hỗ trợ cấu hình identity provider (IdP); OAuth server xử lý đăng nhập và token. RBAC quản lý quyền, còn audit log ghi lại các request tới API theo chính sách được cấu hình.
+
+## Cấu hình identity provider LDAP
+
+Bài gốc OpenShift 4.12 minh họa LDAPv3 với domain controller và tài khoản bind để tìm người dùng. OpenShift tìm tài khoản rồi thử xác thực với credential được cung cấp. Chuẩn bị URL LDAP, bind DN, secret, search base và thuộc tính hoặc filter phù hợp.
+
+> **Bối cảnh lab:** Nguồn dùng LDAP không mã hóa (`insecure: true`) và mật khẩu minh họa trực tiếp trong lệnh. Không dùng cấu hình này cho thông tin thật: dùng kết nối TLS được xác thực, bảo vệ CA/secret và tránh để mật khẩu trong lịch sử shell. Base64 không mã hóa bí mật. Việc thay đổi OAuth cluster có thể ảnh hưởng các IdP đang cấu hình; sao lưu, rà soát và kiểm thử trước khi áp dụng.
+
+Nguồn tạo secret:
+
+```text
+$ oc create secret generic ldap-secret --from-literal=bindPassword=<secret> -n openshift-config
+
+# my example
+oc create secret generic ldap-secret --from-literal=bindPassword=VMware1! -n openshift-config
+```
+
+Cấu hình `ldap-provider.yaml`:
+
+```text
+apiVersion: config.openshift.io/v1
+kind: OAuth
+metadata:
+  name: cluster
+spec:
+  identityProviders:
+  - name: ldapidp
+    mappingMethod: claim
+    type: LDAP
+    ldap:
+      attributes:
+        id:
+        - name
+        name:
+        - cn
+        preferredUsername:
+        - sAMAccountName
+      bindDN: "CN=svc_openshift,OU=Services,OU=Accounts,DC=simon,DC=local"
+      bindPassword:
+        name: ldap-secret
+      insecure: true
+      url: "ldap://sc-step-01.simon.local:389/CN=Users,DC=simon,DC=local?sAMAccountName"
+```
+
+`attributes` xác định các thuộc tính danh tính, `bindDN` và `bindPassword` dùng để tìm kiếm, còn `url` chỉ định server, search base và thuộc tính tìm kiếm. Xem [tài liệu LDAP IdP](https://docs.openshift.com/container-platform/4.12/authentication/identity_providers/configuring-ldap-identity-provider.html) để cấu hình TLS và giá trị phù hợp. Sau khi cấu hình, người dùng có thể đăng nhập bằng `oc login` hoặc console, và đăng xuất bằng `oc logout`.
+
+![Đăng nhập oc](/static/images/90-ngay-devops-v2/day61-1.jpg)
+
+Context trong kubeconfig có thể vẫn được chọn sau khi đăng xuất. Dùng `oc config get-contexts` và chọn lại context quản trị phù hợp bằng `oc config use-context` khi cần; tên context phụ thuộc môi trường.
+
+## RBAC trong OpenShift
+
+RBAC gán role cho user, group hoặc service account. Role chứa các quy tắc gồm resource và verb; RoleBinding liên kết role với danh tính trong namespace. ClusterRole có thể mô tả quyền cluster hoặc được RoleBinding tham chiếu trong một namespace; ClusterRoleBinding cấp quyền ở phạm vi cluster theo role được tham chiếu.
+
+![Quan hệ giữa role và binding](/static/images/90-ngay-devops-v2/day61-2.png)
+
+Tạo project ví dụ:
+
+```text
+$ oc new-project rbac-test-ns
+```
+
+Tạo `app-mgr-role.yaml`:
+
+```text
+kind: Role
+apiVersion: rbac.authorization.k8s.io/v1
+metadata:
+  name: app-mgr
+  namespace: rbac-test-ns
+rules:
+- apiGroups: ["project.openshift.io"]
+  resources: ["projects"]
+  verbs: ["get"]
+- apiGroups: [""]
+  resources: ["pods", "services", "endpoints", "persistentvolumeclaims", "configmaps", "secrets"]
+  verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]
+- apiGroups: ["apps"]
+  resources: ["deployments", "replicasets", "statefulsets"]
+  verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]
+```
+
+Áp dụng role:
+
+```text
+$ oc apply -f app-mgr-role.yaml
+```
+
+Tạo `app-mgr-rolebinding.yaml`:
+
+```text
+kind: RoleBinding
+apiVersion: rbac.authorization.k8s.io/v1
+metadata:
+  name: app-mgr-binding
+  namespace: rbac-test-ns
+subjects:
+- kind: User
+  name: test
+  apiGroup: rbac.authorization.k8s.io
+roleRef:
+  kind: Role
+  name: app-mgr
+  apiGroup: rbac.authorization.k8s.io
+```
+
+> **Hiệu đính:** Phần dẫn nguồn nhắc `johndoe` nhưng YAML bind user `test`. Áp dụng file bằng `oc apply -f app-mgr-rolebinding.yaml` hoặc dùng lệnh tạo binding dưới đây. Quyền đọc Secret và tạo workload đều nhạy cảm; thu hẹp role theo tác vụ thực tế.
+
+```text
+$ oc adm policy add-role-to-user <role> <user> -n <project>
+
+# For my example above, once I created the "app-mgr" role in the rbac-test-ns namespace I can run the following to create the roleBinding
+oc adm policy add-role-to-user app-mgr test -n rbac-test-ns
+```
+
+Dùng `who-can` để xem các danh tính có thể thực hiện một hành động:
+
+```text
+oc adm policy who-can {verb} {resource}
+
+# for example
+oc adm policy who-can create pods -n rbac-test-ns
+
+# below is the output (shortened) you can see my test user at the bottom
+resourceaccessreviewresponse.authorization.openshift.io/<unknown>
+
+Namespace: rbac-test-ns
+Verb:      create
+Resource:  pods
+
+Users:  system:admin
+        system:serviceaccount:kube-system:daemon-set-controller
+        system:serviceaccount:kube-system:job-controller
+        .......
+        system:serviceaccount:rbac-test-ns:deployer
+        test
+Groups: system:cluster-admins
+        system:masters
+```
+
+Kiểm tra cả quyền dự kiến và quyền không mong muốn; quyền hiệu lực có thể đến từ nhiều binding.
+
+## Audit trong OpenShift
+
+Audit policy quy định request nào được ghi và mức chi tiết. Log cần được bảo vệ, lưu giữ và chuyển tới hệ thống tập trung theo yêu cầu vận hành. Bài gốc mô tả các backend và tùy chọn cấu hình nói chung; trong OpenShift hãy dùng các audit profile và phương thức thu thập được [tài liệu phiên bản 4.12](https://docs.openshift.com/container-platform/4.12/security/audit-log-policy-config.html#audit-log-policy-config) hỗ trợ, thay vì giả định có thể tùy chỉnh mọi backend như Kubernetes tự quản lý.
+
+Một audit event có thể chứa `level`, `auditID`, `stage`, `requestURI`, `verb`, `user`, `impersonatedUser`, `sourceIPs`, `userAgent`, `objectRef`, `responseStatus`, request/response object, timestamp và annotation. Các trường tùy chọn và mức độ chi tiết phụ thuộc policy; `userAgent` do client cung cấp nên không đáng tin cậy. Annotation trong audit event khác với `metadata.annotations` của object.
+
+Ví dụ event từ nguồn:
+
+```text
+{"kind":"Event","apiVersion":"audit.k8s.io/v1","level":"Metadata","auditID":"ad209ce1-fec7-4130-8192-c4cc63f1d8cd","stage":"ResponseComplete","requestURI":"/api/v1/namespaces/openshift-kube-controller-manager/configmaps/cert-recovery-controller-lock?timeout=35s","verb":"update","user":{"username":"system:serviceaccount:openshift-kube-controller-manager:localhost-recovery-client","uid":"dd4997e3-d565-4e37-80f8-7fc122ccd785","groups":["system:serviceaccounts","system:serviceaccounts:openshift-kube-controller-manager","system:authenticated"]},"sourceIPs":["::1"],"userAgent":"cluster-kube-controller-manager-operator/v0.0.0 (linux/amd64) kubernetes/$Format","objectRef":{"resource":"configmaps","namespace":"openshift-kube-controller-manager","name":"cert-recovery-controller-lock","uid":"5c57190b-6993-425d-8101-8337e48c7548","apiVersion":"v1","resourceVersion":"574307"},"responseStatus":{"metadata":{},"code":200},"requestReceivedTimestamp":"2020-04-02T08:27:20.200962Z","stageTimestamp":"2020-04-02T08:27:20.206710Z","annotations":{"authorization.k8s.io/decision":"allow","authorization.k8s.io/reason":"RBAC: allowed by ClusterRoleBinding \"system:openshift:operator:kube-controller-manager-recovery\" of ClusterRole \"cluster-admin\" to ServiceAccount \"localhost-recovery-client/openshift-kube-controller-manager\""}}
+```
+
+### Xem log OpenShift API server
+
+Liệt kê log trên control plane:
+
+```text
+$ oc adm node-logs --role=master --path=openshift-apiserver/
+
+# Example output
+90days-ocp-72ptq-master-0 audit-2023-03-18T13-32-30.141.log
+90days-ocp-72ptq-master-0 audit-2023-03-20T18-52-05.290.log
+90days-ocp-72ptq-master-0 audit-2023-03-22T23-59-32.898.log
+90days-ocp-72ptq-master-0 audit-2023-03-25T05-18-17.982.log
+90days-ocp-72ptq-master-0 audit-2023-03-27T10-18-07.255.log
+90days-ocp-72ptq-master-0 audit-2023-03-29T15-39-12.983.log
+90days-ocp-72ptq-master-0 audit.log
+90days-ocp-72ptq-master-1 audit-2023-03-18T13-40-29.849.log
+90days-ocp-72ptq-master-1 audit-2023-03-20T18-48-37.329.log
+90days-ocp-72ptq-master-1 audit-2023-03-23T00-03-57.031.log
+90days-ocp-72ptq-master-1 audit-2023-03-25T05-14-28.573.log
+90days-ocp-72ptq-master-1 audit-2023-03-27T10-25-27.601.log
+90days-ocp-72ptq-master-1 audit-2023-03-29T15-34-14.462.log
+90days-ocp-72ptq-master-1 audit.log
+90days-ocp-72ptq-master-2 audit-2023-03-18T13-15-35.530.log
+90days-ocp-72ptq-master-2 audit-2023-03-20T18-22-40.880.log
+90days-ocp-72ptq-master-2 audit-2023-03-22T23-18-33.055.log
+90days-ocp-72ptq-master-2 audit-2023-03-25T04-18-56.637.log
+90days-ocp-72ptq-master-2 audit-2023-03-27T09-44-50.243.log
+90days-ocp-72ptq-master-2 audit-2023-03-29T14-39-01.789.log
+90days-ocp-72ptq-master-2 audit.log
+```
+
+Xem một file:
+
+```text
+$ oc adm node-logs <node_name> --path=openshift-apiserver/<log_name>
+
+# Example command
+$ oc adm node-logs 90days-ocp-72ptq-master-2 --path=openshift-apiserver/audit-2023-03-29T14-39-01.789.log
+```
+
+Output ví dụ:
+
+```text
+{"kind":"Event","apiVersion":"audit.k8s.io/v1","level":"Metadata","auditID":"5d08341a-8fa2-4fab-8e4a-4fb1c01d2d6e","stage":"ResponseStarted","requestURI":"/apis/template.openshift.io/v1/namespaces/openshift/templates?allowWatchBookmarks=true\u0026resourceVersion=9537849\u0026timeout=5m44s\u0026timeoutSeconds=344\u0026watch=true","verb":"watch","user":{"username":"system:serviceaccount:openshift-cluster-samples-operator:cluster-samples-operator","groups":["system:serviceaccounts","system:serviceaccounts:openshift-cluster-samples-operator","system:authenticated"],"extra":{"authentication.kubernetes.io/pod-name":["cluster-samples-operator-7f8d575897-s7566"],"authentication.kubernetes.io/pod-uid":["8a96caaf-1de9-4cef-915f-ace02c764e52"]}},"sourceIPs":["192.168.200.181","10.130.0.2"],"userAgent":"cluster-samples-operator/v0.0.0 (linux/amd64) kubernetes/$Format","objectRef":{"resource":"templates","namespace":"openshift","apiGroup":"template.openshift.io","apiVersion":"v1"},"responseStatus":{"metadata":{},"code":200},"requestReceivedTimestamp":"2023-03-27T09:44:50.239076Z","stageTimestamp":"2023-03-27T09:44:50.242747Z","annotations":{"authorization.k8s.io/decision":"allow","authorization.k8s.io/reason":"RBAC: allowed by RoleBinding \"shared-resource-viewers/openshift\" of Role \"shared-resource-viewer\" to Group \"system:authenticated\""}}
+{"kind":"Event","apiVersion":"audit.k8s.io/v1","level":"Metadata","auditID":"e65876d9-6fca-422c-93a9-110921648d1b","stage":"ResponseComplete","requestURI":"/metrics","verb":"get","user":{"username":"system:serviceaccount:openshift-monitoring:prometheus-k8s","groups":["system:authenticated"]},"sourceIPs":["10.129.2.13"],"userAgent":"Prometheus/2.39.1","responseStatus":{"metadata":{},"code":200},"requestReceivedTimestamp":"2023-03-27T09:44:51.044096Z","stageTimestamp":"2023-03-27T09:44:51.065007Z","annotations":{"authorization.k8s.io/decision":"allow","authorization.k8s.io/reason":"RBAC: allowed by ClusterRoleBinding \"prometheus-k8s\" of ClusterRole \"prometheus-k8s\" to ServiceAccount \"prometheus-k8s/openshift-monitoring\""}}
+```
+
+### Xem log OAuth API server
+
+Liệt kê và đọc log:
+
+```text
+oc adm node-logs --role=master --path=oauth-apiserver/
+
+# Example output
+90days-ocp-72ptq-master-0 audit-2023-03-22T20-22-19.424.log
+90days-ocp-72ptq-master-0 audit-2023-03-29T08-44-53.926.log
+90days-ocp-72ptq-master-0 audit.log
+90days-ocp-72ptq-master-1 audit-2023-03-22T20-34-32.796.log
+90days-ocp-72ptq-master-1 audit-2023-03-29T08-41-39.406.log
+90days-ocp-72ptq-master-1 audit.log
+90days-ocp-72ptq-master-2 audit-2023-03-22T20-08-20.762.log
+90days-ocp-72ptq-master-2 audit-2023-03-29T08-10-51.942.log
+90days-ocp-72ptq-master-2 audit.log
+```
+
+```text
+$ oc adm node-logs <node_name> --path=oauth-apiserver/<log_name>
+
+# Example command
+$ oc adm node-logs 90days-ocp-72ptq-master-2 --path=oauth-apiserver/audit-2023-03-29T08-10-51.942.log
+```
+
+Output ví dụ:
+
+```text
+{"kind":"Event","apiVersion":"audit.k8s.io/v1","level":"Metadata","auditID":"6472c130-436a-4454-9bf9-77b6066d8ce2","stage":"ResponseComplete","requestURI":"/apis/oauth.openshift.io/v1/oauthclients/console","verb":"get","user":{"username":"system:serviceaccount:openshift-console-operator:console-operator","groups":["system:serviceaccounts","system:serviceaccounts:openshift-console-operator","system:authenticated"],"extra":{"authentication.kubernetes.io/pod-name":["console-operator-7cc8457b5b-rpz7f"],"authentication.kubernetes.io/pod-uid":["4b73b593-9cde-4ae4-a8f7-00e7f7ee7902"]}},"sourceIPs":["192.168.200.181","10.129.0.2"],"userAgent":"console/v0.0.0 (linux/amd64) kubernetes/$Format","objectRef":{"resource":"oauthclients","name":"console","apiGroup":"oauth.openshift.io","apiVersion":"v1"},"responseStatus":{"metadata":{},"code":200},"requestReceivedTimestamp":"2023-03-22T23:35:00.970020Z","stageTimestamp":"2023-03-22T23:35:00.972703Z","annotations":{"authorization.k8s.io/decision":"allow","authorization.k8s.io/reason":"RBAC: allowed by ClusterRoleBinding \"console-operator\" of ClusterRole \"console-operator\" to ServiceAccount \"console-operator/openshift-console-operator\""}}
+{"kind":"Event","apiVersion":"audit.k8s.io/v1","level":"Metadata","auditID":"db3d3280-fcb9-4368-b7db-17b97bcb9826","stage":"ResponseComplete","requestURI":"/apis/oauth.openshift.io/v1/oauthclients/console","verb":"get","user":{"username":"system:serviceaccount:openshift-console-operator:console-operator","groups":["system:serviceaccounts","system:serviceaccounts:openshift-console-operator","system:authenticated"],"extra":{"authentication.kubernetes.io/pod-name":["console-operator-7cc8457b5b-rpz7f"],"authentication.kubernetes.io/pod-uid":["4b73b593-9cde-4ae4-a8f7-00e7f7ee7902"]}},"sourceIPs":["192.168.200.181","10.129.0.2"],"userAgent":"console/v0.0.0 (linux/amd64) kubernetes/$Format","objectRef":{"resource":"oauthclients","name":"console","apiGroup":"oauth.openshift.io","apiVersion":"v1"},"responseStatus":{"metadata":{},"code":200},"requestReceivedTimestamp":"2023-03-22T23:35:00.976516Z","stageTimestamp":"2023-03-22T23:35:00.980651Z","annotations":{"authorization.k8s.io/decision":"allow","authorization.k8s.io/reason":"RBAC: allowed by ClusterRoleBinding \"console-operator\" of ClusterRole \"console-operator\" to ServiceAccount \"console-operator/openshift-console-operator\""}}
+{"kind":"Event","apiVersion":"audit.k8s.io/v1","level":"Metadata","auditID":"b5a99a12-637a-4bb2-b733-1f3812ca76fe","stage":"ResponseComplete","requestURI":"/openapi/v2","verb":"get","user":{"username":"system:aggregator","groups":["system:authenticated"]},"sourceIPs":["10.128.0.2"],"responseStatus":{"metadata":{},"code":304},"requestReceivedTimestamp":"2023-03-22T23:35:21.077019Z","stageTimestamp":"2023-03-22T23:35:21.085460Z","annotations":{"authorization.k8s.io/decision":"allow","authorization.k8s.io/reason":"RBAC: allowed by ClusterRoleBinding \"cluster-status-binding\" of ClusterRole \"cluster-status\" to Group \"system:authenticated\""}}
+```
+
+### Xem log OAuth server
+
+```text
+oc adm node-logs --role=master --path=oauth-server/
+
+# Example output
+90days-ocp-72ptq-master-0 audit.log
+90days-ocp-72ptq-master-1 audit.log
+90days-ocp-72ptq-master-2 audit.log
+```
+
+```text
+$ oc adm node-logs <node_name> --path=oauth-server/<log_name>
+
+# Example command
+$ oc adm node-logs 90days-ocp-72ptq-master-2 --path=oauth-server/audit.log
+```
+
+Output ví dụ:
+
+```text
+{"kind":"Event","apiVersion":"audit.k8s.io/v1","level":"Metadata","auditID":"0ae79d4b-a44e-4f16-aadf-a600f42a63d0","stage":"RequestReceived","requestURI":"/","verb":"head","user":{"username":"system:anonymous","groups":["system:unauthenticated"]},"sourceIPs":["10.131.0.2"],"userAgent":"Go-http-client/1.1","requestReceivedTimestamp":"2023-03-30T14:13:04.446550Z","stageTimestamp":"2023-03-30T14:13:04.446550Z"}
+{"kind":"Event","apiVersion":"audit.k8s.io/v1","level":"Metadata","auditID":"0ae79d4b-a44e-4f16-aadf-a600f42a63d0","stage":"ResponseComplete","requestURI":"/","verb":"head","user":{"username":"system:anonymous","groups":["system:unauthenticated"]},"sourceIPs":["10.131.0.2"],"userAgent":"Go-http-client/1.1","responseStatus":{"metadata":{},"status":"Failure","message":"forbidden: User \"system:anonymous\" cannot head path \"/\"","reason":"Forbidden","details":{},"code":403},"requestReceivedTimestamp":"2023-03-30T14:13:04.446550Z","stageTimestamp":"2023-03-30T14:13:04.456751Z","annotations":{"authorization.k8s.io/decision":"forbid","authorization.k8s.io/reason":""}}
+{"kind":"Event","apiVersion":"audit.k8s.io/v1","level":"Metadata","auditID":"a151df17-578c-415f-a83e-64753a0d16dc","stage":"RequestReceived","requestURI":"/oauth/authorize?client_id=openshift-challenging-client\u0026code_challenge=L56_-VuTMU7qF36WuKxF6mnA2nj_oEEETPsAdQ-w24I\u0026code_challenge_method=S256\u0026redirect_uri=https%3A%2F%2Foauth-openshift.apps.90days-ocp.simon.local%2Foauth%2Ftoken%2Fimplicit\u0026response_type=code","verb":"get","user":{"username":"system:anonymous","groups":["system:unauthenticated"]},"sourceIPs":["10.131.0.2"],"userAgent":"Go-http-client/1.1","requestReceivedTimestamp":"2023-03-30T14:13:04.489643Z","stageTimestamp":"2023-03-30T14:13:04.489643Z"}
+```
+
+Có thể dùng [jq](https://stedolan.github.io/jq/manual/) để lọc theo user:
+
+```text
+$ oc adm node-logs 90days-ocp-72ptq-master-2 --path=openshift-apiserver/audit.log | jq 'select(.user.username == "test")'
+```
+
+Output ví dụ:
+
+```text
+{
+  "kind": "Event",
+  "apiVersion": "audit.k8s.io/v1",
+  "level": "Metadata",
+  "auditID": "97ce5c38-4e0c-447b-8e9f-a2c8c84ebc19",
+  "stage": "ResponseComplete",
+  "requestURI": "/apis/project.openshift.io/v1/projectrequests",
+  "verb": "list",
+  "user": {
+    "username": "test",
+    "groups": [
+      "system:authenticated:oauth",
+      "system:authenticated"
+    ],
+    "extra": {
+      "scopes.authorization.openshift.io": [
+        "user:full"
+      ]
+    }
+  },
+  "sourceIPs": [
+    "10.129.0.35",
+    "10.129.0.2"
+  ],
+  "objectRef": {
+    "resource": "projectrequests",
+    "apiGroup": "project.openshift.io",
+    "apiVersion": "v1"
+  },
+  "responseStatus": {
+    "metadata": {},
+    "status": "Success",
+    "code": 200
+  },
+  "requestReceivedTimestamp": "2023-03-30T14:42:37.237408Z",
+  "stageTimestamp": "2023-03-30T14:42:37.250606Z",
+  "annotations": {
+    "authorization.k8s.io/decision": "allow",
+    "authorization.k8s.io/reason": "RBAC: allowed by ClusterRoleBinding \"basic-users\" of ClusterRole \"basic-user\" to Group \"system:authenticated\""
+  }
+}
+{
+  "kind": "Event",
+  "apiVersion": "audit.k8s.io/v1",
+  "level": "Metadata",
+  "auditID": "5868d505-1c46-47ed-b0ab-d53d9878d495",
+  "stage": "ResponseStarted",
+  "requestURI": "/apis/project.openshift.io/v1/projects?cluster=local-cluster&watch=true",
+  "verb": "watch",
+  "user": {
+    "username": "test",
+    "groups": [
+      "system:authenticated:oauth",
+      "system:authenticated"
+    ],
+    "extra": {
+      "scopes.authorization.openshift.io": [
+        "user:full"
+      ]
+    }
+  },
+  "sourceIPs": [
+    "192.168.200.10",
+    "10.129.0.35",
+    "10.129.0.2"
+  ],
+  "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/110.0.0.0 Safari/537.36",
+  "objectRef": {
+    "resource": "projects",
+    "apiGroup": "project.openshift.io",
+    "apiVersion": "v1"
+  },
+  "responseStatus": {
+    "metadata": {},
+    "code": 101
+  },
+  "requestReceivedTimestamp": "2023-03-30T14:42:40.166647Z",
+  "stageTimestamp": "2023-03-30T14:42:40.170013Z",
+  "annotations": {
+    "authorization.k8s.io/decision": "allow",
+    "authorization.k8s.io/reason": "RBAC: allowed by ClusterRoleBinding \"basic-users\" of ClusterRole \"basic-user\" to Group \"system:authenticated\""
+  }
+}
+```
+
+Nguồn gợi ý chuyển log khỏi node tới hệ thống bên ngoài, ví dụ [VMware Aria Operations for Logs](https://veducate.co.uk/openshift-forward-logs-log-insight-cloud/). Thiết kế lưu giữ và bảo vệ log phù hợp với yêu cầu của tổ chức.
+
+## Tài liệu tham khảo
+
+- [Kubernetes authentication](https://kubernetes.io/docs/reference/access-authn-authz/authentication/)
+- [Kubernetes RBAC](https://kubernetes.io/docs/reference/access-authn-authz/rbac/)
+- [OpenShift LDAP identity provider](https://docs.openshift.com/container-platform/4.12/authentication/identity_providers/configuring-ldap-identity-provider.html)
+- [OpenShift RBAC](https://access.redhat.com/documentation/en-us/openshift_container_platform/4.12/html/authentication_and_authorization/using-rbac)
+- [Viewing audit logs](https://docs.openshift.com/container-platform/4.12/security/audit-log-view.html)
+- [Audit log policy](https://docs.openshift.com/container-platform/4.12/security/audit-log-policy-config.html#audit-log-policy-config)
+- [Monitoring cluster events and logs](https://docs.openshift.com/container-platform/4.12/security/container_security/security-monitoring.html)
+- [Authentication options](https://cloud.redhat.com/blog/multiple-ways-of-authentication-on-openshift-container-platform-ocp-part-2)
+- [Active Directory/LDAP example](https://examples.openshift.pub/cluster-configuration/authentication/activedirectory-ldap/)
+
+## Tóm tắt
+
+Chúng ta đã xem AAA, LDAP IdP, RBAC và cách đọc audit log. Phần thực hành là ví dụ năm 2023, chưa thay thế chiến lược quyền tối thiểu cho tổ chức. Tiếp theo là [Ngày 62](https://vntechies.dev/courses/90-ngay-devops-v2/ngay-62-compliance-va-quet-lo-hong-openshift).
+
+> Bài viết được chuyển ngữ từ [Day 61 — 90DaysOfDevOps 2023](https://github.com/MichaelCade/90DaysOfDevOps/blob/main/2023/day61.md), thuộc dự án 90DaysOfDevOps; ghi công Michael Cade và các cộng tác viên. Bản tiếng Việt có hiệu đính, bổ sung ghi chú và được chia sẻ theo giấy phép [Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International](https://creativecommons.org/licenses/by-nc-sa/4.0/). Các ảnh minh họa được lấy từ bài gốc.

@@ -1,0 +1,91 @@
+---
+title: 'Ngày 57 - Kiến trúc và cài đặt OpenShift'
+images: ['/static/images/ogps/90daysofdevopsv2d57.png']
+summary: 'Tìm hiểu RHCOS, kiến trúc OpenShift, Operator và các phương pháp cài đặt.'
+date: '2026-12-03'
+index: 57
+chapter: 'Tuần 9'
+---
+
+<TOCInline toc={props.toc} asDisclosure />
+
+## Kiến trúc Red Hat OpenShift
+
+Sau [Ngày 56](https://vntechies.dev/courses/90-ngay-devops-v2/ngay-56-tong-quan-red-hat-openshift), chúng ta tìm hiểu hệ điều hành, các thành phần nền tảng và cách cài đặt cluster. Bài gốc tham chiếu OpenShift 4.12; hãy đối chiếu tài liệu của phiên bản bạn dùng vì hỗ trợ và quy trình có thể thay đổi.
+
+## Hệ điều hành nền: Red Hat CoreOS
+
+Sau khi [mua lại CoreOS năm 2018](https://www.redhat.com/en/about/press-releases/red-hat-acquire-coreos-expanding-its-kubernetes-and-containers-leadership), Red Hat phát triển Red Hat CoreOS (RHCOS) làm hệ điều hành chuyên biệt cho OpenShift. Theo tài liệu phiên bản mà bài gốc sử dụng, control plane chạy RHCOS; worker có lựa chọn RHCOS hoặc RHEL tùy phương pháp và điều kiện hỗ trợ. RHCOS được quản lý như một phần của nền tảng thay vì như máy Linux thông dụng.
+
+RHCOS được thiết kế để giảm cấu hình trực tiếp trên từng máy; cấu hình được quản lý qua các đối tượng của cluster. Xem [đặc điểm RHCOS](https://docs.openshift.com/container-platform/4.12/architecture/architecture-rhcos.html#rhcos-key-features_architecture-rhcos) và [cách cấu hình](https://docs.openshift.com/container-platform/4.12/architecture/architecture-rhcos.html#rhcos-configured_architecture-rhcos).
+
+[Ignition](https://docs.openshift.com/container-platform/4.12/architecture/architecture-rhcos.html#rhcos-about-ignition_architecture-rhcos) chạy ở lần khởi động đầu để cấu hình máy, ví dụ thiết lập disk và cung cấp thông tin kết nối đến bootstrap. Cấu hình Ignition thường được tạo từ `install-config.yaml` bằng `openshift-install`; cách chuyển cấu hình tới máy và mã hóa phụ thuộc nền tảng. File bootstrap có thể chứa thông tin nhạy cảm như pull secret, vì vậy cần bảo vệ chúng.
+
+RHCOS bao gồm Ignition, container runtime CRI-O và kubelet để khởi chạy, theo dõi container. Nguồn lưu ý các bản OpenShift 3.x cũ dùng Docker.
+
+## Kiến trúc sản phẩm
+
+OpenShift xây dựng trên Kubernetes; bạn có thể xem lại [phần Kubernetes của series gốc](https://github.com/MichaelCade/90DaysOfDevOps/blob/main/2022.md#kubernetes) trước khi tiếp tục.
+
+![Kiến trúc sản phẩm OpenShift](/static/images/90-ngay-devops-v2/day57-1.png)
+
+Trên nền Kubernetes, OpenShift bổ sung các thành phần phục vụ cài đặt và quản lý vòng đời, Operator, registry, mạng, xác thực, logging, monitoring và routing. Tùy sản phẩm và cấu hình, cluster có thể chạy trên cloud hoặc hạ tầng tại chỗ. Người dùng tương tác qua web console, API hoặc [CLI `oc`](https://docs.openshift.com/container-platform/4.12/cli_reference/openshift_cli/getting-started-cli.html), bao gồm các khả năng Kubernetes và lệnh riêng của OpenShift.
+
+![Vòng đời OpenShift Container Platform](/static/images/90-ngay-devops-v2/day57-2.png)
+
+Xem thêm [kiến trúc control plane](https://docs.openshift.com/container-platform/4.12/architecture/control-plane.html).
+
+### Operator là gì?
+
+Operator là phần mềm tích hợp với API Kubernetes để tự động hóa các tác vụ vòng đời ứng dụng như cài đặt, cấu hình, cập nhật, sao lưu hoặc khôi phục. Operator có thể cung cấp một đối tượng và các tùy chọn phù hợp với ứng dụng thay vì yêu cầu người dùng trực tiếp quản lý từng tài nguyên cơ bản. Xem [giới thiệu Operator](https://operatorhub.io/what-is-an-operator).
+
+## Các phương pháp cài đặt
+
+OpenShift Container Platform hỗ trợ cài trên hạ tầng do installer cấp phát hoặc hạ tầng do người dùng chuẩn bị. Bài gốc giới thiệu installer-provisioned infrastructure (IPI), user-provisioned infrastructure (UPI) và phương pháp agent-based/Assisted Installer.
+
+`openshift-install` tạo các asset cần thiết, bao gồm Ignition cho bootstrap, control plane và worker; công cụ cũng theo dõi quá trình cài đặt và hỗ trợ thu thập log khi có lỗi. Hãy kiểm tra nền tảng và phiên bản CLI được hỗ trợ trong tài liệu tương ứng.
+
+File `install-config.yaml` mô tả tên cluster, base domain, pull secret, SSH key, thông tin hạ tầng và tùy chọn workload như loại máy cho control plane và worker. Các manifest bổ sung có thể được dùng để tùy chỉnh quá trình bootstrap và tích hợp hạ tầng.
+
+![Các mục tiêu và dependency cài đặt](/static/images/90-ngay-devops-v2/day57-3.png)
+
+### Installer-provisioned infrastructure (IPI)
+
+Với IPI, installer cấp phát hạ tầng bên dưới theo nền tảng được hỗ trợ. Wizard có thể hỏi các giá trị cần thiết; cấu hình cũng cho phép tùy chỉnh như số máy, loại instance và CIDR mạng service. Trên những nền tảng hỗ trợ, cluster có thể tiếp tục quản lý một số tài nguyên hạ tầng, chẳng hạn tạo thêm worker khi scale.
+
+### User-provisioned infrastructure (UPI)
+
+Với UPI, người dùng chuẩn bị và quản lý hạ tầng. Installer vẫn tạo các asset, nhưng bạn chịu trách nhiệm cấp phát node và đưa cấu hình Ignition tới chúng, cùng các thành phần cần thiết như load balancer, DNS, subnet và storage. Nguồn mô tả lựa chọn RHEL worker trong một số cấu hình; hãy kiểm tra hỗ trợ của phiên bản và nền tảng cụ thể.
+
+### Assisted Installer
+
+Assisted Installer hỗ trợ quá trình cài đặt trên hạ tầng do người dùng chuẩn bị bằng image khởi động và các asset được host. Cách thực hiện khác quy trình bootstrap truyền thống; xem [tài liệu OpenShift 4.12](https://docs.openshift.com/container-platform/4.12/installing/installing_on_prem_assisted/installing-on-prem-assisted.html).
+
+## Quá trình bootstrap
+
+Trong quy trình bootstrap được mô tả ở bài gốc, một máy tạm thời hỗ trợ tạo control plane và được loại bỏ sau khi không còn cần thiết. Với UPI, một số bước cấp phát hoặc loại bỏ cần được người dùng thực hiện.
+
+![Bootstrap, control plane và compute](/static/images/90-ngay-devops-v2/day57-4.png)
+
+Trình tự khái quát:
+
+1. Bootstrap khởi động và cung cấp tài nguyên để control plane boot.
+2. Bootstrap chạy etcd một node và control plane Kubernetes tạm thời.
+3. Các node control plane lấy cấu hình và hoàn tất khởi động.
+4. Control plane tạm thời lên lịch control plane chính thức.
+5. Cluster Version Operator cài etcd Operator, sau đó etcd được mở rộng tới các node control plane.
+6. Control plane tạm dừng và chuyển quyền điều khiển cho control plane chính thức.
+7. Bootstrap đưa các thành phần OpenShift cần thiết vào control plane chính thức.
+8. Máy bootstrap được dừng hoặc loại bỏ theo phương pháp cài đặt.
+9. Control plane thiết lập compute node.
+10. Các Operator cài các dịch vụ bổ sung; cluster tiếp tục tải và cấu hình các thành phần vận hành còn lại.
+
+## Tài liệu tham khảo
+
+- [Thuật ngữ kiến trúc OpenShift Container Platform](https://docs.openshift.com/container-platform/4.12/architecture/index.html#openshift-architecture-common-terms_architecture-overview)
+
+## Tóm tắt
+
+Chúng ta đã xem RHCOS, kiến trúc OpenShift, Operator và các phương pháp IPI, UPI, Assisted Installer. Tiếp theo là [Ngày 58](https://vntechies.dev/courses/90-ngay-devops-v2/ngay-58-cai-dat-openshift-tren-vsphere), với ví dụ cài đặt trên VMware vSphere.
+
+> Bài viết được chuyển ngữ từ [Day 57 — 90DaysOfDevOps 2023](https://github.com/MichaelCade/90DaysOfDevOps/blob/main/2023/day57.md), thuộc dự án 90DaysOfDevOps; ghi công Michael Cade và các cộng tác viên. Bản tiếng Việt có hiệu đính, bổ sung ghi chú và được chia sẻ theo giấy phép [Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International](https://creativecommons.org/licenses/by-nc-sa/4.0/). Các ảnh minh họa được lấy từ bài gốc.

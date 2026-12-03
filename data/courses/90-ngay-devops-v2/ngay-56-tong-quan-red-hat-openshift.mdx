@@ -1,0 +1,67 @@
+---
+title: 'Ngày 56 - Tổng quan Red Hat OpenShift'
+images: ['/static/images/ogps/90daysofdevopsv2d56.png']
+summary: 'Tìm hiểu nền tảng Kubernetes doanh nghiệp và các lựa chọn triển khai OpenShift.'
+date: '2026-12-03'
+index: 56
+chapter: 'Tuần 8'
+---
+
+<TOCInline toc={props.toc} asDisclosure />
+
+## Vì sao chọn nền tảng Kubernetes doanh nghiệp?
+
+Sau phần AWS ở [Ngày 55](https://vntechies.dev/courses/90-ngay-devops-v2/ngay-55-aws-codepipeline), chúng ta bắt đầu với Red Hat OpenShift. Trong series gốc, Michael đã [giới thiệu Kubernetes](https://github.com/MichaelCade/90DaysOfDevOps/blob/main/2022.md#kubernetes), từ cài đặt cơ bản đến các thành phần dùng để triển khai container.
+
+Bên cạnh Kubernetes mã nguồn mở tự quản lý, các nền tảng doanh nghiệp có thể bổ sung công cụ bảo mật, audit, logging, quản lý vòng đời, đa cluster, storage và networking. Các khả năng và trách nhiệm cụ thể phụ thuộc sản phẩm, phiên bản và cách triển khai. Một số lựa chọn được nguồn nêu gồm OpenShift, Google Anthos, Amazon EKS, Azure Kubernetes Service và VMware Tanzu.
+
+Bài gốc cũng tham khảo câu trả lời của ChatGPT năm 2023 về các lợi ích có thể có của OpenShift: tự động hóa, công nghệ mã nguồn mở, CI/CD, khả năng mở rộng và tối ưu chi phí. Đây là các mục tiêu cần đánh giá theo workload và cấu hình; không có nền tảng nào tự đảm bảo không downtime, luôn cập nhật hoặc tiết kiệm chi phí.
+
+## OpenShift mang lại những gì?
+
+Red Hat xây dựng OpenShift trên Kubernetes và duy trì các thành phần mã nguồn mở trong [OKD](https://www.okd.io/). Nền tảng hướng tới phát triển ứng dụng, multi-tenancy, bảo mật, quản lý vòng đời và vận hành.
+
+Các khả năng được nguồn giới thiệu gồm:
+
+- Container image và runtime.
+- Truy cập các dịch vụ như database, messaging và storage qua [Red Hat Ecosystem Catalog](https://catalog.redhat.com/).
+- Triển khai ứng dụng riêng; giao diện web, CLI và API.
+- Monitoring, logging, bảo mật và cô lập tài nguyên.
+- Pipeline build, triển khai và CI/CD.
+
+Xem thêm [datasheet](https://www.redhat.com/en/resources/openshift-container-platform-datasheet) và [trang Red Hat Developers](https://developers.redhat.com/products/openshift/overview).
+
+![Tổng quan OpenShift](/static/images/90-ngay-devops-v2/Day56-OpenShift-container-platform-datasheet.png)
+
+## Triển khai OpenShift ở đâu?
+
+Bài gốc năm 2023 liệt kê các lựa chọn dịch vụ được quản lý và tự quản lý. Danh sách hỗ trợ, phiên bản và điều kiện thương mại có thể thay đổi; hãy kiểm tra tài liệu Red Hat trước khi lựa chọn.
+
+### Dịch vụ được quản lý
+
+- [Red Hat OpenShift Service on AWS (ROSA)](https://www.redhat.com/en/technologies/cloud-computing/openshift/aws), thanh toán qua AWS.
+- [Azure Red Hat OpenShift](https://www.redhat.com/en/technologies/cloud-computing/openshift/azure), thanh toán qua Microsoft.
+- [OpenShift on IBM Cloud](https://www.redhat.com/en/technologies/cloud-computing/openshift/ibm), thanh toán qua IBM.
+- [OpenShift Dedicated](https://www.redhat.com/en/resources/openshift-dedicated-datasheet), cluster dành riêng cho một khách hàng trên AWS hoặc GCP theo mô tả nguồn.
+
+Nguồn mô tả ROSA là dịch vụ trên AWS do Red Hat và AWS cùng quản lý, hỗ trợ; OpenShift Dedicated là dịch vụ do Red Hat quản lý trong virtual private cloud trên AWS hoặc GCP. Phạm vi hỗ trợ và thanh toán cần đối chiếu hợp đồng và tài liệu hiện hành.
+
+### Tự quản lý
+
+Nguồn liệt kê AWS, GCP, Azure, Azure Stack Hub, Red Hat OpenStack Platform 16.1/16.2, IBM Cloud VPC, Nutanix, Red Hat Virtualization, VMware vSphere, VMware Cloud on AWS, Alibaba Cloud, bare metal, IBM Z/LinuxONE và IBM Power. Không nên coi danh sách năm 2023 là ma trận hỗ trợ hiện tại.
+
+## Dùng thử
+
+Nguồn giới thiệu Developer Sandbox được host sẵn, dịch vụ managed cần tài khoản AWS/GCP và lựa chọn tự triển khai. Thời hạn dùng thử được nêu là 30 hoặc 60 ngày trong bài gốc; hãy xem [trang dùng thử OpenShift](https://www.redhat.com/en/technologies/cloud-computing/openshift/try-it) để biết điều kiện hiện hành. Bạn cần tài khoản Red Hat để truy cập các lựa chọn phù hợp.
+
+## Tài liệu tham khảo
+
+- [OKD](https://www.okd.io/)
+- [Red Hat OpenShift](https://www.redhat.com/en/technologies/cloud-computing/openshift)
+- [Red Hat Hybrid Cloud Learning Hub](https://cloud.redhat.com/learn)
+
+## Tóm tắt
+
+Chúng ta đã xem lý do cân nhắc nền tảng Kubernetes doanh nghiệp, các khả năng OpenShift và những lựa chọn triển khai. Tiếp theo là [Ngày 57](https://vntechies.dev/courses/90-ngay-devops-v2/ngay-57-kien-truc-va-cai-dat-openshift), trước khi thực hành triển khai ở ngày 58.
+
+> Bài viết được chuyển ngữ từ [Day 56 — 90DaysOfDevOps 2023](https://github.com/MichaelCade/90DaysOfDevOps/blob/main/2023/day56.md), thuộc dự án 90DaysOfDevOps; ghi công Michael Cade và các cộng tác viên. Bản tiếng Việt có hiệu đính, bổ sung ghi chú và được chia sẻ theo giấy phép [Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International](https://creativecommons.org/licenses/by-nc-sa/4.0/). Ảnh minh họa được lấy từ bài gốc.

@@ -1,0 +1,42 @@
+---
+title: 'Ngày 70 - Serverless là gì?'
+images: ['/static/images/ogps/90daysofdevopsv2d70.png']
+summary: 'Tìm hiểu serverless, kiến trúc hướng sự kiện và các đánh đổi khi áp dụng.'
+date: '2026-12-03'
+index: 70
+chapter: 'Tuần 10'
+---
+
+<TOCInline toc={props.toc} asDisclosure />
+
+## Serverless là gì?
+
+Sau phần database kết thúc ở [Ngày 69](https://vntechies.dev/courses/90-ngay-devops-v2/ngay-69-monitoring-va-troubleshooting-database), chúng ta bắt đầu tìm hiểu serverless. Tác giả phần này, [Kristi Perreault](https://aws.amazon.com/developer/community/heroes/kristi-perreault/), chia sẻ kinh nghiệm xây dựng ứng dụng serverless trong doanh nghiệp. Các ví dụ chủ yếu dùng AWS, nhưng nhiều cloud provider có dịch vụ tương đương.
+
+Theo [định nghĩa serverless của AWS](https://aws.amazon.com/serverless/) được tác giả tham khảo, những đặc điểm thường được nhấn mạnh gồm kiến trúc hướng sự kiện, khả năng tự điều chỉnh tài nguyên và mô hình tính phí theo mức sử dụng.
+
+## Hướng sự kiện
+
+Trong [event-driven architecture](https://aws.amazon.com/event-driven-architecture/), ứng dụng phản ứng với sự kiện: khi một việc xảy ra, hệ thống kích hoạt xử lý phù hợp. Chúng ta thiết kế luồng sự kiện và cách các thành phần phối hợp, thay vì chỉ bắt đầu từ một server chạy liên tục.
+
+## Tự điều chỉnh tài nguyên
+
+Tên gọi serverless không có nghĩa là không có server. Nhà cung cấp quản lý phần lớn hạ tầng bên dưới và điều chỉnh tài nguyên theo nhu cầu; người phát triển vẫn cần cấu hình dịch vụ, quyền, giới hạn và các thành phần ứng dụng. Mức tự động hóa và khả năng scale phụ thuộc dịch vụ và cấu hình.
+
+## Chi phí theo sử dụng
+
+Nhiều dịch vụ serverless tính phí theo request, thời gian chạy, dung lượng hoặc các đơn vị sử dụng khác. Điều này có thể giảm nhu cầu trả trước cho tài nguyên dự phòng, nhưng không bảo đảm chi phí luôn thấp hơn: giá, lưu lượng, mức tối thiểu và dịch vụ liên quan cần được tính cho workload cụ thể.
+
+## Serverless-first và các đánh đổi
+
+Tác giả đề xuất cách tiếp cận [serverless-first](https://www.liberty-it.co.uk/stories/articles/tomorrow-talks-how-build-serverless-first-developer-experience): trước tiên cân nhắc serverless, sau đó chọn phương án khác nếu phù hợp hơn. Container, database quan hệ hoặc compute dành riêng vẫn có thể là lựa chọn tốt tùy nhu cầu.
+
+Thời gian, kinh nghiệm của nhóm, giới hạn dịch vụ và chi phí chuyển đổi đều quan trọng. Serverless có thể đòi hỏi thay đổi cách thiết kế và học thêm công cụ, nên hãy đánh giá theo bối cảnh thay vì mặc định áp dụng cho mọi hệ thống.
+
+Tác giả chia sẻ thêm về [hành trình serverless](https://youtu.be/ciCz8dnDuEs), [serverless trong doanh nghiệp](https://syntax.fm/show/484/supper-club-70-000-serverless-functions-with-kristi-perreault-of-liberty-mutual) và [triển khai trong môi trường doanh nghiệp](https://www.youtube.com/watch?v=ctdviJ2Ewio). Bài cũng được đăng trên [Medium](https://kristiperreault.medium.com/what-is-serverless-1b46a5ffa7b3) và [Dev.to](https://dev.to/aws-heroes/what-is-serverless-4d4p).
+
+## Tóm tắt
+
+Chúng ta đã xem serverless, event-driven, tự động scale và những đánh đổi cần cân nhắc. Tiếp theo là [Ngày 71](https://vntechies.dev/courses/90-ngay-devops-v2/ngay-71-serverless-compute) về compute.
+
+> Bài viết được chuyển ngữ từ [Day 70 — 90DaysOfDevOps 2023](https://github.com/MichaelCade/90DaysOfDevOps/blob/main/2023/day70.md), của Kristi Perreault và dự án 90DaysOfDevOps; ghi công Michael Cade và các cộng tác viên. Bản tiếng Việt có hiệu đính, bổ sung ghi chú và được chia sẻ theo giấy phép [Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International](https://creativecommons.org/licenses/by-nc-sa/4.0/).

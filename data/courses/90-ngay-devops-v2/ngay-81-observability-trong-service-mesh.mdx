@@ -1,0 +1,167 @@
+---
+title: 'Ngày 81 - Observability trong service mesh'
+images: ['/static/images/ogps/90daysofdevopsv2d81.png']
+summary: 'Khám phá metrics, tracing và đồ thị traffic Istio với các addon mẫu.'
+date: '2026-12-03'
+index: 81
+chapter: 'Tuần 12'
+---
+
+<TOCInline toc={props.toc} asDisclosure />
+
+## Quan sát service mesh
+
+Sau [Ngày 80](https://vntechies.dev/courses/90-ngay-devops-v2/ngay-80-quan-ly-luu-luong-istio), chúng ta quan sát hiệu năng và luồng request bằng telemetry từ control plane, data plane và các service. Những dữ liệu hữu ích gồm latency, errors, traffic, saturation, distributed trace và access log.
+
+Lab nguồn dùng các addon mẫu Prometheus, Grafana, Jaeger và Kiali của Istio 1.16.1. Đây là cấu hình thử nghiệm năm 2023, không mặc nhiên phù hợp production; xác minh phiên bản, bảo mật, lưu trữ và giới hạn khi triển khai thực tế.
+
+## Cài addon mẫu
+
+```text
+cd istio-1.16.1
+```
+
+```text
+kubectl apply -f samples/addons
+```
+
+```text
+kubectl get pods -n istio-system
+```
+
+```text
+NAME                                    READY   STATUS    RESTARTS   AGE
+istio-egressgateway-7475c75b68-mpxf7    1/1     Running   0          5d15h
+istiod-885df7bc9-f9k7c                  1/1     Running   0          5d15h
+istio-ingressgateway-6688c7f65d-szxf9   1/1     Running   0          5d15h
+jaeger-54b7b57547-vsnhl                 1/1     Running   0          34s
+prometheus-7b8b9dd44c-kd77d             2/2     Running   0          32s
+grafana-b854c6c8-fhjlh                  1/1     Running   0          35s
+kiali-5ff88f8595-fnk8t                  1/1     Running   0          33s
+```
+
+## Prometheus
+
+Kiểm tra service:
+
+```text
+kubectl get svc prometheus -n istio-system
+```
+
+```text
+NAME         TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)    AGE
+prometheus   ClusterIP   10.43.234.212   <none>        9090/TCP   25h
+```
+
+Tạo request tới Bookinfo và mở dashboard:
+
+```text
+curl "http://bookinfo.io/productpage"
+```
+
+```text
+istioctl dashboard prometheus
+```
+
+Nhập metric sau trong giao diện Prometheus:
+
+```text
+istio_requests_total
+```
+
+![Metric trong Prometheus](/static/images/90-ngay-devops-v2/Day81-1.png)
+
+Đây là counter theo các label được cấu hình; dùng truy vấn rate và bộ lọc phù hợp khi phân tích lưu lượng theo thời gian. Nhấn Ctrl+C để dừng lệnh dashboard.
+
+## Grafana
+
+Kiểm tra service và mở Grafana:
+
+```text
+kubectl get svc -n istio-system
+```
+
+```text
+NAME                   TYPE           CLUSTER-IP      EXTERNAL-IP    PORT(S)                                                                      AGE
+istiod                 ClusterIP      10.43.249.242   <none>         15010/TCP,15012/TCP,443/TCP,15014/TCP                                        7d
+istio-egressgateway    ClusterIP      10.43.75.47     <none>         80/TCP,443/TCP                                                               7d
+istio-ingressgateway   LoadBalancer   10.43.51.40     [HAHA.NO.NICE.TRY]   15021:31000/TCP,80:32697/TCP,443:30834/TCP,31400:30953/TCP,15443:30733/TCP   7d
+grafana                ClusterIP      10.43.115.239   <none>         3000/TCP                                                                     32h
+tracing                ClusterIP      10.43.237.214   <none>         80/TCP,16685/TCP                                                             32h
+zipkin                 ClusterIP      10.43.241.104   <none>         9411/TCP                                                                     32h
+jaeger-collector       ClusterIP      10.43.43.212    <none>         14268/TCP,14250/TCP,9411/TCP                                                 32h
+kiali                  ClusterIP      10.43.51.161    <none>         20001/TCP,9090/TCP                                                           32h
+prometheus             ClusterIP      10.43.234.212   <none>         9090/TCP                                                                     32h
+```
+
+```text
+istioctl dashboard grafana
+```
+
+Chọn thư mục Istio và Mesh Dashboard:
+
+![Danh sách dashboard](/static/images/90-ngay-devops-v2/Day81-2.png)
+
+Tạo request trong terminal khác:
+
+```text
+for i in $(seq 1 100); do curl -s -o /dev/null "http://bookinfo.io/productpage"; done
+```
+
+![Mesh dashboard](/static/images/90-ngay-devops-v2/Day81-3.png)
+
+Tạo thêm request và xem Service Dashboard:
+
+```text
+for i in $(seq 1 300); do curl -s -o /dev/null "http://bookinfo.io/productpage"; done
+```
+
+![Service dashboard](/static/images/90-ngay-devops-v2/Day81-4.png)
+
+Chỉ tạo tải trên môi trường được phép. Dừng dashboard bằng Ctrl+C khi hoàn tất.
+
+## Jaeger
+
+Jaeger cho phép xem trace gồm nhiều span của một request:
+
+```text
+istioctl dashboard jaeger
+```
+
+```text
+for i in $(seq 1 300); do curl -s -o /dev/null "http://bookinfo.io/productpage"; done
+```
+
+Chọn service trong giao diện để xem trace và các span tương ứng:
+
+![Trace trong Jaeger](/static/images/90-ngay-devops-v2/Day81-5.png)
+
+![Span trong trace](/static/images/90-ngay-devops-v2/Day81-6.png)
+
+Sampling và propagation ảnh hưởng tới trace quan sát được; thiếu một trace không tự chứng minh không có request.
+
+## Kiali
+
+Kiali cung cấp đồ thị giao tiếp service:
+
+```text
+istioctl dashboard kiali
+```
+
+Chọn Graph, namespace lab và các tùy chọn hiển thị traffic/security. Tạo request:
+
+```text
+for i in $(seq 1 300); do curl -s -o /dev/null "http://bookinfo.io/productpage"; done
+```
+
+![Đồ thị Kiali](/static/images/90-ngay-devops-v2/Day81-7.png)
+
+![Hoạt ảnh Kiali](/static/images/90-ngay-devops-v2/Day81-8.gif)
+
+Xem thêm [video của tác giả](https://www.youtube.com/watch?v=vhV8nHgytNM). Biểu tượng bảo mật là tín hiệu trong giao diện; để kết luận chính sách mã hóa hoạt động như mong muốn, kiểm tra cấu hình và telemetry cụ thể.
+
+## Tóm tắt
+
+Chúng ta đã xem metrics, dashboard, trace và đồ thị traffic trong mesh. Tìm hiểu thêm tại [70 Days of Service Mesh](https://github.com/distributethe6ix/70DaysOfServiceMesh). Tiếp theo là [Ngày 82](https://vntechies.dev/courses/90-ngay-devops-v2/ngay-82-bao-mat-microservices-istio).
+
+> Bài viết được chuyển ngữ từ [Day 81 — 90DaysOfDevOps 2023](https://github.com/MichaelCade/90DaysOfDevOps/blob/main/2023/day81.md), thuộc dự án 90DaysOfDevOps; ghi công Michael Cade và các cộng tác viên. Bản tiếng Việt có hiệu đính, bổ sung ghi chú và được chia sẻ theo giấy phép [Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International](https://creativecommons.org/licenses/by-nc-sa/4.0/). Các ảnh minh họa được lấy từ bài gốc.
