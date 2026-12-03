@@ -1,244 +1,429 @@
-import SocialIcon from '@/components/social-icons'
 import Image from '@/components/Image'
-import Link from 'next/link'
+import Link from '@/components/Link'
+import { Terminal } from '@/components/Terminal'
+import { FaEnvelope, FaFacebookF, FaGithub, FaGlobe, FaLinkedinIn, FaTwitter } from 'react-icons/fa'
+import {
+  normalizeCertifications,
+  parseTestimonial,
+  profileStats,
+  technicalCertCount,
+} from '@/lib/author-profile.mjs'
 
-export default function AuthorLayout({ children, frontMatter, authorPosts = [], totalPostsCount }) {
+const SOCIALS = [
+  { key: 'linkedin', label: 'LinkedIn', Icon: FaLinkedinIn },
+  { key: 'github', label: 'GitHub', Icon: FaGithub },
+  { key: 'facebook', label: 'Facebook', Icon: FaFacebookF },
+  { key: 'twitter', label: 'X / Twitter', Icon: FaTwitter },
+  { key: 'website', label: 'Website', Icon: FaGlobe },
+]
+
+// Long lists fold after this many, so a 22-item list stays scannable. A fold that would
+// hide only one or two is not worth the click, so those lists show in full.
+const VISIBLE_CERTS = 8
+
+// Tile colour follows the level: teaching credentials and Professional/Expert exams in
+// the accent, specialties in the info hue, everything else neutral.
+const tileClass = (cert) => {
+  if (cert.rank <= 1) return 'border-brand/50 bg-brand/10 text-brand-strong'
+  if (cert.rank === 2) return 'border-info/50 text-info-soft'
+  return 'border-line-strong text-fg-subtle'
+}
+
+// avatarCrop ({ x, y, size }, fractions of a square photo) frames a small face in a wide
+// shot. The OG card script applies the same crop, so page and card show the same framing.
+const cropStyle = ({ x, y, size }) => ({
+  width: `${100 / size}%`,
+  height: 'auto',
+  left: `${(-x / size) * 100}%`,
+  top: `${(-y / size) * 100}%`,
+})
+
+const formatDate = (date) =>
+  date
+    ? new Date(date).toLocaleDateString('vi-VN', {
+        day: '2-digit',
+        month: '2-digit',
+        year: 'numeric',
+      })
+    : ''
+
+function ProfileSection({ id, label, meta, children }) {
+  return (
+    <section
+      id={id}
+      aria-labelledby={`${id}-heading`}
+      className="grid gap-5 border-t border-line py-10 sm:py-12 lg:grid-cols-[13rem,minmax(0,1fr)] lg:gap-10"
+    >
+      <div>
+        <h2 id={`${id}-heading`} className="page-eyebrow mb-0">
+          {label}
+        </h2>
+        {meta && <p className="mt-2 text-sm text-fg-subtle">{meta}</p>}
+      </div>
+      <div className="min-w-0">{children}</div>
+    </section>
+  )
+}
+
+function CertificationItem({ cert }) {
+  return (
+    <li className="flex items-start gap-3 border border-line bg-surface p-3.5">
+      <span
+        className={`flex h-11 w-11 shrink-0 items-center justify-center border text-[0.625rem] font-bold tracking-wide ${tileClass(
+          cert
+        )}`}
+        aria-hidden="true"
+      >
+        {cert.tile}
+      </span>
+      <div className="min-w-0 flex-1">
+        <p className="text-sm font-bold leading-snug text-fg">{cert.name}</p>
+        <p className="mt-1 text-xs text-fg-subtle">
+          {[cert.issuer, cert.level].filter(Boolean).join(' · ')}
+        </p>
+        {cert.proof && (
+          <a
+            href={cert.proof}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="action-link mt-1.5 text-xs"
+          >
+            Xem chứng nhận ↗<span className="sr-only">: {cert.name}</span>
+          </a>
+        )}
+      </div>
+    </li>
+  )
+}
+
+export default function AuthorLayout({
+  children,
+  frontMatter,
+  authorPosts = [],
+  totalPostsCount = 0,
+  hasBody = true,
+  ogImage = null,
+  courses = [],
+}) {
   const {
     name,
-    avatar,
+    avatar = '/static/images/authors/anhcloud.jpeg',
+    avatarCrop,
     occupation,
     company,
     email,
-    twitter,
-    linkedin,
-    facebook,
-    github,
-    website,
-    expertise = [],
-    experience,
-    location,
     startYear,
     studentCount,
-    successRate,
+    highlights = [],
+    certifications: rawCertifications = [],
     testimonials = [],
     isMentor,
+    slug,
   } = frontMatter
 
+  const certifications = normalizeCertifications(rawCertifications)
+  const certCount = technicalCertCount(certifications)
+  const stats = profileStats({
+    startYear,
+    studentCount,
+    certifications,
+    postCount: totalPostsCount,
+  })
+  const quotes = (testimonials || []).map(parseTestimonial).filter((t) => t.quote)
+  const socials = SOCIALS.filter((s) => frontMatter[s.key])
+  const linkedin = frontMatter.linkedin
+  const photoName = avatar.split('/').pop()
+  const foldAt = certifications.length > VISIBLE_CERTS + 2 ? VISIBLE_CERTS : certifications.length
+  const visibleCerts = certifications.slice(0, foldAt)
+  const foldedCerts = certifications.slice(foldAt)
+
   return (
-    <div className="container mx-auto px-4 py-12">
-      {/* Hero Section - Visit Card Header */}
-      <div className="mx-auto max-w-4xl">
-        <div className="overflow-hidden rounded-2xl bg-white shadow-xl dark:bg-[#181c2a]">
-          {/* Header with gradient background */}
-          <div className="bg-gradient-to-r from-gray-700 to-gray-900 px-8 py-12 text-white dark:from-[#232946] dark:to-[#181c2a]">
-            <div className="flex flex-col items-center gap-8 md:flex-row">
-              {/* Avatar */}
-              <div className="relative">
-                <div className="h-32 w-32 overflow-hidden rounded-full border-4 border-white shadow-lg md:h-40 md:w-40">
-                  <Image
-                    src={avatar}
-                    alt={name}
-                    width={160}
-                    height={160}
-                    className="h-full w-full object-cover"
-                  />
-                </div>
-                <div className="absolute -bottom-2 -right-2 flex h-8 w-8 items-center justify-center rounded-full border-4 border-white bg-green-500">
-                  <span className="text-xs font-bold text-white">✓</span>
-                </div>
-              </div>
+    <div className="mx-auto max-w-6xl px-4 sm:px-6">
+      <nav
+        aria-label="Breadcrumb"
+        className="flex flex-wrap items-center gap-2 py-5 text-xs text-fg-muted"
+      >
+        <Link href="/about" className="hover:text-brand-strong">
+          Đội ngũ
+        </Link>
+        <span aria-hidden="true">/</span>
+        <span>{isMentor ? 'Mentor' : 'Tác giả'}</span>
+        <span aria-hidden="true">/</span>
+        <span className="text-fg" aria-current="page">
+          {name}
+        </span>
+      </nav>
 
-              {/* Basic Info */}
-              <div className="flex-1 text-center md:text-left">
-                <h1 className="mb-2 text-3xl font-bold md:text-4xl">{name}</h1>
-                <p className="mb-2 text-xl text-gray-100">{occupation}</p>
-                {company && <p className="mb-4 text-lg text-gray-200">@ {company}</p>}
-
-                {/* Social Icons */}
-                <div className="mb-4 flex justify-center gap-3 md:justify-start">
-                  {website && (
-                    <span className="rounded-full bg-gray-200 p-1 dark:bg-transparent">
-                      <SocialIcon kind="website" href={website} size={6} />
-                    </span>
-                  )}
-                  {facebook && (
-                    <span className="rounded-full bg-gray-200 p-1 dark:bg-transparent">
-                      <SocialIcon kind="facebook" href={facebook} size={6} />
-                    </span>
-                  )}
-                  {linkedin && (
-                    <span className="rounded-full bg-gray-200 p-1 dark:bg-transparent">
-                      <SocialIcon kind="linkedin" href={linkedin} size={6} />
-                    </span>
-                  )}
-                  {twitter && (
-                    <span className="rounded-full bg-gray-200 p-1 dark:bg-transparent">
-                      <SocialIcon kind="twitter" href={twitter} size={6} />
-                    </span>
-                  )}
-                  {github && (
-                    <span className="rounded-full bg-gray-200 p-1 dark:bg-transparent">
-                      <SocialIcon kind="github" href={github} size={6} />
-                    </span>
-                  )}
-                  {email && (
-                    <span className="rounded-full bg-gray-200 p-1 dark:bg-transparent">
-                      <SocialIcon kind="mail" href={`mailto:${email}`} size={6} />
-                    </span>
-                  )}
-                </div>
-
-                {location && (
-                  <p className="flex items-center justify-center gap-1 text-gray-200 md:justify-start">
-                    <span>📍</span> {location}
-                  </p>
-                )}
-              </div>
-            </div>
-          </div>
-
-          {/* Stats Section */}
-          <div className="border-b bg-gray-50 px-8 py-6 dark:border-[#232946] dark:bg-[#232946]">
-            <div className="grid grid-cols-2 gap-4 text-center md:grid-cols-4">
-              <div>
-                <div className="text-2xl font-bold text-gray-800 dark:text-gray-200">
-                  {startYear ? `${new Date().getFullYear() - startYear}` : experience || '1'}y
-                </div>
-                <div className="text-sm text-gray-600 dark:text-gray-300">Kinh nghiệm</div>
-              </div>
-              <div>
-                <div className="text-2xl font-bold text-gray-800 dark:text-gray-200">
-                  {totalPostsCount || authorPosts.length}+
-                </div>
-                <div className="text-sm text-gray-600 dark:text-gray-300">Bài viết</div>
-              </div>
-              {isMentor && (
+      {/* Hero: who, what they do, why trust them */}
+      <header className="grid gap-10 pb-10 pt-2 lg:grid-cols-[minmax(0,1fr),20rem] lg:gap-14">
+        <div className="min-w-0 lg:py-4">
+          <p className="page-eyebrow">{isMentor ? 'Mentor · VNTechies' : 'Tác giả · VNTechies'}</p>
+          <h1 className="page-display">{name}</h1>
+          {occupation && (
+            <p className="mt-4 text-lg font-bold leading-snug text-fg sm:text-xl">
+              {occupation}
+              {company && (
                 <>
-                  <div>
-                    <div className="text-2xl font-bold text-gray-800 dark:text-gray-200">
-                      {studentCount || '0'}+
-                    </div>
-                    <div className="text-sm text-gray-600 dark:text-gray-300">Học viên</div>
-                  </div>
-                  <div>
-                    <div className="text-2xl font-bold text-gray-800 dark:text-gray-200">
-                      {successRate || '0'}%
-                    </div>
-                    <div className="text-sm text-gray-600 dark:text-gray-300">Tỷ lệ thành công</div>
-                  </div>
+                  {' '}
+                  <span className="whitespace-nowrap text-brand-strong">@ {company}</span>
                 </>
               )}
-            </div>
+            </p>
+          )}
+
+          {highlights.length > 0 && (
+            <ul className="mt-6 space-y-2.5">
+              {highlights.map((item) => (
+                <li key={item} className="flex gap-3 text-base leading-snug text-fg-prose">
+                  <span className="mt-px shrink-0 font-bold text-brand-strong" aria-hidden="true">
+                    ✓
+                  </span>
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+
+          <div className="mt-8 flex flex-wrap items-center gap-3">
+            {isMentor ? (
+              <Link href="/courses/register" className="action-btn-primary">
+                Học cùng mentor →
+              </Link>
+            ) : (
+              authorPosts.length > 0 && (
+                <a href="#bai-viet" className="action-btn-primary">
+                  Đọc bài viết ↓
+                </a>
+              )
+            )}
+            {linkedin && (
+              <a
+                href={linkedin}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="action-btn-secondary"
+              >
+                <FaLinkedinIn aria-hidden="true" /> Hồ sơ LinkedIn ↗
+              </a>
+            )}
           </div>
 
-          {/* Content Body */}
-          <div className="px-8 py-8">
-            <div className={`grid gap-8 ${isMentor ? 'md:grid-cols-3' : ''}`}>
-              {/* Main Content */}
-              <div className={`${isMentor ? 'md:col-span-2' : ''}`}>
-                {/* Bio Section */}
-                <div className="mb-8">
-                  <div className="prose prose-lg max-w-none">{children}</div>
-                </div>
-
-                {/* Expertise Tags */}
-                {expertise.length > 0 && (
-                  <div className="mb-8">
-                    <h3 className="mb-4 text-xl font-semibold text-gray-800 dark:text-gray-200">
-                      Chuyên môn
-                    </h3>
-                    <div className="flex flex-wrap gap-2">
-                      {expertise.map((skill, index) => (
-                        <span
-                          key={index}
-                          className="rounded-full bg-gray-100 px-3 py-1 text-sm font-medium text-gray-800 dark:bg-gray-700 dark:text-gray-200"
-                        >
-                          {skill}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-                )}
-
-                {/* Recent Articles */}
-                {authorPosts.length > 0 && (
-                  <div>
-                    <h3 className="mb-4 text-xl font-semibold text-gray-800 dark:text-gray-200">
-                      Bài viết gần đây
-                    </h3>
-                    <div className="overflow-x-auto">
-                      <table className="border-spacing-2 min-w-full border-separate">
-                        <tbody>
-                          {authorPosts.map((post) => (
-                            <tr
-                              key={post.slug}
-                              className="transition-colors hover:bg-gray-50 dark:hover:bg-gray-800/50"
-                            >
-                              <td className="px-4 py-3">
-                                <Link href={`/blog/${post.slug}`}>
-                                  <div className="h-16 w-24 overflow-hidden rounded-lg">
-                                    <Image
-                                      src={post.images?.[0] || '/static/images/default-blog.jpg'}
-                                      alt={post.title}
-                                      width={96}
-                                      height={64}
-                                      className="h-full w-full object-cover transition-transform hover:scale-105"
-                                      loading="lazy"
-                                    />
-                                  </div>
-                                </Link>
-                              </td>
-                              <td className="px-4 py-3">
-                                <Link
-                                  href={`/blog/${post.slug}`}
-                                  className="text-gray-800 transition-colors hover:text-blue-600 dark:text-gray-200 dark:hover:text-blue-400"
-                                >
-                                  <p className="text-sm font-medium leading-relaxed md:text-base">
-                                    {post.title}
-                                  </p>
-                                </Link>
-                              </td>
-                            </tr>
-                          ))}
-                        </tbody>
-                      </table>
-                    </div>
-                  </div>
-                )}
-              </div>
-
-              {/* Sidebar */}
-              {isMentor && (
-                <div className="space-y-6">
-                  {/* Testimonials */}
-                  {testimonials && testimonials.length > 0 && (
-                    <div className="space-y-4">
-                      {testimonials.map((testimonial, index) => {
-                        const parts = testimonial.split(' | ')
-                        const rating = parseInt(parts[0], 10)
-                        const quote = parts[1] || ''
-                        const author = parts[2] || 'Học viên'
-                        return (
-                          <div key={index} className="rounded-lg bg-gray-50 p-6 dark:bg-[#232946]">
-                            <div className="mb-2 text-yellow-400">
-                              {'★'.repeat(rating)}
-                              {'☆'.repeat(5 - rating)}
-                            </div>
-                            <p className="mb-3 text-sm italic text-gray-600 dark:text-gray-300">
-                              "{quote}"
-                            </p>
-                            <p className="text-xs text-gray-500 dark:text-gray-400">- {author}</p>
-                          </div>
-                        )
-                      })}
-                    </div>
-                  )}
-                </div>
+          {(socials.length > 1 || email) && (
+            <ul className="mt-5 flex flex-wrap gap-2" aria-label="Liên kết khác">
+              {socials
+                .filter((s) => s.key !== 'linkedin')
+                .map(({ key, label, Icon }) => (
+                  <li key={key}>
+                    <a
+                      href={frontMatter[key]}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="icon-btn"
+                      title={label}
+                    >
+                      <Icon aria-hidden="true" />
+                      <span className="sr-only">{label}</span>
+                    </a>
+                  </li>
+                ))}
+              {email && (
+                <li>
+                  <a href={`mailto:${email}`} className="icon-btn" title="Email">
+                    <FaEnvelope aria-hidden="true" />
+                    <span className="sr-only">Email {email}</span>
+                  </a>
+                </li>
               )}
-            </div>
-          </div>
+            </ul>
+          )}
         </div>
+
+        <aside className="order-first w-full max-w-[13rem] sm:max-w-[16rem] lg:order-none lg:max-w-none">
+          <Terminal title={photoName} bodyClassName="!p-0" className="shadow-xl">
+            <div className="relative aspect-square overflow-hidden">
+              <Image
+                src={avatar}
+                alt={`Ảnh chân dung ${name}`}
+                width={640}
+                height={640}
+                priority
+                className={
+                  avatarCrop ? 'absolute max-w-none' : 'absolute inset-0 h-full w-full object-cover'
+                }
+                style={avatarCrop ? cropStyle(avatarCrop) : undefined}
+              />
+            </div>
+          </Terminal>
+          {ogImage && (
+            <a
+              href={ogImage}
+              download={`${slug || 'mentor'}-vntechies.png`}
+              className="action-link mt-4"
+            >
+              ↓ Tải profile card (PNG)
+            </a>
+          )}
+        </aside>
+      </header>
+
+      {/* One number on its own reads as a gap, not a fact; the sections below carry it */}
+      {stats.length > 1 && (
+        <dl
+          className={`grid grid-cols-2 border-y border-line ${
+            stats.length >= 4 ? 'sm:grid-cols-4' : stats.length === 3 ? 'sm:grid-cols-3' : ''
+          }`}
+        >
+          {stats.map((stat, index) => (
+            <div
+              key={stat.key}
+              // Number shown above its label, which stays the <dt>. In column-reverse,
+              // justify-end pins both to the top when a neighbour's label wraps.
+              className={`flex flex-col-reverse justify-end gap-1 py-5 sm:px-6 ${
+                index > 0 ? 'sm:border-l sm:border-line' : ''
+              } ${index % 2 === 1 ? 'border-l border-line pl-4' : ''} ${
+                index >= 2 ? 'border-t border-line sm:border-t-0' : ''
+              }`}
+            >
+              <dt className="panel-label">{stat.label}</dt>
+              <dd className="text-3xl font-extrabold tabular-nums text-brand-strong sm:text-4xl">
+                {stat.value}
+              </dd>
+            </div>
+          ))}
+        </dl>
+      )}
+
+      <div className="pb-6">
+        {hasBody && (
+          <ProfileSection id="kinh-nghiem" label="Kinh nghiệm">
+            <div className="prose max-w-3xl">{children}</div>
+          </ProfileSection>
+        )}
+
+        {certifications.length > 0 && (
+          <ProfileSection
+            id="chung-chi"
+            label="Chứng chỉ"
+            meta={certCount > 0 ? `${certCount} chứng chỉ chuyên môn` : null}
+          >
+            <ul className="grid gap-3 sm:grid-cols-2">
+              {visibleCerts.map((cert) => (
+                <CertificationItem key={cert.name} cert={cert} />
+              ))}
+            </ul>
+            {foldedCerts.length > 0 && (
+              <details className="group mt-3">
+                <summary className="action-btn-secondary action-btn-sm cursor-pointer list-none">
+                  <span className="faq-marker" aria-hidden="true" /> Xem thêm {foldedCerts.length}{' '}
+                  chứng chỉ
+                </summary>
+                <ul className="mt-3 grid gap-3 sm:grid-cols-2">
+                  {foldedCerts.map((cert) => (
+                    <CertificationItem key={cert.name} cert={cert} />
+                  ))}
+                </ul>
+              </details>
+            )}
+          </ProfileSection>
+        )}
+
+        {quotes.length > 0 && (
+          <ProfileSection id="hoc-vien" label="Học viên nói gì">
+            <div className="grid gap-4 md:grid-cols-2">
+              {quotes.map((t) => (
+                <figure key={t.quote} className="surface-panel flex flex-col p-5 sm:p-6">
+                  <p className="text-sm tracking-widest text-yellow-500">
+                    <span aria-hidden="true">
+                      {'★'.repeat(t.rating)}
+                      <span className="text-fg-subtle opacity-40">{'★'.repeat(5 - t.rating)}</span>
+                    </span>
+                    <span className="sr-only">{t.rating}/5</span>
+                  </p>
+                  <blockquote className="mt-3 flex-1 text-base leading-relaxed text-fg-prose">
+                    “{t.quote}”
+                  </blockquote>
+                  <figcaption className="mt-5 border-t border-line pt-4 text-sm">
+                    <span className="font-bold text-fg">{t.author}</span>
+                    {t.role && <span className="block text-fg-subtle">{t.role}</span>}
+                  </figcaption>
+                </figure>
+              ))}
+            </div>
+          </ProfileSection>
+        )}
+
+        {authorPosts.length > 0 && (
+          <ProfileSection
+            id="bai-viet"
+            label="Bài viết"
+            meta={`${totalPostsCount} bài trên VNTechies`}
+          >
+            <ul className="divide-y divide-line border-y border-line">
+              {authorPosts.map((post) => (
+                <li key={post.slug}>
+                  <Link
+                    href={`/blog/${post.slug}`}
+                    className="group flex flex-col gap-1 py-4 sm:flex-row sm:items-baseline sm:gap-6"
+                  >
+                    <time
+                      dateTime={post.date}
+                      className="shrink-0 text-xs tabular-nums text-fg-subtle sm:w-24"
+                    >
+                      {formatDate(post.date)}
+                    </time>
+                    <span className="flex-1 font-bold leading-snug text-fg transition-colors group-hover:text-brand-strong">
+                      {post.title}
+                    </span>
+                    <span
+                      className="hidden text-brand-strong transition-transform group-hover:translate-x-1 sm:inline"
+                      aria-hidden="true"
+                    >
+                      →
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </ProfileSection>
+        )}
       </div>
+
+      {isMentor && (
+        <section
+          aria-labelledby="hoc-cung-mentor"
+          className="surface-brand mb-16 grid items-center gap-6 p-6 sm:p-10 lg:grid-cols-[minmax(0,1fr),auto]"
+        >
+          <div>
+            <p className="text-xs font-bold uppercase tracking-[0.1em]">{'// Học cùng mentor'}</p>
+            <h2 id="hoc-cung-mentor" className="panel-heading mt-3 !text-brand-on">
+              Học trực tiếp với {name} và đội ngũ mentor VNTechies
+            </h2>
+            {courses.length > 0 && (
+              <ul className="mt-4 flex flex-wrap gap-2" aria-label="Khoá học có mentor tham gia">
+                {courses.map((course) => (
+                  <li key={course.href}>
+                    <Link
+                      href={course.href}
+                      title={course.title}
+                      className="inline-flex border border-brand-on/40 px-2 py-0.5 text-xs font-bold transition-colors hover:bg-brand-on hover:text-brand"
+                    >
+                      {course.code}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+          <div className="flex flex-wrap gap-3">
+            <Link href="/courses/register" className="action-btn-inverse">
+              Nhận tư vấn lộ trình →
+            </Link>
+            <Link href="/courses" className="action-btn-on-brand">
+              Xem khoá học
+            </Link>
+          </div>
+        </section>
+      )}
     </div>
   )
 }

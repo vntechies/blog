@@ -2,10 +2,15 @@
 name: Mai Văn An
 avatar: /static/images/authors/anmai.jpg
 occupation: Data Engineer
+company: MSB
 startYear: 2019
 isMentor: true
 studentCount: 300
 successRate: 98
+highlights:
+  - 'Nền tảng dữ liệu cho ngành ngân hàng'
+  - 'Pipeline ETL/ELT quy mô lớn'
+  - 'Big Data, ML, MLOps và Cloud'
 testimonials:
   [
     '★★★★★ | Anh có kinh nghiệm thực tế từ hệ thống ngân hàng nên những chia sẻ về xây dựng pipeline dữ liệu rất sát thực tế, áp dụng được ngay. | Trần Minh Đức – Junior Data Engineer',
@@ -13,8 +18,6 @@ testimonials:
     '★★★★★ | Anh chia sẻ nhiều về Big Data và Cloud Computing, giúp mình có cái nhìn tổng quan và định hướng rõ ràng hơn cho career path Data Engineering. | Phạm Văn Hải – Backend Developer',
   ]
 ---
-
-**Kinh nghiệm:**
 
 - 6+ năm kinh nghiệm trong lĩnh vực Kỹ thuật Dữ liệu (Data Engineering), chuyên sâu về xây dựng hệ thống xử lý dữ liệu, phát triển pipeline ETL/ELT và tối ưu hiệu năng truy vấn dữ liệu.
 - Hiện đang đảm nhiệm vai trò Data Engineer tại MSB.
