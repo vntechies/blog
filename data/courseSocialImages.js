@@ -1,5 +1,6 @@
 // Social thumbnails are shared by each course introduction and its lessons.
 export const courseSocialImages = {
+  '100-lab-thieu-nhi': '/static/images/ogps/courses/100-lab-thieu-nhi-ogp.png',
   '90-ngay-devops': '/static/images/ogps/courses/90-ngay-devops-ogp.png',
   '90-ngay-devops-v2': '/static/images/ogps/courses/90-ngay-devops-v2-ogp.png',
   'aws/aif': '/static/images/ogps/courses/aws-aif-ogp.png',
