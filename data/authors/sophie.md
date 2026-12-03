@@ -7,14 +7,16 @@ startYear: 2021
 isMentor: true
 studentCount: 100
 successRate: 96
+highlights:
+  - 'AWS Professional Services – AI/ML, GenAI'
+  - 'Thỉnh giảng tại Học viện Ngân hàng'
+  - 'Có công bố nghiên cứu về Data & AI'
 testimonials:
   [
     '★★★★★ | Sau khóa học, tôi đã hiểu rõ cách xây dựng pipeline dữ liệu từ ingestion đến transformation bằng Spark và Kafka. Cô Thuỷ dạy rất logic và dễ hiểu. | Trần Hoàng Phúc – Data Engineer',
     '★★★★★ | Kiến thức về Data Warehouse, Lakehouse và xử lý dữ liệu phân tán được Cô Thuỷ giảng rất thực tế. Tôi đã tự tin triển khai ETL/ELT pipeline cho những dự án của công ty tôi đang làm việc. | Nguyễn Quang Huy – BI/Data Analyst',
   ]
 ---
-
-**Kinh nghiệm:**
 
 - Sophie Nguyen Thu Thuy là Thạc sĩ Kỹ thuật (Master of Engineering), hiện đang làm việc tại AWS Professional Services, tập trung vào AI/ML, GenAI và Data Platform trên AWS. Sophie đồng thời là thỉnh giảng tại Bộ môn Toán Học viện Ngân hàng, tham gia giảng dạy và định hướng thực hành cho sinh viên trong lĩnh vực Data Engineering và AI ứng dụng.
 
