@@ -9,7 +9,8 @@
     "serve": "next start",
     "analyze": "cross-env ANALYZE=true next build",
     "lint": "next lint --fix --dir pages --dir components --dir lib --dir layouts --dir scripts",
-    "prepare": "husky install"
+    "prepare": "husky install",
+    "og:authors": "node ./scripts/generate-author-og.mjs"
   },
   "dependencies": {
     "@fontsource/inter": "4.5.2",
