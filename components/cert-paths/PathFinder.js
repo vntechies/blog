@@ -29,13 +29,11 @@ function readOwned() {
   }
 }
 
-// Exam fees still to pay on this path. A pass earns a 50% voucher for the next exam, so
-// with vouchers on, every exam after the first pass is half price.
-function pathCost(steps, ownedAny, withVoucher) {
-  return steps.reduce((sum, { exam }, index) => {
-    const discounted = withVoucher && (ownedAny || index > 0)
-    return sum + (discounted ? exam.price / 2 : exam.price)
-  }, 0)
+// Exam fees still to pay on this path. With vouchers on every exam is half price: the
+// VNTechies voucher covers the exam after a course, and each pass earns an AWS 50% voucher
+// for the next one.
+function pathCost(steps, withVoucher) {
+  return steps.reduce((sum, { exam }) => sum + (withVoucher ? exam.price / 2 : exam.price), 0)
 }
 
 export default function PathFinder() {
@@ -94,7 +92,8 @@ export default function PathFinder() {
 
   const remaining = steps.filter((step) => !owned.has(step.code) && step.status?.key !== 'retired')
   const required = remaining.filter((step) => !step.optional)
-  const fees = pathCost(required, owned.size > 0, withVoucher)
+  const fullFees = pathCost(required, false)
+  const fees = pathCost(required, withVoucher)
   const minutes = required.reduce((sum, step) => sum + step.exam.minutes, 0)
   const optionalLeft = remaining.length - required.length
 
@@ -315,6 +314,11 @@ export default function PathFinder() {
                   <dt className="panel-label">Lệ phí</dt>
                   <dd className="mt-1 text-lg font-extrabold text-brand-strong sm:text-2xl">
                     {usd(fees)}
+                    {fees < fullFees && (
+                      <span className="block text-xs font-bold text-fg-subtle line-through sm:ml-2 sm:inline sm:text-sm">
+                        {usd(fullFees)}
+                      </span>
+                    )}
                   </dd>
                 </div>
                 <div>
@@ -326,22 +330,43 @@ export default function PathFinder() {
               </dl>
             )}
 
-            <div className="mt-4 flex flex-col gap-2 text-xs text-fg-muted sm:flex-row sm:items-center sm:justify-between">
-              <label className="inline-flex cursor-pointer items-center gap-2">
-                <input
-                  type="checkbox"
-                  checked={withVoucher}
-                  onChange={(event) => setWithVoucher(event.target.checked)}
-                  className="h-4 w-4"
-                  style={{ accentColor: 'rgb(var(--app-accent))' }}
-                />
-                Dùng voucher giảm 50% sau mỗi lần đạt
-              </label>
-              <span className="text-fg-subtle">
-                Ước tính theo lệ phí chuẩn
-                {optionalLeft > 0 ? `, chưa gồm ${optionalLeft} kỳ thi tuỳ chọn` : ''}.
-              </span>
+            {/* The VNTechies voucher, spelled out with the same caveat as the course pages */}
+            <div className="mt-5 border border-brand/50 bg-brand/10 p-4">
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between sm:gap-6">
+                <label className="flex cursor-pointer items-start gap-3">
+                  <input
+                    type="checkbox"
+                    checked={withVoucher}
+                    onChange={(event) => setWithVoucher(event.target.checked)}
+                    className="mt-0.5 h-4 w-4 shrink-0"
+                    style={{ accentColor: 'rgb(var(--app-accent))' }}
+                  />
+                  <span>
+                    <span className="block text-sm font-bold text-fg">
+                      Giảm 50% lệ phí thi với voucher qua{' '}
+                      <span className="text-brand-strong">VNTechies</span>
+                    </span>
+                    <span className="mt-1 block text-xs leading-relaxed text-fg-muted">
+                      Học viên VNTechies được hỗ trợ voucher 50% cho kỳ thi sau khoá học (theo chính
+                      sách từng khoá, xác nhận khi đăng ký). Sau mỗi lần đạt, AWS tặng thêm voucher
+                      50% cho kỳ thi tiếp theo.
+                    </span>
+                  </span>
+                </label>
+                {withVoucher && fees < fullFees && (
+                  <p className="shrink-0 pl-7 text-sm font-extrabold text-brand-strong sm:pl-0 sm:text-right">
+                    Tiết kiệm {usd(fullFees - fees)}
+                  </p>
+                )}
+              </div>
+              <Link href="/courses/register" className="action-link mt-3 pl-7 !text-xs">
+                Hỏi về voucher khi đăng ký →
+              </Link>
             </div>
+            <p className="mt-3 text-xs text-fg-subtle">
+              Ước tính theo lệ phí chuẩn
+              {optionalLeft > 0 ? `, chưa gồm ${optionalLeft} kỳ thi tuỳ chọn` : ''}.
+            </p>
 
             {courseLinks.length > 0 && (
               <div className="mt-5 border-t border-line pt-4">

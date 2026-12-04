@@ -320,19 +320,19 @@ const aifOptional = { code: 'AIF-C01', optional: true, note: 'Tuỳ chọn, nên
 export const roleGroups = [
   {
     id: 'bat-dau',
-    label: 'Bắt đầu',
+    label: 'Getting Started',
     roles: [
       {
         id: 'nguoi-moi',
-        title: 'Người mới vào Cloud',
-        subtitle: 'Sinh viên, người chuyển ngành',
+        title: 'Cloud Beginner',
+        subtitle: 'Người mới: sinh viên, người chuyển ngành',
         description:
           'Chưa có kinh nghiệm IT hoặc cloud. Đi từ khái niệm nền tảng, rồi lên SAA-C03 để có nền kiến trúc dùng được cho hầu hết vai trò cloud.',
         steps: [{ code: 'CLF-C02' }, { ...aifOptional }, { code: 'SAA-C03' }],
       },
       {
         id: 'kinh-doanh',
-        title: 'Business & quản lý',
+        title: 'Business & Management',
         subtitle: 'Sales, marketing, quản lý dự án',
         description:
           'Không cần viết code. Hiểu cloud và AI đủ để làm việc cùng đội kỹ thuật, sau đó chứng minh năng lực dẫn dắt dự án AI.',
@@ -342,7 +342,7 @@ export const roleGroups = [
   },
   {
     id: 'kien-truc',
-    label: 'Kiến trúc',
+    label: 'Architect',
     roles: [
       {
         id: 'solutions-architect',
@@ -377,7 +377,7 @@ export const roleGroups = [
   },
   {
     id: 'phat-trien',
-    label: 'Phát triển',
+    label: 'Developer',
     roles: [
       {
         id: 'software-engineer',
@@ -390,7 +390,7 @@ export const roleGroups = [
   },
   {
     id: 'van-hanh',
-    label: 'Vận hành',
+    label: 'Operations',
     roles: [
       {
         id: 'systems-admin',
@@ -467,7 +467,7 @@ export const roleGroups = [
   },
   {
     id: 'du-lieu',
-    label: 'Dữ liệu',
+    label: 'Data',
     roles: [
       {
         id: 'data-engineer',
@@ -488,7 +488,7 @@ export const roleGroups = [
   },
   {
     id: 'bao-mat',
-    label: 'Bảo mật',
+    label: 'Security',
     roles: [
       {
         id: 'security-engineer',
@@ -518,7 +518,7 @@ export const roleGroups = [
   },
   {
     id: 'mang',
-    label: 'Mạng',
+    label: 'Networking',
     roles: [
       {
         id: 'network-engineer',
@@ -700,7 +700,7 @@ export const faq = [
   },
   {
     q: 'Làm sao để giảm lệ phí thi?',
-    a: 'Sau khi đạt một chứng chỉ, bạn nhận voucher giảm 50% trong mục Benefits của AWS Certification Account, dùng cho kỳ thi tiếp theo hoặc để gia hạn. Bài thi beta cũng chỉ bằng một nửa lệ phí.',
+    a: 'Sau khi đạt một chứng chỉ, bạn nhận voucher giảm 50% trong mục Benefits của AWS Certification Account, dùng cho kỳ thi tiếp theo hoặc để gia hạn. Bài thi beta cũng chỉ bằng một nửa lệ phí. Học viên các khoá VNTechies được hỗ trợ voucher giảm 50% lệ phí thi (theo chính sách từng khoá, xác nhận khi đăng ký).',
     source: `${AWS_CERT}/benefits/`,
   },
   {
