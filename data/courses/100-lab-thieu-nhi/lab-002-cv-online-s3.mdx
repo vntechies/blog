@@ -1,0 +1,181 @@
+---
+title: 'Lab 002 — Đưa CV của bạn lên mạng bằng S3'
+draft: false
+images: ['/static/images/ogps/courses/100-lab-thieu-nhi-ogp.png']
+summary: 'Đưa trang CV lên mạng bằng Amazon S3 static website, có link riêng để gửi nhà tuyển dụng. 20 phút, dưới 0,01 USD.'
+tags: ['aws', '100labthieunhi', 's3']
+date: '2026-12-04'
+isFree: true
+index: 2
+---
+
+> Tuần 0 · Khởi động an toàn · 20 phút · dưới 0,01 USD
+
+## Bạn sẽ làm được gì
+
+- Đưa một trang CV lên mạng, có link riêng để gửi nhà tuyển dụng hoặc gắn vào hồ sơ.
+- Hiểu ba khái niệm nền của Amazon S3: **bucket**, **object** và **bucket policy**.
+- Dọn dẹp sạch sẽ sau khi làm, và tự kiểm tra là không còn gì tốn tiền.
+
+## Vì sao hữu ích
+
+- Một trang CV có link riêng trông chuyên nghiệp hơn file PDF đính kèm.
+- S3 là dịch vụ lưu trữ mà gần như mọi hệ thống trên AWS đều dùng. Lab này là lần đầu bạn chạm vào nó.
+- Cách làm y hệt cho mọi trang web tĩnh: portfolio, trang sự kiện, thiệp cưới online...
+
+## Kiến trúc
+
+![Người xem mở link, S3 trả về file index.html của bạn](/static/images/100-lab-thieu-nhi/lab-002-architecture.png)
+
+1. Bạn tạo một **bucket**: một "thư mục gốc" trên S3, tên là duy nhất trên toàn thế giới.
+2. Bạn tải file `index.html` lên. Mỗi file trên S3 gọi là một **object**.
+3. Bạn bật tính năng **static website hosting**: S3 sẽ trả trang web cho ai mở link.
+4. Bạn gắn **bucket policy** cho phép mọi người _đọc_ file, và chỉ đọc thôi.
+
+## Thông tin nhanh
+
+| Mục       | Giá trị                                               |
+| --------- | ----------------------------------------------------- |
+| Thời gian | 20 phút                                               |
+| Chi phí   | dưới 0,01 USD (một file vài KB, xoá ngay sau khi làm) |
+| Dịch vụ   | Amazon S3                                             |
+| Vùng      | `ap-southeast-1` (Singapore)                          |
+| Độ khó    | Thiếu nhi                                             |
+
+## Chuẩn bị
+
+- Đã làm [Lab 001](/courses/100-lab-thieu-nhi/lab-001-canh-bao-hoa-don): có cảnh báo chi phí 1 USD.
+- File CV dạng HTML. Chưa có thì dùng file mẫu [`src/index.html`](https://github.com/vntechies/100-bai-lab-thieu-nhi/blob/main/tuan-00-khoi-dong/lab-002-cv-online-s3/src/index.html) (nhân vật hư cấu Nguyễn Văn A), sửa lại thông tin của bạn.
+- Ở góc trên bên phải Console, chọn vùng **Asia Pacific (Singapore) ap-southeast-1**.
+
+> **Bucket này công khai, chỉ để nội dung ai cũng được xem.** Đừng để số điện thoại, địa chỉ nhà, số CCCD hay file riêng tư trong bucket công khai.
+
+## Các bước
+
+### Cách 1: làm trên Console (khuyên dùng)
+
+1. Gõ **S3** vào ô tìm kiếm trên cùng, mở S3. Nhìn góc trên bên phải: vùng phải là **Asia Pacific (Singapore)**; chưa đúng thì bấm vào để đổi. Bấm **Create bucket**.
+2. Ở **General configuration**:
+
+   - **AWS Region** hiện `ap-southeast-1`;
+   - giữ **Bucket type:** General purpose và **Bucket namespace:** Global namespace (mặc định);
+   - **Bucket name:** ví dụ `cv-100lab-` cộng 6 ký tự tuỳ ý của bạn (chữ thường và số), như `cv-100lab-an2k7q`. Tên bucket phải là duy nhất trên toàn thế giới.
+
+   ![Tạo bucket ở vùng Singapore và đặt tên](/static/images/100-lab-thieu-nhi/lab-002-01-ten-bucket.png)
+
+3. Ở mục **Block Public Access settings for this bucket**:
+
+   - bỏ tick ô trên cùng **Block all public access**;
+   - tick lại hai ô đầu tiên (hai ô nói về _ACLs_), để chỉ policy mới mở được bucket;
+   - tick ô xác nhận _I acknowledge..._.
+
+   ![Bỏ Block all public access, giữ hai ô ACL](/static/images/100-lab-thieu-nhi/lab-002-02-block-public-access.png)
+
+4. Kéo xuống **Tags**, thêm hai tag: `series` = `100lab` và `lab` = `002`. Bấm **Create bucket**.
+
+   ![Gắn tag series=100lab và lab=002](/static/images/100-lab-thieu-nhi/lab-002-03-gan-tag.png)
+
+5. Mở bucket vừa tạo, bấm **Upload** → **Add files** → chọn `index.html` → **Upload**.
+
+   ![Chọn file index.html để upload](/static/images/100-lab-thieu-nhi/lab-002-04-upload.png)
+
+   ![Upload thành công](/static/images/100-lab-thieu-nhi/lab-002-05-upload-xong.png)
+
+6. Sang tab **Properties**, kéo xuống cuối, ở **Static website hosting** bấm **Edit**:
+
+   - chọn **Enable**;
+   - **Index document:** `index.html`;
+   - bấm **Save changes**.
+
+   ![Bật Static website hosting, Index document là index.html](/static/images/100-lab-thieu-nhi/lab-002-06-bat-static-website.png)
+
+7. Sang tab **Permissions**, ở **Bucket policy** bấm **Edit**, dán nội dung file [`src/bucket-policy.json`](https://github.com/vntechies/100-bai-lab-thieu-nhi/blob/main/tuan-00-khoi-dong/lab-002-cv-online-s3/src/bucket-policy.json), thay `TEN_BUCKET` bằng tên bucket của bạn, rồi **Save changes**.
+
+   ![Dán bucket policy chỉ cho phép đọc file](/static/images/100-lab-thieu-nhi/lab-002-08-bucket-policy.png)
+
+### Cách 2: dùng dòng lệnh trong CloudShell (tuỳ chọn)
+
+Mở CloudShell (biểu tượng `>_`) ở vùng Singapore, rồi chạy:
+
+```bash
+REGION=ap-southeast-1
+BUCKET=cv-100lab-$(tr -dc 'a-z0-9' </dev/urandom | head -c6)
+echo "Tên bucket của bạn: $BUCKET"
+
+# Tải file mẫu của lab (hoặc tự upload file CV của bạn lên CloudShell)
+BASE=https://raw.githubusercontent.com/vntechies/100-bai-lab-thieu-nhi/main/tuan-00-khoi-dong/lab-002-cv-online-s3
+curl -sO $BASE/src/index.html
+curl -sO $BASE/src/bucket-policy.json
+curl -sO $BASE/cleanup.sh && chmod +x cleanup.sh
+
+# 1. Tạo bucket và gắn tag
+aws s3api create-bucket --bucket "$BUCKET" --region $REGION \
+  --create-bucket-configuration LocationConstraint=$REGION
+aws s3api put-bucket-tagging --bucket "$BUCKET" \
+  --tagging 'TagSet=[{Key=series,Value=100lab},{Key=lab,Value=002}]'
+
+# 2. Chỉ cho phép mở bucket bằng policy (vẫn chặn ACL công khai)
+aws s3api put-public-access-block --bucket "$BUCKET" --public-access-block-configuration \
+  BlockPublicAcls=true,IgnorePublicAcls=true,BlockPublicPolicy=false,RestrictPublicBuckets=false
+
+# 3. Bật static website và tải CV lên
+aws s3 website "s3://$BUCKET" --index-document index.html
+aws s3 cp index.html "s3://$BUCKET/index.html" --content-type "text/html; charset=utf-8"
+
+# 4. Cho phép mọi người đọc file
+sed -i "s/TEN_BUCKET/$BUCKET/" bucket-policy.json
+aws s3api put-bucket-policy --bucket "$BUCKET" --policy file://bucket-policy.json
+
+echo "Link CV: http://$BUCKET.s3-website-$REGION.amazonaws.com"
+```
+
+## Kiểm tra kết quả
+
+- Link CV có dạng `http://<tên-bucket>.s3-website-ap-southeast-1.amazonaws.com`. Trên Console, link nằm ở cuối tab **Properties**, mục **Static website hosting**.
+
+  ![Link website ở cuối tab Properties](/static/images/100-lab-thieu-nhi/lab-002-07-link-website.png)
+
+- Mở link bằng điện thoại: bạn thấy trang CV.
+
+  ![Trang CV mở trên điện thoại](/static/images/100-lab-thieu-nhi/lab-002-90-ket-qua-cv-mobile.png)
+
+- Hoặc kiểm tra bằng lệnh, kết quả mong đợi là `200`:
+
+```bash
+curl -s -o /dev/null -w "%{http_code}\n" "http://$BUCKET.s3-website-$REGION.amazonaws.com"
+```
+
+Gặp `403 Forbidden`? Xem lại bước Block Public Access và bucket policy: tên bucket trong policy phải khớp với bucket của bạn.
+
+## Dọn dẹp
+
+Muốn giữ CV online thì cứ giữ: một file vài KB gần như không tốn tiền. Khi không dùng nữa, chạy:
+
+```bash
+./cleanup.sh "$BUCKET"
+```
+
+Script xoá bucket cùng mọi file bên trong, rồi tự kiểm tra hai điều:
+
+- bucket không còn (`head-bucket` trả về 404);
+- không còn tài nguyên nào gắn tag `lab=002` (Tagging API trả về danh sách rỗng).
+
+Trên Console: chọn bucket → **Empty** → gõ `permanently delete` → **Empty**; rồi chọn bucket → **Delete** → gõ tên bucket → **Delete bucket**.
+
+## Thử thách thêm
+
+- Đổi CV mẫu thành CV thật của bạn (bỏ các thông tin riêng tư), upload đè lên `index.html`.
+- Thêm trang `404.html` và đặt nó làm **Error document** trong Static website hosting.
+- Để ý link CV bắt đầu bằng `http://`, chưa có ổ khoá HTTPS. Ở tuần 9, bạn sẽ dùng CloudFront để có HTTPS và tên miền riêng.
+
+## Học tiếp
+
+- **Lab tiếp theo:** Lab 003 — Bức tranh lưu trữ: S3 cho người mới (tuần 1, chủ đề S3 và dữ liệu nhẹ).
+- S3, bucket policy và static website là kiến thức có trong đề thi AWS Solutions Architect Associate (SAA). Muốn học bài bản: [khoá AWS SAA của VNTechies](https://vntechies.dev/courses/aws/saa/gioi-thieu).
+- Cần tư vấn lộ trình học cloud: Nhắn LAB cho Page VNTechies: [m.me/vntechies](https://m.me/vntechies).
+
+## Khoe kết quả
+
+Mở link CV trên điện thoại, chụp màn hình, đăng kèm **#100LabThieuNhi**. Dán link CV vào bình luận để mọi người ghé xem.
+
+Code của bài: [GitHub](https://github.com/vntechies/100-bai-lab-thieu-nhi/tree/main/tuan-00-khoi-dong/lab-002-cv-online-s3?utm_source=blog&utm_campaign=100lab&utm_content=lab-002)
