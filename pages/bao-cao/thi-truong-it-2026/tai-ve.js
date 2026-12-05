@@ -66,7 +66,8 @@ export default function ReportDownload() {
                 rel="noopener noreferrer"
                 className="action-btn-primary action-btn-lg mt-6"
                 onClick={() =>
-                  trackCourseEvent('file_download', {
+                  // Not `file_download`: GA4 Enhanced Measurement already sends that for .pdf links.
+                  trackCourseEvent('report_download', {
                     file_name: itReport2026.fileName,
                     report_version: itReport2026.version,
                   })
