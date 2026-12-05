@@ -11,6 +11,34 @@ const itReport2026 = {
   registerPath: '/bao-cao/thi-truong-it-2026',
   downloadPath: '/bao-cao/thi-truong-it-2026/tai-ve',
   ogImage: '/static/images/assets/bao-cao-it-2026/og-image-1200x630.png',
+  // Follow-up articles of the series, listed on the download page.
+  topicArticles: [
+    {
+      slug: 'luong-it-viet-nam-2026',
+      title: 'Lương IT Việt Nam 2026: theo kinh nghiệm, vai trò và thành phố',
+    },
+    {
+      slug: 'nhu-cau-data-ai-ml-2026',
+      title: 'Data/AI/ML: từ 6% lên 18,1% việc làm IT trong 10 quý',
+    },
+    {
+      slug: 'luong-ky-su-viet-nam-so-voi-khu-vuc',
+      title: 'Kỹ sư Việt Nam 13.822 USD/năm: so với Singapore, Indonesia và khu vực',
+    },
+    {
+      slug: 'ky-nang-it-2026-ai',
+      title: 'Kỹ năng IT 2026: cái gì tăng, cái gì giảm, và AI thay đổi gì',
+    },
+    {
+      slug: 'lo-trinh-nghe-nghiep-it-2027',
+      title:
+        'Lộ trình nghề nghiệp IT 2027: theo cấp độ, 7 hướng chuyển vai trò và kế hoạch 90 ngày',
+    },
+    {
+      slug: 'tuyen-dung-it-2026',
+      title: 'Tin tuyển IT giảm 16,4% nhưng ý định tuyển vẫn 64%: đọc thế nào cho đúng',
+    },
+  ],
   // Deployed Apps Script web app (see scripts/apps-script/bao-cao-it-2026.md).
   // Read at build time. Empty means every submit takes the fallback path and no lead is saved.
   leadEndpoint: process.env.NEXT_PUBLIC_REPORT_LEAD_URL || '',
