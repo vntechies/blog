@@ -7,6 +7,7 @@ import '@fontsource/jetbrains-mono/500.css'
 import '@fontsource/jetbrains-mono/600.css'
 import '@fontsource/jetbrains-mono/700.css'
 
+import { useEffect } from 'react'
 import { ThemeProvider } from 'next-themes'
 import Head from 'next/head'
 
@@ -17,6 +18,7 @@ import { ClientReload } from '@/components/ClientReload'
 import { SWInstall } from '@/components/SWInstall'
 import { AdblockDetector } from 'adblock-detector'
 import { Ads } from '@/components/Ads'
+import { captureFirstTouch } from '@/lib/report-lead'
 
 const isDevelopment = process.env.NODE_ENV === 'development'
 const isSocket = process.env.SOCKET
@@ -24,6 +26,11 @@ const isSocket = process.env.SOCKET
 export default function App({ Component, pageProps: { ...pageProps } }) {
   const adbDetector = new AdblockDetector()
   const userHasAdblock = adbDetector.detect()
+
+  // Remember the campaign of the first page of the visit for the lead forms.
+  useEffect(() => {
+    captureFirstTouch()
+  }, [])
 
   return (
     <ThemeProvider attribute="class" defaultTheme={siteMetadata.theme}>

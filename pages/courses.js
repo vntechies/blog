@@ -6,6 +6,7 @@ import { PageSEO } from '@/components/SEO'
 import { getAllFilesFrontMatter } from '@/lib/mdx'
 import { premiumCatalog, audiences } from '@/data/courseCatalog'
 import { formatVnd } from '@/components/course/offer'
+import ReportLine from '@/components/report/ReportLine'
 
 export async function getStaticProps() {
   const courses = await getAllFilesFrontMatter('courses')
@@ -86,6 +87,7 @@ export default function Courses({ courses }) {
             Chọn lộ trình phù hợp với mục tiêu của bạn. Các khoá premium chuyên sâu và các khóa miễn
             phí để bắt đầu nhanh.
           </p>
+          <ReportLine location="courses" className="mt-4" />
         </header>
 
         <section className="surface-panel p-3 sm:p-4">
