@@ -8,6 +8,7 @@ import ArticleList from '@/components/ArticleList'
 import FAQ from '@/components/home/FAQ'
 import FreeCourses from '@/components/home/FreeCourses'
 import HeroTerminal from '@/components/home/HeroTerminal'
+import ReportLine from '@/components/report/ReportLine'
 
 const MAX_DISPLAY = 6
 
@@ -277,6 +278,7 @@ export default function Home({ posts }) {
               <span className="text-success"># </span>
               Tư vấn trong 15 phút, không ràng buộc, có đề xuất lộ trình phù hợp.
             </p>
+            <ReportLine location="home" className="mt-3" />
           </div>
 
           <HeroTerminal stats={heroStats} courses={heroCourseLinks} />
