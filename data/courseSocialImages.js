@@ -3,6 +3,7 @@ export const courseSocialImages = {
   '100-lab-thieu-nhi': '/static/images/ogps/courses/100-lab-thieu-nhi-ogp.png',
   '90-ngay-devops': '/static/images/ogps/courses/90-ngay-devops-ogp.png',
   '90-ngay-devops-v2': '/static/images/ogps/courses/90-ngay-devops-v2-ogp.png',
+  '90-ngay-devops-v3': '/static/images/ogps/courses/90-ngay-devops-v3-ogp.png',
   'aws/aif': '/static/images/ogps/courses/aws-aif-ogp.png',
   'aws/cdk': '/static/images/ogps/courses/aws-cdk-ogp.png',
   'aws/clf': '/static/images/ogps/courses/aws-clf-ogp.png',
