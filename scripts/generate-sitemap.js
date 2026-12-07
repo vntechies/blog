@@ -9,6 +9,8 @@ const siteMetadata = require('../data/siteMetadata')
   const pages = await globby([
     'pages/*.js',
     'pages/*.tsx',
+    // Nested landing pages; only index pages, so the noindex download page stays out.
+    'pages/bao-cao/*/index.js',
     'data/blog/**/*.mdx',
     'data/blog/**/*.md',
     'data/courses/**/*.md',
@@ -68,7 +70,7 @@ const siteMetadata = require('../data/siteMetadata')
                   .replace('.mdx', '')
                   .replace('.md', '')
                   .replace('/feed.xml', '')
-                const route = path === '/index' ? '' : path
+                const route = path.replace(/\/index$/, '')
 
                 if (page.search('pages/404.') > -1 || page.search(`pages/blog/[...slug].`) > -1) {
                   return

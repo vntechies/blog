@@ -6,6 +6,8 @@ import CustomLink from './Link'
 import TOCInline from './TOCInline'
 import Pre from './Pre'
 import { BlogNewsletterForm } from './NewsletterForm'
+import ReportDownloadCta from './report/ReportDownloadCta'
+import ReportConsult from './report/ReportConsult'
 
 export const MDXComponents = {
   Image,
@@ -13,6 +15,8 @@ export const MDXComponents = {
   a: CustomLink,
   pre: Pre,
   BlogNewsletterForm: BlogNewsletterForm,
+  ReportDownloadCta,
+  ReportConsult,
   wrapper: ({ components, layout, ...rest }) => {
     const Layout = require(`../layouts/${layout}`).default
     return <Layout {...rest} />
