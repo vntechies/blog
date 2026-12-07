@@ -1,0 +1,216 @@
+---
+title: 'Lab 001 — Cảnh báo khi hoá đơn AWS vượt 1 USD'
+draft: false
+images: ['/static/images/ogps/courses/100-lab-thieu-nhi-ogp.png']
+summary: 'Đặt cảnh báo gửi email khi chi phí AWS trong tháng sắp vượt 1 USD, bằng AWS Budgets. 15 phút, 0 USD.'
+tags: ['aws', '100labthieunhi', 'budgets']
+date: '2026-12-03'
+isFree: true
+index: 1
+---
+
+> Tuần 0 · Khởi động an toàn · 15 phút · 0 USD
+
+## Bạn sẽ làm được gì
+
+- Đặt một "chuông báo" cho tài khoản AWS. Chuông báo gửi email cho bạn khi:
+  - chi phí thật trong tháng vượt 80% của 1 USD (tức 0,8 USD);
+  - AWS dự báo chi phí cả tháng sẽ vượt 1 USD.
+- Biết AWS tính tiền ra sao, để từ giờ học thoải mái mà không sợ hoá đơn bất ngờ.
+
+## Vì sao hữu ích
+
+Ai mới học AWS cũng có chung một nỗi sợ: lỡ quên tắt thứ gì đó, cuối tháng nhận hoá đơn vài chục đô. Chuông báo này giúp bạn biết sớm khi có chi phí bất thường, lúc con số còn nhỏ.
+
+Đây là việc đầu tiên nên làm với mọi tài khoản AWS, kể cả tài khoản công ty.
+
+## Bức tranh toàn cảnh: AWS tính tiền thế nào?
+
+**AWS là gì?** AWS cho bạn thuê máy chủ, ổ lưu trữ, cơ sở dữ liệu, dịch vụ AI... qua Internet. Bạn không mua máy, chỉ trả cho phần đã dùng: theo giờ chạy, theo GB lưu trữ, theo số lần gọi.
+
+**Tài khoản và vùng.**
+
+- Một tài khoản AWS vừa là "ví tiền", vừa là nơi chứa mọi tài nguyên bạn tạo.
+- Vùng (region) là một cụm trung tâm dữ liệu ở một nơi trên thế giới. Series này dùng vùng Singapore, mã `ap-southeast-1`, vì gần Việt Nam.
+- Một số dịch vụ không thuộc vùng nào, gọi là dịch vụ toàn cầu. Billing và Budgets trong lab này là dịch vụ toàn cầu.
+
+**AWS tính tiền ra sao.**
+
+- Dùng bao nhiêu trả bấy nhiêu, hoá đơn chốt theo tháng.
+- Tài nguyên bạn quên xoá vẫn chạy và vẫn tính tiền. Đây là nguồn hoá đơn bất ngờ số một.
+- Theo trang AWS Free Tier (đọc ngày 03/12/2026), tài khoản mới chọn gói Free:
+  - nhận ngay 100 USD tín dụng, và có thể nhận thêm tới 100 USD khi dùng thử các dịch vụ chính;
+  - không bị tính tiền, trừ khi bạn chuyển sang gói Paid;
+  - tự đóng sau 6 tháng hoặc khi hết tín dụng, tuỳ điều nào đến trước.
+- Tài khoản tạo từ trước, hoặc đang ở gói Paid, sẽ bị tính tiền thật khi dùng vượt phần tín dụng.
+
+**Vì sao việc đầu tiên là đặt cảnh báo chi phí?**
+
+- Theo trang giá AWS Budgets (đọc ngày 03/12/2026), theo dõi budget và nhận thông báo là miễn phí.
+- Chỉ loại budget có "action" (tự động làm gì đó khi vượt mức) mới tính tiền, sau 2 budget đầu tiên. Lab này không dùng action, nên chi phí là 0 USD.
+- Lưu ý: cảnh báo **chỉ báo tin, không tự tắt tài nguyên**. Nhận email thì bạn cần vào xem và xoá thứ đang tốn tiền.
+
+## Kiến trúc
+
+![Billing gửi số liệu chi phí cho AWS Budgets, Budgets gửi email khi vượt ngưỡng](/static/images/100-lab-thieu-nhi/lab-001-architecture.png)
+
+1. **Billing** ghi lại chi phí của tài khoản. Số liệu được cập nhật vài lần mỗi ngày, không phải từng phút.
+2. **AWS Budgets** so chi phí với mức bạn đặt (1 USD mỗi tháng).
+3. Khi vượt ngưỡng, Budgets gửi **email** cho bạn.
+
+## Thông tin nhanh
+
+| Mục       | Giá trị                        |
+| --------- | ------------------------------ |
+| Thời gian | 15 phút                        |
+| Chi phí   | 0 USD                          |
+| Dịch vụ   | AWS Budgets, Billing           |
+| Vùng      | Toàn cầu (không cần chọn vùng) |
+| Độ khó    | Thiếu nhi                      |
+
+## Chuẩn bị
+
+- Một tài khoản AWS. Chưa có thì đăng ký tại trang AWS Free Tier và chọn gói Free.
+- Đăng nhập AWS Console bằng tài khoản root, hoặc bằng user có quyền xem Billing.
+- Một email bạn hay đọc, để nhận cảnh báo.
+
+## Các bước
+
+### Cách 1: làm trên Console (khuyên dùng)
+
+1. Đăng nhập AWS Console. Gõ **Budgets** vào ô tìm kiếm trên cùng, chọn **Budgets** (thuộc Billing and Cost Management).
+2. Bấm **Create a budget** (hoặc **Create budget** nếu tài khoản đã có budget).
+
+   ![Trang AWS Budgets với nút Create a budget](/static/images/100-lab-thieu-nhi/lab-001-01-trang-budgets.png)
+
+3. Bước 1, **Choose budget type**:
+
+   - ở **Budget setup**, chọn **Customize (advanced)**;
+   - ở **Budget types**, chọn **Cost budget**, rồi bấm **Next**.
+
+   ![Chọn Customize (advanced) rồi Cost budget](/static/images/100-lab-thieu-nhi/lab-001-02-chon-loai-budget.png)
+
+4. Bước 2, **Set your budget**:
+
+   - **Budget name:** `100lab-canh-bao-1usd`;
+
+     ![Đặt tên budget 100lab-canh-bao-1usd](/static/images/100-lab-thieu-nhi/lab-001-03-dat-ten-budget.png)
+
+   - **Period:** Monthly, **Budget renewal type:** Recurring budget (giữ mặc định);
+   - **Budgeting method:** Fixed, **Enter your budgeted amount ($):** `1.00`;
+
+     ![Đặt mức 1.00 USD mỗi tháng](/static/images/100-lab-thieu-nhi/lab-001-04-muc-1-usd.png)
+
+   - **Budget scope:** giữ **All AWS services (Recommended)**;
+   - kéo xuống **Tags (optional)**, bấm **Add new tag** hai lần, thêm `series` = `100lab` và `lab` = `001`;
+
+     ![Gắn tag series=100lab và lab=001](/static/images/100-lab-thieu-nhi/lab-001-05-gan-tag.png)
+
+   - bấm **Next**.
+
+5. Bước 3, **Configure alerts**:
+
+   - bấm **Add an alert threshold**: **Threshold** `80`, đơn vị **% of budgeted amount**, **Trigger** chọn **Actual**, **Email recipients** điền email của bạn;
+
+     ![Cảnh báo 1: chi phí thực tế vượt 80%](/static/images/100-lab-thieu-nhi/lab-001-06-canh-bao-80.png)
+
+   - bấm **Add alert threshold** để thêm cảnh báo thứ hai: **Threshold** `100`, **Trigger** chọn **Forecasted**, cùng email;
+
+     ![Cảnh báo 2: chi phí dự báo vượt 100%](/static/images/100-lab-thieu-nhi/lab-001-07-canh-bao-du-bao.png)
+
+   - dòng **Summary** dưới mỗi cảnh báo phải ghi đúng mức 0,80 USD và 1,00 USD. Bấm **Next**.
+
+6. Bước 4, **Attach actions - Optional**: để trống, bấm **Next**.
+7. Bước 5, **Review**: xem lại rồi bấm **Create budget**.
+
+   ![Trang Review trước khi bấm Create budget](/static/images/100-lab-thieu-nhi/lab-001-08-xem-lai.png)
+
+8. **Mở hộp thư và bấm link xác nhận trong email AWS gửi tới.** Từ 30/09/2026, người nhận mới phải xác nhận email thì mới nhận được cảnh báo budget. Không thấy email thì xem cả mục Spam.
+
+### Cách 2: dùng dòng lệnh trong CloudShell (tuỳ chọn)
+
+Bấm biểu tượng CloudShell (hình `>_`) trên thanh trên cùng của Console, rồi chạy:
+
+```bash
+# Tải hai file cấu hình của lab
+BASE=https://raw.githubusercontent.com/vntechies/100-bai-lab-thieu-nhi/main/tuan-00-khoi-dong/lab-001-canh-bao-hoa-don
+curl -sO $BASE/budget.json
+curl -sO $BASE/notifications.json
+
+# Đổi email mẫu thành email của bạn (sửa phần trong dấu nháy)
+EMAIL="dien-email-cua-ban-vao-day"
+sed -i "s/ban@example.com/$EMAIL/g" notifications.json
+
+# Tạo budget, gắn tag của series
+ACCOUNT_ID=$(aws sts get-caller-identity --query Account --output text)
+aws budgets create-budget \
+  --account-id "$ACCOUNT_ID" \
+  --budget file://budget.json \
+  --notifications-with-subscribers file://notifications.json \
+  --resource-tags Key=series,Value=100lab Key=lab,Value=001
+```
+
+- `budget.json` khai báo budget tên `100lab-canh-bao-1usd`, loại chi phí (COST), mức 1 USD mỗi tháng.
+- `notifications.json` khai báo hai cảnh báo: thực tế vượt 80% và dự báo vượt 100%.
+- Tạo xong, nhớ bấm link xác nhận trong email AWS gửi tới, giống bước 8 của Cách 1.
+
+## Kiểm tra kết quả
+
+![Budget đã tạo xong trên trang Budgets](/static/images/100-lab-thieu-nhi/lab-001-09-da-tao-budget.png)
+
+- Trên Console: trang **Budgets** có dòng `100lab-canh-bao-1usd`.
+- Bấm vào tên budget. Khung **Alerts** bên phải:
+
+  - **Email verification** phải là `1/1 email verified` sau khi bạn bấm link xác nhận;
+
+    ![Khung Alerts: Email verification 0/1 trước khi bấm link xác nhận](/static/images/100-lab-thieu-nhi/lab-001-10-xac-nhan-email.png)
+
+  - **View all alerts** liệt kê hai cảnh báo: Actual > 80% và Forecasted > 100%.
+
+- Tài khoản đã có chi phí trong tháng vượt 0,8 USD thì cột **Thresholds** hiện **Exceeded** ngay. Đó là chuông đang làm việc: hãy vào **Cost Explorer** xem khoản chi đến từ đâu.
+- Hoặc chạy trong CloudShell:
+
+```bash
+ACCOUNT_ID=$(aws sts get-caller-identity --query Account --output text)
+aws budgets describe-notifications-for-budget \
+  --account-id "$ACCOUNT_ID" --budget-name 100lab-canh-bao-1usd \
+  --query 'Notifications[].[NotificationType,Threshold]' --output text
+```
+
+Kết quả mong đợi:
+
+```
+ACTUAL      80.0
+FORECASTED  100.0
+```
+
+## Dọn dẹp
+
+Không cần dọn: hãy giữ cảnh báo này suốt series. Budget thường không tính tiền, và nó bảo vệ bạn trong mọi lab sau.
+
+Khi học xong cả series mà muốn xoá, chạy:
+
+```bash
+ACCOUNT_ID=$(aws sts get-caller-identity --query Account --output text)
+aws budgets delete-budget --account-id "$ACCOUNT_ID" --budget-name 100lab-canh-bao-1usd
+```
+
+## Thử thách thêm
+
+- Tạo thêm một budget từ mẫu **Zero spend budget**, để nhận email ngay khi có bất kỳ khoản chi nào lớn hơn 0,01 USD.
+- Bật MFA cho tài khoản root (menu tên tài khoản → **Security credentials**). Đây là việc thứ hai nên làm với mọi tài khoản AWS.
+- Thêm cảnh báo thứ ba: thực tế vượt 100%.
+
+## Học tiếp
+
+- **Lab tiếp theo:** [Lab 002 — Đưa CV của bạn lên mạng bằng S3](/courses/100-lab-thieu-nhi/lab-002-cv-online-s3).
+- Chi phí, tài khoản và vùng là phần nền của kỳ thi AWS Solutions Architect Associate (SAA). Muốn học bài bản: [khoá AWS SAA của VNTechies](https://vntechies.dev/courses/aws/saa/gioi-thieu).
+- Cần tư vấn lộ trình học cloud: Nhắn LAB cho Page VNTechies: [m.me/vntechies](https://m.me/vntechies).
+
+## Khoe kết quả
+
+Chụp màn hình trang Budgets có dòng `100lab-canh-bao-1usd`, đăng lên Facebook hoặc TikTok kèm **#100LabThieuNhi**.
+
+Trước khi chụp, nhớ che số tài khoản (12 chữ số ở góc trên bên phải) và email của bạn.
+
+Code của bài: [GitHub](https://github.com/vntechies/100-bai-lab-thieu-nhi/tree/main/tuan-00-khoi-dong/lab-001-canh-bao-hoa-don?utm_source=blog&utm_campaign=100lab&utm_content=lab-001)
