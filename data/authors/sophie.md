@@ -4,7 +4,6 @@ occupation: MEng | MSc AI | AWS Proserve – AI/ML
 avatar: /static/images/authors/sophie.jpeg
 linkedin: https://www.linkedin.com/in/sophie-nguyenthuthuy/
 startYear: 2021
-isMentor: true
 studentCount: 100
 successRate: 96
 highlights:
