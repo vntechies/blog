@@ -13,9 +13,14 @@ Backend của form tại `vntechies.dev/bao-cao/thi-truong-it-2026`: ghi một d
 2. Project Settings → Script Properties → thêm `NOTIFY_TO` = người nhận báo (cách nhau bằng dấu phẩy).
    Repo công khai nên không ghi địa chỉ ở đây. Không đặt thì báo về `info@vntechies.dev`.
 3. Deploy → New deployment → Web app. Execute as: **Me**. Who has access: **Anyone**. Cấp quyền Sheets và Mail.
-4. Copy URL `/exec`. Trong Cloudflare Pages → Settings → Environment variables, đặt
-   `NEXT_PUBLIC_REPORT_LEAD_URL` = URL đó (Production, và Preview nếu muốn), rồi **build lại**.
-   Biến được đọc lúc build.
+4. Copy URL `/exec`. URL nằm trong `leadEndpoint` của `data/itReport2026.js`, nên đổi deployment
+   mới thì sửa file đó và merge. Biến `NEXT_PUBLIC_REPORT_LEAD_URL` là tùy chọn, dùng để ghi đè:
+   đặt trong Cloudflare Pages → Settings → Environment variables rồi **build lại**
+   (biến được đọc lúc build; không đặt thì dùng URL trong file).
+
+   **Cảnh báo:** bản xem trước của Cloudflare cũng gửi về script thật. Gửi form trên bản xem
+   trước sẽ ghi một dòng vào Sheet thật và gửi email thật. Chỉ thử bằng email của chính bạn.
+
 5. Kiểm tra bằng email của chính bạn:
 
    ```sh
