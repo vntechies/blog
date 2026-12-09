@@ -40,8 +40,12 @@ const itReport2026 = {
     },
   ],
   // Deployed Apps Script web app (see scripts/apps-script/bao-cao-it-2026.md).
-  // Read at build time. Empty means every submit takes the fallback path and no lead is saved.
-  leadEndpoint: process.env.NEXT_PUBLIC_REPORT_LEAD_URL || '',
+  // NEXT_PUBLIC_REPORT_LEAD_URL, when set at build time, overrides the default below.
+  // The default is the URL of the web-app deployment: after editing the script, use
+  // "Manage deployments → New version" so the URL stays the same.
+  leadEndpoint:
+    process.env.NEXT_PUBLIC_REPORT_LEAD_URL ||
+    'https://script.google.com/macros/s/AKfycbxDmc-b6RfW7Mk7byf-5BJeWM-eJ_HCywPdDoEJOEjdl-KhY_g5ePa32EadKEdVbVEw/exec',
   consultMessengerUrl: 'https://m.me/vntechies?ref=tuvan-web-bao-cao-it26',
   // The block hides itself from `hideFrom` on, judged by the visitor's own clock.
   nextClass: {
