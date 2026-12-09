@@ -1,0 +1,327 @@
+---
+title: 'Lab 007 — Tra sao kê chi tiêu bằng SQL với Athena'
+draft: false
+images: ['/static/images/ogps/courses/100-lab-thieu-nhi-ogp.png']
+summary: 'Cất file sao kê chi tiêu dạng CSV lên S3 rồi hỏi nó bằng SQL với Amazon Athena xem tháng này tiền đi đâu nhiều nhất, mất 30 phút và chưa tới 0,01 USD.'
+tags: ['aws', '100labthieunhi', 's3', 'athena']
+date: '2026-12-11'
+isFree: true
+index: 7
+---
+
+> Tuần 1 · S3 và dữ liệu nhẹ · Dự án cuối tuần · 30 phút · dưới 0,01 USD
+
+Nếu cuối tháng bạn mở app ngân hàng và không nhớ nổi tiền đã đi đâu, câu trả lời nằm sẵn trong file sao kê. Ngân hàng, ví điện tử, app ghi chép chi tiêu đều cho xuất sao kê ra file CSV. Mở bằng bảng tính thì được, nhưng hỏi nhiều câu thì mệt: lọc, cộng, sắp xếp lại từ đầu cho mỗi câu.
+
+Dự án cuối tuần này cất file sao kê lên S3, rồi hỏi nó bằng SQL với Amazon Athena. Mỗi câu hỏi là một câu SQL. Tháng sau thêm file mới vào cùng thư mục, câu SQL cũ chạy lại được ngay. Bài cũng ghép kiến thức cả tuần: bucket riêng tư ([Lab 003](/courses/100-lab-thieu-nhi/lab-003-buc-tranh-luu-tru-s3)), thư mục theo tháng ([Lab 004](/courses/100-lab-thieu-nhi/lab-004-sao-luu-anh-dien-thoai)), và bước dọn dẹp có kiểm tra.
+
+Đây cũng chính là cách các đội dữ liệu làm việc với "data lake": dữ liệu nằm trên S3, Athena đọc khi cần, trả tiền theo lượng dữ liệu quét. Không có máy chủ hay cơ sở dữ liệu nào phải dựng.
+
+## Athena đọc file trên S3 thế nào
+
+Sơ đồ đi từ trái sang: file CSV trên S3, một bảng mô tả file đó, Athena chạy SQL trên bảng, và cuối cùng là câu trả lời.
+
+![File CSV trên S3, bảng chi_tieu trong Glue Data Catalog, Athena chạy SQL ra kết quả](/static/images/100-lab-thieu-nhi/lab-007-architecture.png)
+
+File `chi-tieu-2026-11.csv` nằm trong thư mục `sao-ke/` của một bucket riêng tư. Lệnh `CREATE EXTERNAL TABLE` tạo bảng `chi_tieu` trong AWS Glue Data Catalog, một cuốn danh bạ ghi lại các bảng. Bảng chỉ _mô tả_ dữ liệu: có những cột nào, kiểu gì, file nằm ở đâu. Dữ liệu vẫn nằm nguyên trên S3. Khi bạn chạy SQL, Athena đọc bảng để biết phải quét file nào, quét file CSV và trả kết quả.
+
+Bạn cũng tạo một workgroup riêng tên `100lab-007`. Workgroup giống một góc làm việc riêng trong Athena, ở đây nó dùng chế độ **Athena managed** cho kết quả truy vấn: Athena tự cất kết quả trong 24 giờ, bạn không phải tạo thêm bucket để chứa kết quả.
+
+Dữ liệu mẫu là sao kê tháng 11/2026 của một nhân vật hư cấu, gồm 38 khoản chi với bốn cột:
+
+| Cột        | Ví dụ            | Kiểu     |
+| ---------- | ---------------- | -------- |
+| `ngay`     | `2026-11-14`     | `DATE`   |
+| `mo_ta`    | `Ăn lẩu với bạn` | `STRING` |
+| `danh_muc` | `Ăn uống`        | `STRING` |
+| `so_tien`  | `280000` (đồng)  | `INT`    |
+
+## Thông tin nhanh
+
+| Mục       | Giá trị                                         |
+| --------- | ----------------------------------------------- |
+| Thời gian | 30 phút                                         |
+| Chi phí   | dưới 0,01 USD                                   |
+| Dịch vụ   | Amazon S3, Amazon Athena, AWS Glue Data Catalog |
+| Vùng      | `ap-southeast-1` (Singapore)                    |
+| Độ khó    | Thiếu nhi (biết SQL cơ bản thì càng nhanh)      |
+
+Về tiền (bảng giá AWS vùng Singapore, đọc ngày 07/12/2026): Athena tính 5 USD cho mỗi TB dữ liệu quét, mỗi câu tính tối thiểu 10 MB. File mẫu chỉ vài KB, nên mỗi câu tốn khoảng 0,00005 USD. Glue Data Catalog miễn phí cho 1 triệu object lưu trữ và 1 triệu lượt gọi đầu tiên mỗi tháng, trong khi lab chỉ tạo một database và một bảng. Kết quả truy vấn ở chế độ Athena managed không tính thêm phí và tự xoá sau 24 giờ.
+
+## Chuẩn bị
+
+Bạn cần làm xong [Lab 001](/courses/100-lab-thieu-nhi/lab-001-canh-bao-hoa-don) và [Lab 003](/courses/100-lab-thieu-nhi/lab-003-buc-tranh-luu-tru-s3). File mẫu là [`src/sao-ke/chi-tieu-2026-11.csv`](https://github.com/vntechies/100-bai-lab-thieu-nhi/blob/main/tuan-01-s3-du-lieu-nhe/lab-007-tra-sao-ke-athena/src/sao-ke/chi-tieu-2026-11.csv), kèm hai file SQL [`src/tao-bang.sql`](https://github.com/vntechies/100-bai-lab-thieu-nhi/blob/main/tuan-01-s3-du-lieu-nhe/lab-007-tra-sao-ke-athena/src/tao-bang.sql) và [`src/truy-van.sql`](https://github.com/vntechies/100-bai-lab-thieu-nhi/blob/main/tuan-01-s3-du-lieu-nhe/lab-007-tra-sao-ke-athena/src/truy-van.sql). Vùng làm việc là **Asia Pacific (Singapore) ap-southeast-1**.
+
+> **Muốn thử với sao kê thật của bạn?** Xoá số tài khoản, số thẻ và tên người nhận trước khi upload, và đưa file về đúng bốn cột như file mẫu. Trong ô mô tả không được có dấu phẩy.
+
+## Làm trên Console
+
+### Phần A: cất sao kê lên S3
+
+1. Mở S3, kiểm tra vùng là **Asia Pacific (Singapore)**, bấm **Create bucket**.
+2. **Bucket name** đặt là `sao-ke-100lab-` cộng 6 ký tự tuỳ ý (chữ thường và số). Giữ nguyên **Block all public access**. Ở **Tags**, thêm `series` = `100lab` và `lab` = `007`. Bấm **Create bucket**.
+
+   ![Tạo bucket tên sao-ke-100lab-, Block all public access giữ nguyên](/static/images/100-lab-thieu-nhi/lab-007-01-tao-bucket.png)
+
+3. Mở bucket, **Create folder** tên `sao-ke`, vào thư mục đó, rồi **Upload** file `chi-tieu-2026-11.csv`.
+
+   ![Thư mục sao-ke/ có file CSV](/static/images/100-lab-thieu-nhi/lab-007-02-upload-csv.png)
+
+Để ý một chuyện ở bước 3: Athena đọc _cả thư mục_, không đọc riêng một file. Vì vậy file CSV phải nằm trong thư mục `sao-ke/`, và thư mục này chỉ chứa file sao kê. Lỡ để thêm một file ghi chú vào đó, Athena cũng cố đọc nó thành các khoản chi.
+
+### Phần B: tạo workgroup cho Athena
+
+4. Gõ **Athena** vào ô tìm kiếm, mở Athena. Ở menu bên trái, chọn **Workgroups** → **Create workgroup**.
+5. Điền **Workgroup name** là `100lab-007`.
+
+   ![Trang Create workgroup, tên 100lab-007](/static/images/100-lab-thieu-nhi/lab-007-03-tao-workgroup.png)
+
+   Ở **Query result configuration**, giữ **Athena managed** (đã chọn sẵn). Ở **Tags**, thêm `series` = `100lab` và `lab` = `007`.
+
+   ![Query result configuration chọn Athena managed](/static/images/100-lab-thieu-nhi/lab-007-04-athena-managed.png)
+
+6. Bấm **Create workgroup**.
+
+### Phần C: tạo bảng và hỏi bằng SQL
+
+7. Ở menu bên trái, chọn **Query editor**. Ở góc trên bên phải, đổi **Workgroup** sang `100lab-007`, rồi bấm **Acknowledge** nếu Athena hỏi. Đừng bỏ qua bước đổi workgroup: không đổi thì câu SQL chạy ở một workgroup khác, không có cấu hình Athena managed bạn vừa chọn.
+
+   ![Query editor, chọn workgroup 100lab-007](/static/images/100-lab-thieu-nhi/lab-007-05-chon-workgroup.png)
+
+8. Dán câu sau vào ô soạn, bấm **Run**:
+
+   ```sql
+   CREATE DATABASE sao_ke_100lab;
+   ```
+
+   ![Câu CREATE DATABASE chạy xong](/static/images/100-lab-thieu-nhi/lab-007-06-tao-database.png)
+
+9. Xoá ô soạn, dán câu tạo bảng trong [`src/tao-bang.sql`](https://github.com/vntechies/100-bai-lab-thieu-nhi/blob/main/tuan-01-s3-du-lieu-nhe/lab-007-tra-sao-ke-athena/src/tao-bang.sql), **thay `TEN_BUCKET` bằng tên bucket của bạn**, bấm **Run**:
+
+   ```sql
+   CREATE EXTERNAL TABLE sao_ke_100lab.chi_tieu (
+     ngay     DATE,
+     mo_ta    STRING,
+     danh_muc STRING,
+     so_tien  INT
+   )
+   ROW FORMAT DELIMITED FIELDS TERMINATED BY ','
+   LOCATION 's3://TEN_BUCKET/sao-ke/'
+   TBLPROPERTIES ('skip.header.line.count' = '1');
+   ```
+
+   Chạy xong, ở khung **Data** bên trái, đổi **Database** sang `sao_ke_100lab`: bảng `chi_tieu` hiện ra với bốn cột.
+
+   ![CREATE EXTERNAL TABLE chạy xong, bảng chi_tieu hiện bên trái](/static/images/100-lab-thieu-nhi/lab-007-07-tao-bang.png)
+
+10. Chạy lần lượt ba câu hỏi trong [`src/truy-van.sql`](https://github.com/vntechies/100-bai-lab-thieu-nhi/blob/main/tuan-01-s3-du-lieu-nhe/lab-007-tra-sao-ke-athena/src/truy-van.sql), mỗi lần một câu. Câu đầu tiên:
+
+    ```sql
+    SELECT danh_muc, SUM(so_tien) AS tong_chi, COUNT(*) AS so_lan
+    FROM sao_ke_100lab.chi_tieu
+    GROUP BY danh_muc
+    ORDER BY tong_chi DESC;
+    ```
+
+    ![Kết quả câu hỏi 1: tổng chi theo danh mục](/static/images/100-lab-thieu-nhi/lab-007-08-ket-qua-danh-muc.png)
+
+## Câu CREATE EXTERNAL TABLE nói gì
+
+Câu tạo bảng ở bước 9 là phần đáng hiểu nhất của bài, nên đọc chậm từng dòng một.
+
+Dòng đầu, `CREATE EXTERNAL TABLE sao_ke_100lab.chi_tieu (`, tạo bảng `chi_tieu` trong database `sao_ke_100lab`. Chữ `EXTERNAL` nghĩa là dữ liệu nằm ở ngoài, trên S3. Thứ được cất trong Glue Data Catalog chỉ là bản mô tả, nên xoá bảng không đụng tới file CSV.
+
+Bốn dòng tiếp theo khai báo bốn cột, theo đúng thứ tự cột trong file CSV. Athena khớp theo vị trí: cột thứ nhất của file vào `ngay`, cột thứ hai vào `mo_ta`, cứ thế. `DATE` đọc được ngày dạng `2026-11-14`. `INT` dành cho số tiền, nên trong file số tiền phải là số trơn như `280000`, không có dấu chấm ngăn hàng nghìn.
+
+`ROW FORMAT DELIMITED FIELDS TERMINATED BY ','` nói rằng mỗi dòng của file là một bản ghi, các cột ngăn nhau bằng dấu phẩy. Đây chính là lý do ô mô tả không được có dấu phẩy: một dấu phẩy thừa trong `mo_ta` sẽ cắt dòng đó thành nhiều cột hơn, và phần sau bị lệch sang cột bên cạnh.
+
+`LOCATION 's3://TEN_BUCKET/sao-ke/'` trỏ tới một thư mục chứ không phải một file. Nhìn sơ đồ dưới: hai file của hai tháng cùng đổ vào một bảng `chi_tieu`, và Athena quét cả thư mục mỗi lần chạy. Tháng sau bạn chỉ việc upload file mới vào `sao-ke/`, không cần sửa bảng.
+
+![Athena đọc cả thư mục sao-ke/: file tháng 11 và tháng 12 cùng vào bảng chi_tieu, không cần sửa bảng](/static/images/100-lab-thieu-nhi/lab-007-athena-doc-thu-muc.png)
+
+Dòng cuối, `TBLPROPERTIES ('skip.header.line.count' = '1')`, bảo Athena bỏ qua dòng đầu tiên của file, tức dòng tiêu đề `ngay,mo_ta,danh_muc,so_tien`. Thiếu dòng này, tiêu đề bị đọc như một khoản chi.
+
+## Làm bằng dòng lệnh trong CloudShell
+
+Chọn một trong hai cách thôi. Workgroup `100lab-007` và database `sao_ke_100lab` có tên cố định, nên làm cách thứ hai khi chưa dọn cách thứ nhất thì các lệnh tạo sẽ báo lỗi vì tên đã có. Mở CloudShell ở vùng Singapore rồi dán từng khối.
+
+```bash
+REGION=ap-southeast-1
+BUCKET=sao-ke-100lab-$(tr -dc 'a-z0-9' </dev/urandom | head -c6)
+echo "Tên bucket của bạn: $BUCKET"
+
+BASE=https://raw.githubusercontent.com/vntechies/100-bai-lab-thieu-nhi/main/tuan-01-s3-du-lieu-nhe/lab-007-tra-sao-ke-athena
+curl -sO $BASE/src/sao-ke/chi-tieu-2026-11.csv
+curl -sO $BASE/src/chay-sql.sh && chmod +x chay-sql.sh
+curl -sO $BASE/cleanup.sh && chmod +x cleanup.sh
+```
+
+Lần này tải ba thứ: file sao kê, script `chay-sql.sh` để chạy SQL từ dòng lệnh, và script dọn dẹp.
+
+```bash
+# 1. Bucket riêng tư, gắn tag, upload sao kê vào thư mục sao-ke/
+aws s3api create-bucket --bucket "$BUCKET" --region $REGION \
+  --create-bucket-configuration LocationConstraint=$REGION
+aws s3api put-bucket-tagging --bucket "$BUCKET" \
+  --tagging 'TagSet=[{Key=series,Value=100lab},{Key=lab,Value=007}]'
+aws s3 cp chi-tieu-2026-11.csv "s3://$BUCKET/sao-ke/"
+```
+
+Phần S3 giống Lab 003. Đích `sao-ke/` kết thúc bằng dấu `/`, nên file vào "thư mục" `sao-ke` với tên gốc, đúng chỗ bảng sẽ trỏ tới.
+
+```bash
+# 2. Workgroup dùng kết quả Athena managed, gắn tag
+aws athena create-work-group --name 100lab-007 --region $REGION \
+  --configuration 'ManagedQueryResultsConfiguration={Enabled=true}' \
+  --tags Key=series,Value=100lab Key=lab,Value=007
+```
+
+`ManagedQueryResultsConfiguration={Enabled=true}` tương đương chọn **Athena managed** ở bước 5 trên Console. Workgroup cũng được gắn tag, để script dọn dẹp kiểm tra được nó.
+
+```bash
+# 3. Tạo database và bảng (chay-sql.sh chạy một câu SQL trên workgroup 100lab-007)
+./chay-sql.sh "CREATE DATABASE sao_ke_100lab"
+./chay-sql.sh "CREATE EXTERNAL TABLE sao_ke_100lab.chi_tieu (ngay DATE, mo_ta STRING, danh_muc STRING, so_tien INT)
+  ROW FORMAT DELIMITED FIELDS TERMINATED BY ','
+  LOCATION 's3://$BUCKET/sao-ke/'
+  TBLPROPERTIES ('skip.header.line.count' = '1')"
+```
+
+Hai câu SQL y hệt bước 8 và 9 trên Console, chỉ viết gọn bốn cột trên một dòng. Để ý câu tạo bảng nằm trong dấu nháy kép, nên `$BUCKET` được shell thay bằng tên bucket thật trước khi gửi đi. Bạn không phải sửa `TEN_BUCKET` bằng tay như trên Console. Còn dấu nháy đơn bên trong là dấu nháy của SQL.
+
+```bash
+# 4. Hỏi: tháng này tiền đi đâu nhiều nhất?
+./chay-sql.sh "SELECT danh_muc, SUM(so_tien) AS tong_chi, COUNT(*) AS so_lan
+  FROM sao_ke_100lab.chi_tieu GROUP BY danh_muc ORDER BY tong_chi DESC"
+```
+
+Đây là câu hỏi 1. Kết quả in ra thành bảng ngay trong CloudShell, dòng đầu là tên cột. Hai câu còn lại nằm trong `truy-van.sql`; bạn chạy chúng bằng `chay-sql.sh` theo cùng cách, hoặc dán vào Query editor.
+
+### Bên trong chay-sql.sh
+
+Athena không trả kết quả ngay khi bạn gửi câu SQL. Nó nhận câu hỏi, đưa cho bạn một mã, rồi chạy ở phía sau. Script [`chay-sql.sh`](https://github.com/vntechies/100-bai-lab-thieu-nhi/blob/main/tuan-01-s3-du-lieu-nhe/lab-007-tra-sao-ke-athena/src/chay-sql.sh) gói cả quá trình gửi, chờ và lấy kết quả vào một lệnh:
+
+```bash
+QID=$(aws athena start-query-execution --region "$REGION" --work-group "$WG" \
+  --query-string "$SQL" --query QueryExecutionId --output text)
+```
+
+`start-query-execution` gửi câu SQL vào workgroup `100lab-007` (biến `WG` trong script) và chỉ trả về mã của lần chạy, cất vào `QID`. Vì workgroup đã dùng Athena managed, lệnh không cần chỉ chỗ lưu kết quả.
+
+```bash
+while :; do
+  STATE=$(aws athena get-query-execution --region "$REGION" --query-execution-id "$QID" \
+    --query QueryExecution.Status.State --output text)
+  case "$STATE" in
+    SUCCEEDED) break ;;
+    FAILED|CANCELLED)
+      aws athena get-query-execution --region "$REGION" --query-execution-id "$QID" \
+        --query QueryExecution.Status.StateChangeReason --output text
+      exit 1 ;;
+  esac
+  sleep 1
+done
+```
+
+Đây là vòng chờ. Mỗi giây, script hỏi Athena trạng thái của câu SQL. Gặp `SUCCEEDED` thì thoát vòng lặp để đi lấy kết quả. Gặp `FAILED` hoặc `CANCELLED` thì in lý do thất bại (`StateChangeReason`) rồi dừng với mã lỗi, nên gõ sai tên cột hay quên dấu nháy thì bạn đọc lỗi ngay ở đây. Trạng thái nào khác nghĩa là câu SQL vẫn đang chạy, script `sleep 1` rồi hỏi lại.
+
+```bash
+aws athena get-query-results --region "$REGION" --query-execution-id "$QID" \
+  --query 'ResultSet.Rows[*].Data[*].VarCharValue' --output text | column -t -s $'\t'
+```
+
+Dòng cuối lấy kết quả. `--query` rút giá trị của từng ô trong từng dòng, `--output text` in mỗi dòng kết quả thành một dòng chữ với các ô ngăn nhau bằng ký tự tab. `column -t -s $'\t'` căn các ô đó thẳng hàng thành cột cho dễ đọc.
+
+## Kiểm tra kết quả
+
+Với file mẫu, ba câu hỏi cho kết quả như sau.
+
+### 1. Tiền đi đâu nhiều nhất?
+
+Tổng chi tháng 11 là 11.396.000 đồng.
+
+| danh_muc | tong_chi | so_lan |
+| -------- | -------- | ------ |
+| Nhà cửa  | 5335000  | 4      |
+| Ăn uống  | 2599000  | 17     |
+| Mua sắm  | 1840000  | 4      |
+| Đi lại   | 758000   | 7      |
+| Giải trí | 434000   | 4      |
+| Học tập  | 430000   | 2      |
+
+Ăn uống chỉ đứng thứ hai về số tiền, nhưng chiếm 17 trên 38 lần chi. Những khoản nhỏ hằng ngày cộng lại không hề nhỏ.
+
+### 2. Năm khoản chi lớn nhất
+
+```sql
+SELECT ngay, mo_ta, so_tien
+FROM sao_ke_100lab.chi_tieu
+ORDER BY so_tien DESC
+LIMIT 5;
+```
+
+Sắp theo số tiền giảm dần rồi lấy 5 dòng đầu. Kết quả: tiền nhà 4.500.000; giày chạy bộ 890.000; tiền điện 620.000; áo khoác 450.000; đi chợ cuối tuần ngày 21/11 380.000.
+
+![Kết quả câu hỏi 2: năm khoản chi lớn nhất](/static/images/100-lab-thieu-nhi/lab-007-09-ket-qua-top-5.png)
+
+### 3. Cuối tuần hay ngày thường?
+
+```sql
+SELECT CASE WHEN day_of_week(ngay) IN (6, 7) THEN 'Cuối tuần' ELSE 'Ngày thường' END AS loai_ngay,
+       SUM(so_tien) AS tong_chi
+FROM sao_ke_100lab.chi_tieu
+GROUP BY 1
+ORDER BY tong_chi DESC;
+```
+
+`day_of_week(ngay)` trả về thứ trong tuần dưới dạng số, thứ Hai là 1 và Chủ nhật là 7, nên `IN (6, 7)` là thứ Bảy và Chủ nhật. `CASE WHEN` gắn nhãn "Cuối tuần" hoặc "Ngày thường" cho từng khoản chi, còn `GROUP BY 1` nghĩa là gom nhóm theo cột thứ nhất trong `SELECT`, tức chính cái nhãn đó. Kết quả: ngày thường 8.082.000, cuối tuần 3.314.000.
+
+![Kết quả câu hỏi 3, có dòng Data scanned](/static/images/100-lab-thieu-nhi/lab-007-10-ket-qua-cuoi-tuan.png)
+
+Nhìn xuống góc dưới kết quả: Athena ghi **Data scanned** khoảng 1,8 KB. Athena tính tiền theo lượng dữ liệu quét, nhưng file nhỏ như thế này thì mỗi câu vẫn bị tính tối thiểu 10 MB, tức khoảng 0,00005 USD.
+
+## Dọn dẹp
+
+Bài này tạo ra ba thứ ở ba chỗ khác nhau: database và bảng trong Glue Data Catalog, workgroup trong Athena, bucket trong S3. Script dọn cả ba:
+
+```bash
+./cleanup.sh "$BUCKET"
+```
+
+Ba dòng xoá chính trong script:
+
+```bash
+aws glue delete-database --name "$DB" --region "$REGION" 2>/dev/null || true   # xoá luôn bảng bên trong
+aws athena delete-work-group --work-group "$WG" --recursive-delete-option --region "$REGION" 2>/dev/null || true
+aws s3 rb "s3://$BUCKET" --force --region "$REGION"
+```
+
+Database `sao_ke_100lab` nằm trong Glue Data Catalog, và xoá database thì xoá luôn bảng `chi_tieu` bên trong. `--recursive-delete-option` cho phép xoá workgroup `100lab-007` cùng mọi thứ còn nằm trong nó. Đuôi `2>/dev/null || true` ở hai dòng đầu có nghĩa: thứ này đã bị xoá từ trước cũng không sao, script cứ chạy tiếp. Nhờ vậy bạn chạy lại script bao nhiêu lần cũng được. Dòng cuối là `aws s3 rb --force` quen thuộc từ Lab 003.
+
+Sau đó script kiểm tra từng thứ đã biến mất, rồi kiểm tra không còn tài nguyên nào gắn tag `lab=007`. Bạn cần thấy đủ bốn dòng bắt đầu bằng `✓`: database, workgroup, bucket, và dòng `✓ Không còn tài nguyên nào của Lab 007`.
+
+Làm trên Console thì đi theo ba bước:
+
+1. Athena → **Query editor** (workgroup `100lab-007`) → chạy `DROP DATABASE sao_ke_100lab CASCADE;`. Chữ `CASCADE` để xoá luôn các bảng bên trong.
+2. Athena → **Workgroups** → chọn `100lab-007` → **Actions** → **Delete**.
+3. S3 → chọn bucket → **Empty** → gõ `permanently delete` → **Empty**; rồi **Delete** → gõ tên bucket → **Delete bucket**.
+
+## Thử thách thêm
+
+- Thêm câu hỏi: ngày nào trong tháng tiêu nhiều nhất? Gợi ý: `GROUP BY ngay ORDER BY SUM(so_tien) DESC LIMIT 1`.
+- Tạo một file `chi-tieu-2026-12.csv` cho tháng 12, upload vào cùng thư mục `sao-ke/`, rồi chạy lại câu hỏi 1. Không cần sửa bảng.
+- Bật Versioning cho bucket sao kê như [Lab 006](/courses/100-lab-thieu-nhi/lab-006-chong-xoa-nham-versioning), để file sao kê không bao giờ mất vì xoá nhầm. Nhớ rằng bucket có Versioning phải xoá theo cách của `cleanup.sh` Lab 006, vì `aws s3 rb --force` không xoá các phiên bản cũ.
+
+## Học tiếp
+
+Tuần 1 khép lại ở đây. Tuần sau chuyển sang các dịch vụ AI có sẵn, bắt đầu từ Lab 008.
+
+S3, Glue Data Catalog và Athena là bộ ba trung tâm của đề thi AWS Certified Data Engineer – Associate (DEA). Muốn học bài bản thì xem [khoá AWS DEA của VNTechies](/courses/aws/dea/gioi-thieu).
+
+Cần tư vấn lộ trình học cloud: Nhắn LAB cho Page VNTechies: [m.me/vntechies](https://m.me/vntechies)
+
+## Khoe kết quả
+
+Chụp bảng kết quả câu hỏi 1, kèm một câu SQL bạn tự nghĩ ra. Đăng kèm **#100LabThieuNhi**, nhớ che số tài khoản và email. Nếu dùng sao kê thật thì đừng đăng số tiền.
+
+Code của bài: [GitHub](https://github.com/vntechies/100-bai-lab-thieu-nhi/tree/main/tuan-01-s3-du-lieu-nhe/lab-007-tra-sao-ke-athena?utm_source=blog&utm_campaign=100lab&utm_content=lab-007)

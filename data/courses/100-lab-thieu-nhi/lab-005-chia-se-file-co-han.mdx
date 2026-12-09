@@ -1,0 +1,175 @@
+---
+title: 'Lab 005 — Chia sẻ file có hạn dùng'
+draft: false
+images: ['/static/images/ogps/courses/100-lab-thieu-nhi-ogp.png']
+summary: 'Gửi file cho bạn bè bằng một link S3 tự hết hạn sau 5 phút, trong khi bucket vẫn riêng tư từ đầu đến cuối, mất 15 phút và chưa tới 0,01 USD.'
+tags: ['aws', '100labthieunhi', 's3']
+date: '2026-12-09'
+isFree: true
+index: 5
+---
+
+> Tuần 1 · S3 và dữ liệu nhẹ · 15 phút · dưới 0,01 USD
+
+Hằng ngày ta gửi file cho người khác: thiệp mời, hợp đồng thuê nhà, bản scan giấy tờ. Gửi thì nhanh, nhưng link đã gửi đi rồi thì không biết nó bị chuyển tiếp tới đâu. Bài này làm khác: file nằm yên trong bucket riêng tư, còn người nhận cầm một link chỉ sống 5 phút. Hết giờ, link chết, file vẫn an toàn trong bucket.
+
+Bạn không phải mở bucket công khai như [Lab 002](/courses/100-lab-thieu-nhi/lab-002-cv-online-s3), cũng không phải tạo tài khoản cho người nhận. Các ứng dụng thật dùng đúng cách này để cho người dùng tải hoá đơn, ảnh, báo cáo mà không mở bucket ra ngoài.
+
+## Link có chữ ký hoạt động ra sao
+
+Loại link này tên là presigned URL, tạm dịch là link có chữ ký. Ở Lab 003 bạn đã gặp nó một lần, khi bấm **Open** và thấy thanh địa chỉ có thêm `X-Amz-Signature`. Lần này bạn tự tạo nó, tự chọn thời hạn, rồi đưa cho người khác.
+
+Đọc sơ đồ từ trái sang: một file trong bucket riêng tư, một link có hạn 5 phút, và hai kết cục tuỳ người nhận mở link lúc nào.
+
+![Bạn tạo link có hạn 5 phút; trong 5 phút bạn bè mở được file, sau đó nhận lỗi 403](/static/images/100-lab-thieu-nhi/lab-005-architecture.png)
+
+File `thiep-moi-tat-nien.pdf` nằm trong bucket riêng tư. Bạn tạo một presigned URL cho file đó, hạn 5 phút. Link mang theo chữ ký của _bạn_, nên S3 cho phép mở file như thể chính bạn đang mở. Bạn bè mở link trong 5 phút thì thấy file. Sau 5 phút, S3 trả lỗi `403` kèm dòng `Request has expired`.
+
+Trước khi dùng link có hạn cho việc thật, nhớ mấy điều. Ai có link cũng mở được cho tới khi hết hạn, nên chỉ gửi cho đúng người. Link đã gửi thì không thu hồi riêng được; muốn chặn sớm, bạn phải xoá hoặc đổi tên file. Hạn dài nhất là 12 giờ nếu tạo trên Console, và 7 ngày nếu tạo bằng dòng lệnh với access key của IAM user.
+
+Điều cuối là chỗ hay vấp nhất. Link tạo bằng **quyền tạm thời** (CloudShell, đăng nhập SSO) sẽ hết hạn sớm hơn nếu phiên đăng nhập của bạn hết trước. Hạn ghi trong link dài đến đâu cũng vậy: phiên hết lúc nào, link chết lúc đó.
+
+## Thông tin nhanh
+
+| Mục       | Giá trị                                                          |
+| --------- | ---------------------------------------------------------------- |
+| Thời gian | 15 phút (có 5 phút chờ link hết hạn)                             |
+| Chi phí   | dưới 0,01 USD (một file PDF khoảng 120 KB, xoá ngay sau khi làm) |
+| Dịch vụ   | Amazon S3                                                        |
+| Vùng      | `ap-southeast-1` (Singapore)                                     |
+| Độ khó    | Thiếu nhi                                                        |
+
+## Chuẩn bị
+
+Bạn cần làm xong [Lab 001](/courses/100-lab-thieu-nhi/lab-001-canh-bao-hoa-don) và [Lab 003](/courses/100-lab-thieu-nhi/lab-003-buc-tranh-luu-tru-s3). File để gửi là [`src/thiep-moi-tat-nien.pdf`](https://github.com/vntechies/100-bai-lab-thieu-nhi/blob/main/tuan-01-s3-du-lieu-nhe/lab-005-chia-se-file-co-han/src/thiep-moi-tat-nien.pdf), thiệp mời cho một sự kiện hư cấu; bạn cũng có thể dùng một file bất kỳ không chứa thông tin nhạy cảm. Vùng làm việc là **Asia Pacific (Singapore) ap-southeast-1**.
+
+## Làm trên Console
+
+1. Mở S3, kiểm tra vùng là **Asia Pacific (Singapore)**, bấm **Create bucket**.
+2. **Bucket name** đặt là `chia-se-100lab-` cộng 6 ký tự tuỳ ý (chữ thường và số). Giữ nguyên **Block all public access**.
+
+   ![Tạo bucket tên chia-se-100lab-](/static/images/100-lab-thieu-nhi/lab-005-01-tao-bucket.png)
+
+3. Ở **Tags**, thêm `series` = `100lab` và `lab` = `005`. Bấm **Create bucket**.
+4. Mở bucket, bấm **Upload** → **Add files** → chọn `thiep-moi-tat-nien.pdf` → **Upload** → **Close**.
+
+   ![File thiep-moi-tat-nien.pdf đã upload vào bucket](/static/images/100-lab-thieu-nhi/lab-005-02-upload.png)
+
+5. Tick ô cạnh tên file, mở menu **Actions** → **Share with a presigned URL**.
+
+   ![Menu Actions với mục Share with a presigned URL](/static/images/100-lab-thieu-nhi/lab-005-03-object-actions.png)
+
+6. Ở ô thời hạn, chọn **Minutes**, nhập `5`, bấm **Create presigned URL**.
+
+   ![Hộp thoại tạo link, thời hạn Minutes, 5](/static/images/100-lab-thieu-nhi/lab-005-04-thoi-han-5-phut.png)
+
+   Link được copy sẵn vào bộ nhớ tạm (clipboard), Console báo cho bạn biết ngay.
+
+   ![Thông báo đã tạo và copy link](/static/images/100-lab-thieu-nhi/lab-005-05-da-copy-link.png)
+
+7. Dán link vào một cửa sổ ẩn danh, hoặc gửi qua tin nhắn cho chính bạn rồi mở trên điện thoại. Thiệp mời hiện ra. Đồng hồ 5 phút bắt đầu chạy từ lúc tạo link, nên đừng để quá lâu mới mở.
+
+   ![Mở link, thiệp mời hiện ra](/static/images/100-lab-thieu-nhi/lab-005-06-mo-duoc-file.png)
+
+## Làm bằng dòng lệnh trong CloudShell
+
+Chọn một trong hai cách thôi, làm cả hai thì nhớ dọn cả hai bucket. Mở CloudShell ở vùng Singapore rồi dán từng khối.
+
+```bash
+REGION=ap-southeast-1
+BUCKET=chia-se-100lab-$(tr -dc 'a-z0-9' </dev/urandom | head -c6)
+echo "Tên bucket của bạn: $BUCKET"
+
+BASE=https://raw.githubusercontent.com/vntechies/100-bai-lab-thieu-nhi/main/tuan-01-s3-du-lieu-nhe/lab-005-chia-se-file-co-han
+curl -sO $BASE/src/thiep-moi-tat-nien.pdf
+curl -sO $BASE/cleanup.sh && chmod +x cleanup.sh
+```
+
+Phần mở đầu quen thuộc từ Lab 003: đặt tên bucket có đuôi ngẫu nhiên, tải file mẫu và script dọn dẹp về CloudShell.
+
+```bash
+# 1. Tạo bucket riêng tư, gắn tag, upload file
+aws s3api create-bucket --bucket "$BUCKET" --region $REGION \
+  --create-bucket-configuration LocationConstraint=$REGION
+aws s3api put-bucket-tagging --bucket "$BUCKET" \
+  --tagging 'TagSet=[{Key=series,Value=100lab},{Key=lab,Value=005}]'
+aws s3 cp thiep-moi-tat-nien.pdf "s3://$BUCKET/"
+```
+
+Tạo bucket ở Singapore (vẫn cần `LocationConstraint`), gắn tag `lab=005`, rồi chép file lên. Đích của `aws s3 cp` kết thúc bằng dấu `/`, nên file giữ nguyên tên gốc và nằm ngay gốc bucket.
+
+```bash
+# 2. Tạo link có hạn 300 giây (5 phút)
+LINK=$(aws s3 presign "s3://$BUCKET/thiep-moi-tat-nien.pdf" --expires-in 300 --region $REGION)
+echo "$LINK"
+```
+
+`aws s3 presign` ký link ngay trên CloudShell bằng thông tin đăng nhập của bạn, rồi trả link về. `--expires-in` tính bằng giây, nên 300 là 5 phút. Link được cất vào biến `LINK` để lát nữa kiểm tra bằng `curl`, và `echo` in nó ra để bạn copy.
+
+Nhìn kỹ link in ra, bạn sẽ thấy sau dấu `?` là một loạt tham số bắt đầu bằng `X-Amz-`. Hai tham số đáng chú ý nhất: `X-Amz-Expires=300` là hạn dùng, còn `X-Amz-Signature=...` là chữ ký. Chữ ký được tính từ đường dẫn file, thời hạn và các tham số còn lại, nên sửa bất kỳ phần nào thì chữ ký không còn khớp. Vì tạo trong CloudShell, link còn có thêm `X-Amz-Security-Token`, dấu hiệu link được ký bằng quyền tạm thời. Đây là lý do link tạo trong CloudShell có thể chết trước hạn nếu phiên của bạn hết trước.
+
+## Kiểm tra kết quả
+
+Nếu làm trên Console, các lệnh `curl` dưới đây cần biến `LINK`. Mở CloudShell và gán `LINK` bằng link bạn vừa copy, đặt trong dấu nháy kép vì link có ký tự `&`.
+
+### Trong 5 phút
+
+Mở link, bạn thấy thiệp mời. Bằng lệnh, kết quả mong đợi là `200`:
+
+```bash
+curl -s -o /dev/null -w "%{http_code}\n" "$LINK"
+```
+
+### Đọc link
+
+Trong link có `X-Amz-Expires=300` (hạn 300 giây) và `X-Amz-Signature=...` (chữ ký). Sửa một ký tự bất kỳ trong chữ ký rồi mở lại: S3 trả `403`, vì chữ ký không còn khớp.
+
+Sơ đồ dưới tóm lại hai điều S3 kiểm tra mỗi khi có người mở link: chữ ký có khớp không, và link còn hạn không. Qua cả hai thì S3 trả file (mã 200). Trượt một trong hai là 403: chữ ký bị sửa thì báo không khớp, quá hạn thì báo `Request has expired`.
+
+![S3 kiểm tra chữ ký và hạn dùng: qua cả hai ra 200, trượt một trong hai ra 403](/static/images/100-lab-thieu-nhi/lab-005-link-co-chu-ky.png)
+
+### Sau 5 phút
+
+Mở lại đúng link đó. Bạn thấy trang XML có `AccessDenied` và `Request has expired`.
+
+![Sau 5 phút, trang XML báo Request has expired](/static/images/100-lab-thieu-nhi/lab-005-07-het-han.png)
+
+Bằng lệnh:
+
+```bash
+curl -s "$LINK" | grep -o '<Message>[^<]*</Message>'
+```
+
+Lần này `curl` lấy cả nội dung S3 trả về, và `grep -o` chỉ in đúng phần thẻ `<Message>`, tức câu báo lỗi của S3.
+
+Thêm một phép thử cuối: mở thẳng Object URL của file, không có chữ ký. Kết quả luôn là `403`, vì bucket vẫn riêng tư suốt từ đầu.
+
+## Dọn dẹp
+
+```bash
+./cleanup.sh "$BUCKET"
+```
+
+Script giống Lab 003: `aws s3 rb --force` xoá file rồi xoá bucket, sau đó tự kiểm tra bucket không còn và không còn tài nguyên nào gắn tag `lab=005`. Thấy hai dòng bắt đầu bằng `✓` là xong. Link nào còn hạn cũng hết tác dụng, vì file không còn để mở.
+
+Làm trên Console thì chọn bucket → **Empty** → gõ `permanently delete` → **Empty**; rồi **Delete** → gõ tên bucket → **Delete bucket**.
+
+## Thử thách thêm
+
+- Tạo link hạn 12 giờ trên Console, rồi thử nhập 13 giờ để thấy giới hạn của Console.
+- Tạo hai link cho cùng một file, một link 2 phút, một link 10 phút. Mở cả hai sau 3 phút.
+- Upload một ảnh từ Lab 004 vào bucket này, tạo link và mở trên điện thoại.
+
+## Học tiếp
+
+Bài sau, [Lab 006: Chống xoá nhầm với Versioning](/courses/100-lab-thieu-nhi/lab-006-chong-xoa-nham-versioning), lo cho một nỗi sợ khác: lỡ tay xoá hoặc lưu đè mất file trong bucket.
+
+Presigned URL và quyền truy cập S3 là kiến thức bảo mật dữ liệu có trong đề thi AWS Certified Data Engineer – Associate (DEA). Muốn học bài bản thì xem [khoá AWS DEA của VNTechies](/courses/aws/dea/gioi-thieu).
+
+Cần tư vấn lộ trình học cloud: Nhắn LAB cho Page VNTechies: [m.me/vntechies](https://m.me/vntechies)
+
+## Khoe kết quả
+
+Chụp hai màn hình: file mở được trong 5 phút, và trang `Request has expired` sau 5 phút. Đăng kèm **#100LabThieuNhi**. Nhớ che số tài khoản, email, và đừng đăng link còn hạn.
+
+Code của bài: [GitHub](https://github.com/vntechies/100-bai-lab-thieu-nhi/tree/main/tuan-01-s3-du-lieu-nhe/lab-005-chia-se-file-co-han?utm_source=blog&utm_campaign=100lab&utm_content=lab-005)
