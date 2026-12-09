@@ -5,6 +5,7 @@ import generateRss from '@/lib/generate-rss'
 import { getAllFilesFrontMatter, getFileBySlug } from '@/lib/mdx'
 import { getAllSeries } from '@/lib/series'
 import kebabCase from '@/lib/utils/kebabCase'
+import sortSeriesPosts from '@/lib/utils/sortSeriesPosts'
 import { breadcrumbList } from '@/lib/schema'
 import fs from 'fs'
 import path from 'path'
@@ -46,13 +47,19 @@ export async function getStaticProps({ params }) {
     fs.writeFileSync(path.join(rssPath, 'feed.xml'), rss)
   }
 
-  return { props: { posts: filteredPosts, series: series.frontMatter } }
+  return {
+    props: {
+      posts: sortSeriesPosts(filteredPosts),
+      series: series.frontMatter,
+      slug: params.series,
+    },
+  }
 }
 
-export default function Series({ posts, series }) {
-  // Capitalize first letter and convert space to dash
+export default function Series({ posts, series, slug }) {
   const { title, images, summary } = series
-  const seriesUrl = `${siteMetadata.siteUrl}/series/${kebabCase(title)}`
+  // The route slug, not the title: a Vietnamese title would give a URL that does not exist.
+  const seriesUrl = `${siteMetadata.siteUrl}/series/${slug}`
 
   const structuredData = [
     {

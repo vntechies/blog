@@ -82,6 +82,22 @@ export default function ReportDownload() {
               </p>
             </section>
 
+            <section className="surface-panel-muted p-5 sm:p-6">
+              <h2 className="panel-heading">Bài phân tích theo chủ đề</h2>
+              <ul className="mt-3 space-y-3">
+                {itReport2026.topicArticles.map(({ slug, title }) => (
+                  <li key={slug} className="border-l-2 border-brand pl-3 text-sm">
+                    <Link
+                      href={`/blog/${slug}`}
+                      className="font-bold text-fg hover:text-brand-strong"
+                    >
+                      {title}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
+
             <ReportConsult location="report_download" />
 
             {showNextClass && (
