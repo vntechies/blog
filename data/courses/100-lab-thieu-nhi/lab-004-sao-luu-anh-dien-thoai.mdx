@@ -1,0 +1,185 @@
+---
+title: 'Lab 004 — Sao lưu ảnh điện thoại lên S3'
+draft: false
+images: ['/static/images/ogps/courses/100-lab-thieu-nhi-ogp.png']
+summary: 'Sao lưu ảnh vào một bucket S3 riêng tư, cất ở lớp Glacier Instant Retrieval rẻ hơn 5 lần mà vẫn mở xem ngay, mất 15 phút và chưa tới 0,01 USD.'
+tags: ['aws', '100labthieunhi', 's3']
+date: '2026-12-08'
+isFree: true
+index: 4
+---
+
+> Tuần 1 · S3 và dữ liệu nhẹ · 15 phút · dưới 0,01 USD
+
+Điện thoại rơi, hỏng, hay báo đầy bộ nhớ là chuyện thường. Nếu ảnh chỉ nằm trong máy thì máy đi đâu, ảnh đi theo đó. Bài này dựng một chỗ sao lưu ảnh riêng tư trên S3, sắp theo tháng, để ảnh không mất theo điện thoại.
+
+Nhưng cất ảnh lên S3 thôi thì chưa đủ khéo. Phần lớn ảnh cũ hiếm khi được mở lại, và trả giá "lấy ngay hằng ngày" cho chúng là phí tiền. Vì vậy bài này còn dạy bạn chọn lớp lưu trữ (storage class): cất ảnh cũ ở lớp rẻ hơn 5 lần so với mặc định mà vẫn mở xem được ngay. Chọn lớp theo tần suất dùng là kỹ năng tiết kiệm tiền quan trọng nhất với S3, và nó áp dụng y hệt cho log hay dữ liệu công ty.
+
+## Kho "lấy ngay" và kho "ít khi lấy"
+
+Ở Lab 003, bạn đã gặp ý này trong bảng khái niệm: cùng một món đồ, có thể cất ở kho lấy ngay hoặc kho rẻ hơn nhưng ít khi lấy. Mỗi file trên S3 nằm ở một lớp lưu trữ. Không chọn gì thì file vào lớp **Standard**. Bài này dùng lớp **Glacier Instant Retrieval**.
+
+So sánh hai lớp ở vùng Singapore (bảng giá AWS, đọc ngày 07/12/2026):
+
+|                     | S3 Standard (mặc định)     | S3 Glacier Instant Retrieval                    |
+| ------------------- | -------------------------- | ----------------------------------------------- |
+| Lưu trữ             | 0,025 USD / GB / tháng     | 0,005 USD / GB / tháng                          |
+| Mở xem, tải về      | không tính phí lấy dữ liệu | 0,03 USD / GB lấy ra                            |
+| Thời gian chờ       | mở ngay                    | mở ngay (tính bằng mili giây)                   |
+| Tính tiền tối thiểu | không                      | 90 ngày lưu trữ, mỗi file tính tối thiểu 128 KB |
+| Hợp với             | ảnh hay mở                 | ảnh cũ, vài tháng mới xem lại                   |
+
+Ví dụ: 50 GB ảnh cất ở Standard tốn khoảng 1,25 USD mỗi tháng; ở Glacier Instant Retrieval khoảng 0,25 USD mỗi tháng.
+
+Đừng chỉ nhìn dòng đầu. Glacier Instant Retrieval rẻ ở khâu cất nhưng tính tiền mỗi lần bạn lấy ảnh ra, và file nào cũng bị tính tối thiểu 90 ngày dù bạn xoá sớm hơn. Ảnh bạn mở mỗi tuần thì để ở Standard vẫn hợp lý hơn.
+
+Muốn chọn nhanh thì chỉ cần trả lời một câu: ảnh này bao lâu mới mở lại? Đi theo ba nhánh của sơ đồ. Nhánh dưới cùng, Glacier Deep Archive, rẻ hơn nữa nhưng phải chờ nhiều giờ mới lấy được ảnh, nên bài này chưa dùng tới.
+
+![Cây chọn lớp lưu trữ: ảnh hay mở chọn Standard, vài tháng mới mở chọn Glacier Instant Retrieval, gần như không mở chọn Glacier Deep Archive](/static/images/100-lab-thieu-nhi/lab-004-chon-lop-luu-tru.png)
+
+## Bài này dựng gì
+
+Đường đi rất ngắn: ảnh từ điện thoại hoặc máy tính được upload vào một bucket riêng tư, và nằm ở lớp Glacier Instant Retrieval ngay từ lúc lên.
+
+![Ảnh từ điện thoại được upload vào bucket riêng tư, cất ở lớp Glacier Instant Retrieval](/static/images/100-lab-thieu-nhi/lab-004-architecture.png)
+
+Bạn tạo một bucket riêng tư, giữ nguyên **Block all public access**. Trong bucket, bạn tạo thư mục theo tháng, ví dụ `2026-12`, rồi upload ảnh vào đó. Lúc upload, bạn chọn lớp **Glacier Instant Retrieval** thay cho lớp mặc định **Standard**.
+
+## Thông tin nhanh
+
+| Mục       | Giá trị                                                                                        |
+| --------- | ---------------------------------------------------------------------------------------------- |
+| Thời gian | 15 phút                                                                                        |
+| Chi phí   | dưới 0,01 USD (ba ảnh mẫu khoảng 0,4 MB; kể cả phí tối thiểu 90 ngày cũng chưa tới 0,0001 USD) |
+| Dịch vụ   | Amazon S3                                                                                      |
+| Vùng      | `ap-southeast-1` (Singapore)                                                                   |
+| Độ khó    | Thiếu nhi                                                                                      |
+
+## Chuẩn bị
+
+Bạn cần làm xong [Lab 001](/courses/100-lab-thieu-nhi/lab-001-canh-bao-hoa-don) và [Lab 003](/courses/100-lab-thieu-nhi/lab-003-buc-tranh-luu-tru-s3). Ảnh để thử là ba ảnh mẫu trong thư mục [`src/anh-mau/`](https://github.com/vntechies/100-bai-lab-thieu-nhi/tree/main/tuan-01-s3-du-lieu-nhe/lab-004-sao-luu-anh-dien-thoai/src/anh-mau), vẽ bằng code, không có người. Bạn cũng có thể dùng ảnh phong cảnh của mình. Vùng làm việc vẫn là **Asia Pacific (Singapore) ap-southeast-1**.
+
+> **Lab này dùng ảnh mẫu.** Khi sao lưu ảnh thật, bucket phải luôn riêng tư. Đừng bao giờ bỏ **Block all public access** ở bucket ảnh cá nhân.
+
+## Làm trên Console
+
+Nên làm trên máy tính cho dễ nhìn. Muốn upload thẳng từ điện thoại thì mở Console bằng trình duyệt của điện thoại: nút **Add files** sẽ cho chọn ảnh trong thư viện.
+
+1. Mở S3, kiểm tra vùng là **Asia Pacific (Singapore)**, bấm **Create bucket**.
+2. **Bucket name** đặt là `anh-100lab-` cộng 6 ký tự tuỳ ý (chữ thường và số). Giữ nguyên **Block all public access**.
+
+   ![Tên bucket anh-100lab-, Block all public access giữ nguyên](/static/images/100-lab-thieu-nhi/lab-004-01-tao-bucket.png)
+
+3. Ở **Tags**, thêm `series` = `100lab` và `lab` = `004`. Bấm **Create bucket**.
+
+   ![Gắn tag lab=004](/static/images/100-lab-thieu-nhi/lab-004-02-gan-tag.png)
+
+4. Mở bucket, bấm **Create folder**, đặt tên `2026-12` (năm và tháng của ảnh), bấm **Create folder**. Đặt tên kiểu năm trước tháng sau thì danh sách thư mục tự xếp đúng thứ tự thời gian.
+
+   ![Tạo thư mục 2026-12](/static/images/100-lab-thieu-nhi/lab-004-03-tao-thu-muc.png)
+
+5. Bấm vào thư mục `2026-12`, rồi **Upload** → **Add files** → chọn ba ảnh mẫu.
+
+   ![Trang Upload với ba ảnh mẫu](/static/images/100-lab-thieu-nhi/lab-004-04-chon-anh.png)
+
+6. Vẫn ở trang Upload, mở mục **Properties**. Ở **Storage class**, chọn **Specify a storage class**, rồi trong ô **Select storage class** chọn **Glacier Instant Retrieval**. Bước này dễ bị bỏ qua vì mục **Properties** nằm dưới danh sách file; quên nó thì ảnh vào lớp Standard như mặc định.
+
+   ![Chọn Specify a storage class, danh sách lớp lưu trữ mở ra, trỏ vào Glacier Instant Retrieval](/static/images/100-lab-thieu-nhi/lab-004-05-storage-class.png)
+
+7. Bấm **Upload**, chờ thông báo **Upload succeeded**, rồi bấm **Close**.
+
+   ![Thông báo Upload succeeded](/static/images/100-lab-thieu-nhi/lab-004-06-upload-xong.png)
+
+## Làm bằng dòng lệnh trong CloudShell
+
+Chọn một trong hai cách thôi, làm cả hai thì nhớ dọn cả hai bucket. Mở CloudShell ở vùng Singapore rồi dán từng khối.
+
+```bash
+REGION=ap-southeast-1
+BUCKET=anh-100lab-$(tr -dc 'a-z0-9' </dev/urandom | head -c6)
+echo "Tên bucket của bạn: $BUCKET"
+```
+
+Giống Lab 003: tên bucket có đuôi 6 ký tự ngẫu nhiên để khỏi trùng với ai. Ghi lại tên in ra, phòng khi CloudShell khởi động lại và mất biến.
+
+```bash
+BASE=https://raw.githubusercontent.com/vntechies/100-bai-lab-thieu-nhi/main/tuan-01-s3-du-lieu-nhe/lab-004-sao-luu-anh-dien-thoai
+mkdir -p anh-mau
+for f in bien.jpg nui.jpg pho-co.jpg; do curl -s -o anh-mau/$f $BASE/src/anh-mau/$f; done
+curl -sO $BASE/cleanup.sh && chmod +x cleanup.sh
+```
+
+`mkdir -p anh-mau` tạo thư mục chứa ảnh trên CloudShell. Vòng `for` chạy ba lần, mỗi lần tải một ảnh và lưu vào `anh-mau/` với đúng tên đó (`-o` chỉ định nơi lưu). Dòng cuối tải script dọn dẹp và cho phép chạy nó.
+
+```bash
+# 1. Tạo bucket riêng tư và gắn tag
+aws s3api create-bucket --bucket "$BUCKET" --region $REGION \
+  --create-bucket-configuration LocationConstraint=$REGION
+aws s3api put-bucket-tagging --bucket "$BUCKET" \
+  --tagging 'TagSet=[{Key=series,Value=100lab},{Key=lab,Value=004}]'
+```
+
+Khối này giống hệt Lab 003, chỉ khác tag `lab=004`. `LocationConstraint` vẫn bắt buộc vì Singapore không phải vùng `us-east-1`.
+
+```bash
+# 2. Upload cả thư mục ảnh vào 2026-12/, cất ở lớp Glacier Instant Retrieval
+aws s3 cp anh-mau/ "s3://$BUCKET/2026-12/" --recursive --storage-class GLACIER_IR
+```
+
+Đây là dòng quan trọng nhất. `--recursive` chép cả thư mục `anh-mau/` chứ không phải một file, và mọi ảnh rơi vào "thư mục" `2026-12/` trên S3. `--storage-class GLACIER_IR` là cách dòng lệnh gọi lớp Glacier Instant Retrieval, tương đương ô **Storage class** ở bước 6 trên Console. Bỏ cờ này đi thì ảnh vào lớp Standard và bạn trả giá gấp 5 lần cho phần lưu trữ.
+
+Lần sau có ảnh mới, dùng `aws s3 sync` thay cho `aws s3 cp`. Lệnh này chỉ upload những ảnh chưa có trên S3, nên chạy lại bao nhiêu lần cũng không chép trùng.
+
+## Kiểm tra kết quả
+
+Nếu làm trên Console, mở CloudShell và gán `BUCKET` bằng tên bucket của bạn trước khi chạy lệnh dưới.
+
+Trong thư mục `2026-12`, cột **Storage class** của cả ba ảnh phải là **Glacier Instant Retrieval**.
+
+![Danh sách ảnh với cột Storage class là Glacier Instant Retrieval](/static/images/100-lab-thieu-nhi/lab-004-07-cot-storage-class.png)
+
+Bấm vào một ảnh rồi bấm **Open**. Ảnh hiện ra ngay, không phải chờ "khôi phục" như các lớp Glacier khác. Đây chính là chữ "Instant" trong tên lớp.
+
+![Bấm Open, ảnh mẫu hiện ra ngay](/static/images/100-lab-thieu-nhi/lab-004-08-mo-anh.png)
+
+Kiểm tra bằng lệnh, mỗi ảnh phải hiện lớp `GLACIER_IR`:
+
+```bash
+aws s3api list-objects-v2 --bucket "$BUCKET" --prefix 2026-12/ \
+  --query 'Contents[].[Key, StorageClass, Size]' --output table
+```
+
+`--prefix 2026-12/` chỉ lấy các object có tên bắt đầu bằng `2026-12/`, tức "thư mục" tháng 12. Phần `--query` chọn ba cột cho mỗi ảnh: tên, lớp lưu trữ và dung lượng (byte), còn `--output table` in ra thành bảng cho dễ đọc.
+
+## Dọn dẹp
+
+```bash
+./cleanup.sh "$BUCKET"
+```
+
+Script giống Lab 003: `aws s3 rb --force` xoá mọi ảnh rồi xoá bucket, sau đó tự kiểm tra bucket không còn và không còn tài nguyên nào gắn tag `lab=004`. Thấy hai dòng bắt đầu bằng `✓` là xong.
+
+Có một điểm riêng của lớp này: xoá ảnh ở Glacier Instant Retrieval trước 90 ngày vẫn bị tính đủ 90 ngày lưu trữ. Với ba ảnh mẫu, số tiền này chưa tới 0,0001 USD, nên cứ xoá yên tâm. Với ảnh thật thì nhớ điều này trước khi upload rồi xoá liên tục.
+
+Làm trên Console thì chọn bucket → **Empty** → gõ `permanently delete` → **Empty**; rồi **Delete** → gõ tên bucket → **Delete bucket**.
+
+## Thử thách thêm
+
+- Tạo lifecycle rule trong tab **Management**: ảnh upload ở lớp Standard sẽ tự chuyển sang Glacier Instant Retrieval sau 30 ngày. Bạn cứ upload bình thường, S3 tự dọn sang kho rẻ.
+- Xem dung lượng ảnh thật trên điện thoại của bạn, rồi tính tiền sao lưu mỗi tháng ở hai lớp theo bảng giá phía trên.
+- Đọc thêm về lớp **Glacier Deep Archive**: rẻ hơn nữa, nhưng phải chờ nhiều giờ mới lấy được ảnh. Lớp này hợp với loại dữ liệu nào?
+- Lúc tạo bucket, Console có mục mới **Default storage class**, nhưng chỉ cho chọn Standard hoặc Intelligent-Tiering. Đọc xem Intelligent-Tiering tự chuyển ảnh giữa các tầng như thế nào, và vì sao bài này vẫn chọn Glacier Instant Retrieval ở từng lần upload.
+
+## Học tiếp
+
+Bài sau, [Lab 005: Chia sẻ file có hạn dùng](/courses/100-lab-thieu-nhi/lab-005-chia-se-file-co-han), giải bài toán ngược lại: bucket vẫn riêng tư, nhưng bạn muốn đưa một file cho người khác.
+
+Lớp lưu trữ và lifecycle rule là phần quản lý vòng đời dữ liệu trong đề thi AWS Certified Data Engineer – Associate (DEA). Muốn học bài bản thì xem [khoá AWS DEA của VNTechies](/courses/aws/dea/gioi-thieu).
+
+Cần tư vấn lộ trình học cloud: Nhắn LAB cho Page VNTechies: [m.me/vntechies](https://m.me/vntechies)
+
+## Khoe kết quả
+
+Chụp màn hình thư mục ảnh có cột **Storage class** là Glacier Instant Retrieval, kèm số tiền bạn tính được cho bộ ảnh của mình. Đăng kèm **#100LabThieuNhi**, nhớ che số tài khoản và email.
+
+Code của bài: [GitHub](https://github.com/vntechies/100-bai-lab-thieu-nhi/tree/main/tuan-01-s3-du-lieu-nhe/lab-004-sao-luu-anh-dien-thoai?utm_source=blog&utm_campaign=100lab&utm_content=lab-004)

@@ -1,0 +1,215 @@
+---
+title: 'Lab 006 — Chống xoá nhầm với Versioning'
+draft: false
+images: ['/static/images/ogps/courses/100-lab-thieu-nhi-ogp.png']
+summary: 'Bật Versioning cho bucket S3, cố tình xoá nhầm một file rồi lấy lại, và mở bản cũ sau khi đã lưu đè, mất 15 phút và chưa tới 0,01 USD.'
+tags: ['aws', '100labthieunhi', 's3']
+date: '2026-12-10'
+isFree: true
+index: 6
+---
+
+> Tuần 1 · S3 và dữ liệu nhẹ · 15 phút · dưới 0,01 USD
+
+Xoá nhầm một file, hoặc lưu đè mất bản cũ của một file quan trọng: ai làm việc với máy tính đủ lâu cũng gặp. Thùng rác trên máy tính còn có thể bị dọn. Trên S3, bucket bật **Versioning** thì khác hẳn: xoá kiểu thường chỉ đặt một "dấu xoá" lên trên, dữ liệu cũ vẫn nằm nguyên bên dưới.
+
+Bài này cho bạn tự tay làm cả chuỗi: bật Versioning, upload một file rồi sửa đè, cố tình xoá nhầm, lấy file lại, và mở bản cũ ra xem. Các hệ thống dữ liệu thật cũng bật Versioning để chống lỗi của người và của chương trình, rồi dùng lifecycle rule (quy tắc tự động của S3) để dọn bản cũ sau một thời gian.
+
+## Versioning giữ file thế nào
+
+Sơ đồ đọc từ trái sang là bốn việc bạn sắp làm. Mũi tên cuối có chữ Show versions: đó là công tắc giúp bạn nhìn thấy những thứ bình thường bị ẩn đi.
+
+![Bản 1, bản 2, rồi delete marker; xoá delete marker thì file quay lại](/static/images/100-lab-thieu-nhi/lab-006-architecture.png)
+
+Bucket có **Bucket Versioning: Enabled**. Bạn upload `danh-sach-qua-tet.txt` (bản 1), rồi upload bản đã sửa cùng tên (bản 2). S3 giữ cả hai, mỗi bản có một **Version ID** riêng. Khi bạn xoá file, S3 không xoá dữ liệu mà đặt một delete marker (dấu xoá) lên trên cùng. Nhìn bình thường thì file như đã biến mất. Rồi bạn xoá chính cái delete marker đó, và file quay lại, đúng bản 2.
+
+Hai điều cần biết trước khi bật. Mỗi bản cũ đều tính tiền lưu trữ như một file bình thường, nên file hay sửa thì nên có lifecycle rule để dọn bản cũ. Và Versioning không tắt hẳn được: sau khi bật, bạn chỉ có thể tạm dừng (**Suspend**), các bản cũ đã có vẫn còn đó.
+
+## Thông tin nhanh
+
+| Mục       | Giá trị                                                                  |
+| --------- | ------------------------------------------------------------------------ |
+| Thời gian | 15 phút                                                                  |
+| Chi phí   | dưới 0,01 USD (hai bản của một file vài trăm byte, xoá ngay sau khi làm) |
+| Dịch vụ   | Amazon S3                                                                |
+| Vùng      | `ap-southeast-1` (Singapore)                                             |
+| Độ khó    | Thiếu nhi                                                                |
+
+## Chuẩn bị
+
+Bạn cần làm xong [Lab 001](/courses/100-lab-thieu-nhi/lab-001-canh-bao-hoa-don) và [Lab 003](/courses/100-lab-thieu-nhi/lab-003-buc-tranh-luu-tru-s3). Bài dùng hai file mẫu cùng tên nằm trong hai thư mục: [`src/v1/danh-sach-qua-tet.txt`](https://github.com/vntechies/100-bai-lab-thieu-nhi/blob/main/tuan-01-s3-du-lieu-nhe/lab-006-chong-xoa-nham-versioning/src/v1/danh-sach-qua-tet.txt) và [`src/v2/danh-sach-qua-tet.txt`](https://github.com/vntechies/100-bai-lab-thieu-nhi/blob/main/tuan-01-s3-du-lieu-nhe/lab-006-chong-xoa-nham-versioning/src/v2/danh-sach-qua-tet.txt). Vì trùng tên, khi tải về máy bạn cũng để chúng ở hai thư mục `v1` và `v2` riêng, kẻo bản sau ghi đè bản trước ngay trên máy. Vùng làm việc là **Asia Pacific (Singapore) ap-southeast-1**.
+
+## Làm trên Console
+
+1. Mở S3, kiểm tra vùng là **Asia Pacific (Singapore)**, bấm **Create bucket**.
+2. **Bucket name** đặt là `ghi-chu-100lab-` cộng 6 ký tự tuỳ ý (chữ thường và số). Giữ nguyên **Block all public access**.
+3. Ở **Bucket Versioning**, chọn **Enable**.
+
+   ![Bucket Versioning chọn Enable](/static/images/100-lab-thieu-nhi/lab-006-01-bat-versioning.png)
+
+4. Ở **Tags**, thêm `series` = `100lab` và `lab` = `006`. Bấm **Create bucket**.
+
+   ![Gắn tag lab=006](/static/images/100-lab-thieu-nhi/lab-006-02-gan-tag.png)
+
+5. Mở bucket, **Upload** file `danh-sach-qua-tet.txt` trong thư mục `v1`.
+6. **Upload** tiếp file `danh-sach-qua-tet.txt` trong thư mục `v2`. File cùng tên nên nó đè lên bản 1, và danh sách vẫn chỉ có một file. Bản 1 không mất, chỉ là đang bị ẩn.
+
+   ![Sau hai lần upload, danh sách vẫn chỉ có một file](/static/images/100-lab-thieu-nhi/lab-006-03-mot-file.png)
+
+7. Giờ xoá nhầm: tick ô cạnh file → **Delete** → gõ `delete` → **Delete objects** → **Close**.
+
+   ![Hộp xác nhận xoá, ô gõ chữ delete](/static/images/100-lab-thieu-nhi/lab-006-04-xoa-file.png)
+
+   Bucket trông như trống trơn.
+
+   ![Bucket trông như không còn file nào](/static/images/100-lab-thieu-nhi/lab-006-05-bucket-trong.png)
+
+8. Bật công tắc **Show versions** phía trên danh sách. Bạn thấy ba dòng: hai bản của file và một dòng **Delete marker**.
+
+   ![Bật Show versions: hai bản của file và một Delete marker](/static/images/100-lab-thieu-nhi/lab-006-06-show-versions.png)
+
+9. Lấy lại file: **chỉ tick dòng Delete marker** → **Delete** → gõ `permanently delete` → **Delete objects** → **Close**. Đây là chỗ phải cẩn thận nhất bài. Nếu bạn tick nhầm một bản của file rồi xoá vĩnh viễn ở đây, bản đó mất thật, Versioning không cứu được nữa.
+
+   ![Chỉ chọn dòng Delete marker, gõ permanently delete](/static/images/100-lab-thieu-nhi/lab-006-07-xoa-delete-marker.png)
+
+10. Tắt **Show versions**: `danh-sach-qua-tet.txt` đã quay lại.
+
+    ![File danh-sach-qua-tet.txt đã quay lại trong bucket](/static/images/100-lab-thieu-nhi/lab-006-08-file-quay-lai.png)
+
+Bạn vừa đi qua bốn trạng thái của một chồng phiên bản. Sơ đồ dưới vẽ lại từng lúc: ô viền cam có chữ "hiện tại" là thứ bạn thấy khi tắt Show versions. Ở cột thứ ba, delete marker nằm trên cùng nên file như biến mất. Xoá nó đi ở cột thứ tư, bản 2 lại lên đầu, còn bản 1 vẫn nằm dưới cùng từ đầu tới cuối.
+
+![Chồng phiên bản theo thời gian: bản 1, bản 2, delete marker, xoá delete marker thì bản 2 thành bản hiện tại](/static/images/100-lab-thieu-nhi/lab-006-cac-phien-ban.png)
+
+## Làm bằng dòng lệnh trong CloudShell
+
+Chọn một trong hai cách thôi, làm cả hai thì nhớ dọn cả hai bucket. Mở CloudShell ở vùng Singapore rồi dán từng khối.
+
+```bash
+REGION=ap-southeast-1
+BUCKET=ghi-chu-100lab-$(tr -dc 'a-z0-9' </dev/urandom | head -c6)
+FILE=danh-sach-qua-tet.txt
+echo "Tên bucket của bạn: $BUCKET"
+
+BASE=https://raw.githubusercontent.com/vntechies/100-bai-lab-thieu-nhi/main/tuan-01-s3-du-lieu-nhe/lab-006-chong-xoa-nham-versioning
+mkdir -p v1 v2
+curl -s -o v1/$FILE $BASE/src/v1/$FILE
+curl -s -o v2/$FILE $BASE/src/v2/$FILE
+curl -sO $BASE/cleanup.sh && chmod +x cleanup.sh
+```
+
+So với các bài trước, có thêm biến `FILE` vì tên file được dùng đi dùng lại. Hai bản cùng tên được tải vào hai thư mục `v1` và `v2` trên CloudShell, đúng lý do đã nói ở phần chuẩn bị.
+
+```bash
+# 1. Tạo bucket, bật Versioning, gắn tag
+aws s3api create-bucket --bucket "$BUCKET" --region $REGION \
+  --create-bucket-configuration LocationConstraint=$REGION
+aws s3api put-bucket-versioning --bucket "$BUCKET" --versioning-configuration Status=Enabled
+aws s3api put-bucket-tagging --bucket "$BUCKET" \
+  --tagging 'TagSet=[{Key=series,Value=100lab},{Key=lab,Value=006}]'
+```
+
+Dòng ở giữa là dòng mới: `put-bucket-versioning` với `Status=Enabled` tương đương chọn **Enable** ở bước 3 trên Console. Muốn tạm dừng sau này thì giá trị là `Suspended`, chứ không có giá trị nào để tắt hẳn.
+
+```bash
+# 2. Upload bản 1, rồi bản 2 đè lên, rồi xoá nhầm
+aws s3 cp v1/$FILE "s3://$BUCKET/$FILE"
+aws s3 cp v2/$FILE "s3://$BUCKET/$FILE"
+aws s3 rm "s3://$BUCKET/$FILE"
+```
+
+Ba lệnh này là cả câu chuyện "sửa rồi xoá nhầm". Hai lần `cp` cùng một đích tạo ra hai phiên bản. Lệnh `rm` không xoá dữ liệu nào: trong bucket bật Versioning, nó chỉ đặt một delete marker lên trên cùng.
+
+```bash
+# 3. Xem các phiên bản: hai bản và một delete marker
+aws s3api list-object-versions --bucket "$BUCKET" \
+  --query '{Ban: Versions[].[VersionId, IsLatest, LastModified], DauXoa: DeleteMarkers[].[VersionId, IsLatest]}'
+```
+
+`list-object-versions` là bản dòng lệnh của công tắc **Show versions**. Phần `--query` chia kết quả thành hai nhóm: `Ban` là các bản thật của file, `DauXoa` là các delete marker. Để ý cột `IsLatest`: lúc này chỉ delete marker là `true`, cả hai bản của file đều `false`. Đó là lý do file "biến mất" khi nhìn bình thường.
+
+```bash
+# 4. Lấy lại file: xoá delete marker
+MARKER=$(aws s3api list-object-versions --bucket "$BUCKET" \
+  --query 'DeleteMarkers[?IsLatest].VersionId' --output text)
+aws s3api delete-object --bucket "$BUCKET" --key $FILE --version-id "$MARKER"
+```
+
+`DeleteMarkers[?IsLatest]` lọc ra delete marker đang nằm trên cùng, và `.VersionId` lấy mã của nó. Lệnh `delete-object` có `--version-id` thì xoá vĩnh viễn đúng phiên bản đó, ở đây là cái delete marker. Marker đi rồi, bản 2 lại thành bản hiện tại. Cũng chính vì `--version-id` xoá vĩnh viễn nên đừng bao giờ đưa vào đây mã của một bản thật mà bạn còn cần.
+
+## Kiểm tra kết quả
+
+Nếu làm trên Console, mở CloudShell và gán trước hai biến: `BUCKET` là tên bucket của bạn, và `FILE=danh-sach-qua-tet.txt`.
+
+File đã quay lại, đúng nội dung bản 2, có dòng "Cô giáo cũ: thiệp viết tay":
+
+```bash
+aws s3 cp "s3://$BUCKET/$FILE" -
+```
+
+Dấu `-` ở cuối nghĩa là in thẳng nội dung file ra màn hình thay vì lưu thành file.
+
+Giờ mở bản cũ. Trên Console, bật **Show versions**, bấm vào tên file ở dòng bản cũ hơn (dòng dưới cùng, 118 B) rồi bấm **Open**. Bạn thấy "bản 1", có dòng "Ông bà: khăn len".
+
+![Mở bản cũ, thấy nội dung bản 1](/static/images/100-lab-thieu-nhi/lab-006-09-ban-cu.png)
+
+Bằng lệnh:
+
+```bash
+OLD=$(aws s3api list-object-versions --bucket "$BUCKET" \
+  --query 'Versions[?IsLatest==`false`].VersionId' --output text)
+aws s3api get-object --bucket "$BUCKET" --key $FILE --version-id "$OLD" ban-1.txt >/dev/null && cat ban-1.txt
+```
+
+Lúc này chỉ còn bản 1 là "không phải bản mới nhất", nên bộ lọc `` Versions[?IsLatest==`false`] `` trả về đúng mã của bản 1. Hai dấu backtick quanh chữ `false` là cách JMESPath (ngôn ngữ của `--query`) viết một giá trị cố định. `get-object` lưu nội dung bản đó vào `ban-1.txt` và in ra một đoạn thông tin về file; `>/dev/null` bỏ đoạn thông tin đó đi, rồi `cat` in nội dung bản 1.
+
+Muốn dùng lại bản 1 làm bản chính, bạn upload `ban-1.txt` lên đè bằng tên `danh-sach-qua-tet.txt`. Bản 2 không mất, nó lùi xuống thành bản cũ.
+
+## Dọn dẹp
+
+```bash
+./cleanup.sh "$BUCKET"
+```
+
+Script dọn dẹp của bài này khác hẳn Lab 003 đến 005. Bucket có Versioning phải xoá hết mọi phiên bản và delete marker thì mới xoá được bucket. Lệnh `aws s3 rb --force` quen thuộc ở Lab 003 không làm việc này. Nó chỉ xoá kiểu thường, mà xoá kiểu thường trong bucket bật Versioning thì chỉ đặt thêm delete marker, như bạn vừa thấy ở bước xoá nhầm. Các phiên bản vẫn nằm đó, và S3 từ chối xoá bucket vì bên trong chưa trống.
+
+Nên script tự đi xoá từng phiên bản:
+
+```bash
+while :; do
+  BATCH=$(aws s3api list-object-versions --bucket "$BUCKET" --region "$REGION" --max-keys 1000 --output json \
+    --query '{Objects: [Versions[].{Key: Key, VersionId: VersionId}, DeleteMarkers[].{Key: Key, VersionId: VersionId}][]}')
+  N=$(echo "$BATCH" | grep -c '"VersionId"' || true)
+  [ "$N" = "0" ] && break
+  echo "Xoá $N phiên bản và delete marker..."
+  aws s3api delete-objects --bucket "$BUCKET" --region "$REGION" --delete "$BATCH" >/dev/null
+done
+aws s3api delete-bucket --bucket "$BUCKET" --region "$REGION"
+```
+
+`while :` là vòng lặp không có điều kiện dừng sẵn, nó chỉ dừng khi gặp `break`. Mỗi vòng, `list-object-versions` lấy tối đa 1000 dòng (`--max-keys 1000`). Phần `--query` gom cả bản thật lẫn delete marker vào chung một danh sách tên `Objects`, mỗi phần tử chỉ giữ `Key` và `VersionId`. Đây đúng là hình dạng mà `delete-objects --delete` cần, nên kết quả được đưa thẳng sang lệnh xoá mà không phải sửa gì.
+
+Dòng `N=...` đếm có bao nhiêu dòng chứa `"VersionId"`, tức còn bao nhiêu thứ phải xoá. Khi bucket đã sạch, `grep -c` in ra `0` nhưng đồng thời báo lỗi, và vì script bật `set -euo pipefail` ở đầu file, một lỗi như vậy sẽ dừng cả script. `|| true` chặn chuyện đó, để dòng `[ "$N" = "0" ] && break` được chạy và thoát vòng lặp đàng hoàng. Mỗi phần tử gửi cho `delete-objects` đều có `VersionId`, nên đây là xoá vĩnh viễn, không đẻ thêm delete marker. Vòng lặp quay lại lấy lô tiếp cho tới khi hết, rồi `delete-bucket` xoá cái bucket đã trống.
+
+Sau đó script kiểm tra như mọi bài: bucket không còn, và không còn tài nguyên nào gắn tag `lab=006`. Thấy dòng `Xoá ... phiên bản và delete marker...` rồi hai dòng bắt đầu bằng `✓` là xong.
+
+Làm trên Console thì chọn bucket → **Empty** (nút này xoá cả các phiên bản cũ) → gõ `permanently delete` → **Empty**; rồi **Delete** → gõ tên bucket → **Delete bucket**.
+
+## Thử thách thêm
+
+- Tạo lifecycle rule trong tab **Management**: xoá các bản cũ (noncurrent versions) sau 30 ngày, để Versioning không làm hoá đơn phình ra.
+- Thử xoá file hai lần liên tiếp rồi bật **Show versions**: có mấy delete marker?
+- Tìm hiểu MFA Delete và Object Lock: hai cách chặn cả việc xoá vĩnh viễn.
+
+## Học tiếp
+
+Bài sau là dự án cuối tuần, [Lab 007: Tra sao kê chi tiêu bằng SQL với Athena](/courses/100-lab-thieu-nhi/lab-007-tra-sao-ke-athena). Bạn sẽ ghép bucket riêng tư, thư mục theo tháng và cách dọn dẹp có kiểm tra thành một việc có ích thật.
+
+Versioning và lifecycle rule là phần bảo vệ dữ liệu có trong đề thi AWS Certified Data Engineer – Associate (DEA). Muốn học bài bản thì xem [khoá AWS DEA của VNTechies](/courses/aws/dea/gioi-thieu).
+
+Cần tư vấn lộ trình học cloud: Nhắn LAB cho Page VNTechies: [m.me/vntechies](https://m.me/vntechies)
+
+## Khoe kết quả
+
+Chụp màn hình lúc bật **Show versions**, có đủ hai bản và delete marker. Đăng kèm **#100LabThieuNhi**, nhớ che số tài khoản và email.
+
+Code của bài: [GitHub](https://github.com/vntechies/100-bai-lab-thieu-nhi/tree/main/tuan-01-s3-du-lieu-nhe/lab-006-chong-xoa-nham-versioning?utm_source=blog&utm_campaign=100lab&utm_content=lab-006)

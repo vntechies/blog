@@ -1,0 +1,220 @@
+---
+title: 'Lab 003 — Bức tranh lưu trữ: S3 cho người mới'
+draft: false
+images: ['/static/images/ogps/courses/100-lab-thieu-nhi-ogp.png']
+summary: 'Tạo một tủ đồ riêng trên Amazon S3, cất một file vào và tự kiểm tra người lạ không mở được, mất 10 phút và chưa tới 0,01 USD.'
+tags: ['aws', '100labthieunhi', 's3']
+date: '2026-12-07'
+isFree: true
+index: 3
+---
+
+> Tuần 1 · S3 và dữ liệu nhẹ · 10 phút · dưới 0,01 USD
+
+Ảnh chụp giấy tờ, file sao kê, mấy dòng ghi chú lặt vặt: nếu tất cả chỉ nằm trên điện thoại thì máy hỏng là mất theo. Tuần này chúng ta học cất dữ liệu lên Amazon S3. Bài mở tuần làm việc cơ bản nhất: tạo một cái tủ riêng, cất một file vào, rồi tự kiểm tra rằng người lạ có link cũng không mở được.
+
+Ở [Lab 002](/courses/100-lab-thieu-nhi/lab-002-cv-online-s3), bạn đã mở bucket công khai có chủ đích để ai cũng xem được CV. Ngoài đời, lỗi hay gặp nhất với S3 lại chính là để lộ dữ liệu ra ngoài. Bài này làm ngược lại: giữ bucket riêng tư, đúng như mặc định của S3. File bạn cất vào được S3 lưu ở nhiều trung tâm dữ liệu cùng lúc, thiết kế cho độ bền 99,999999999% (hay gọi là 11 số 9), nên điện thoại có mất thì bản trên S3 vẫn còn.
+
+## Bức tranh toàn cảnh tuần 1
+
+Trước khi bấm nút, bạn nên nắm bảy khái niệm mà cả tuần sẽ dùng đi dùng lại. Bảng dưới nói theo kiểu đời thường, cột cuối cho biết bạn gặp lại khái niệm đó ở lab nào.
+
+| Khái niệm                   | Hiểu nôm na                                                                                                                           | Gặp lại ở       |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- | --------------- |
+| Bucket                      | Một cái tủ. Tên tủ là duy nhất trên toàn thế giới, tủ đặt ở một vùng (ví dụ Singapore).                                               | Lab 002 đến 007 |
+| Object                      | Một món đồ trong tủ: file, kèm tên đầy đủ gọi là key.                                                                                 | Lab 002 đến 007 |
+| "Thư mục"                   | S3 không có thư mục thật. `giay-to/ghi-chu.txt` là _tên_ của object; Console chỉ hiện phần trước dấu `/` như một thư mục cho dễ nhìn. | Lab 004, 007    |
+| Quyền truy cập              | Mặc định chỉ tài khoản của bạn mở được. Muốn cho người khác xem thì mở công khai (lab 002) hoặc đưa link có hạn (lab 005).            | Lab 002, 005    |
+| Lớp lưu trữ (storage class) | Cùng một món đồ, cất ở kho "lấy ngay" hay kho "rẻ hơn, ít khi lấy".                                                                   | Lab 004         |
+| Versioning                  | Giữ lại mọi bản cũ của file. Xoá nhầm, sửa nhầm vẫn lấy lại được.                                                                     | Lab 006         |
+| Truy vấn                    | Hỏi dữ liệu trong file CSV bằng SQL mà không cần dựng cơ sở dữ liệu (Amazon Athena).                                                  | Lab 007         |
+
+Cả năm lab trong tuần xoay quanh một dịch vụ duy nhất là S3, mỗi bài thêm một khái niệm. Trong sơ đồ, S3 nằm bên trái, mỗi nhánh là một lab kèm khái niệm chính của lab đó.
+
+![Bản đồ tuần 1: Amazon S3 nối tới năm lab 003 đến 007, mỗi lab một khái niệm](/static/images/100-lab-thieu-nhi/lab-003-tuan-1.png)
+
+Lộ trình tuần 1:
+
+1. Lab 003 (bài này): tủ đồ riêng trên S3.
+2. [Lab 004](/courses/100-lab-thieu-nhi/lab-004-sao-luu-anh-dien-thoai): sao lưu ảnh điện thoại, chọn lớp lưu trữ rẻ hơn.
+3. [Lab 005](/courses/100-lab-thieu-nhi/lab-005-chia-se-file-co-han): chia sẻ file bằng link tự hết hạn.
+4. [Lab 006](/courses/100-lab-thieu-nhi/lab-006-chong-xoa-nham-versioning): bật Versioning để chống xoá nhầm.
+5. [Lab 007](/courses/100-lab-thieu-nhi/lab-007-tra-sao-ke-athena), dự án cuối tuần: tra sao kê chi tiêu bằng SQL với Athena.
+
+## Bài này dựng gì
+
+Sơ đồ có hai người cùng tìm tới một file. Để ý hai mũi tên đi vào bucket: bạn đi qua nút Open nên mở được, còn người lạ chỉ có Object URL nên nhận lỗi 403.
+
+![Bạn mở được file bằng nút Open, người lạ mở Object URL thì bị chặn](/static/images/100-lab-thieu-nhi/lab-003-architecture.png)
+
+Bạn tạo một bucket và giữ nguyên **Block all public access** như mặc định. Trong bucket, bạn tạo "thư mục" `giay-to` rồi tải `ghi-chu.txt` vào, nên key của object là `giay-to/ghi-chu.txt`. Người lạ mở **Object URL** của file thì S3 trả về `AccessDenied`. Còn bạn bấm **Open** trong Console thì file mở ra, vì Console tạo cho bạn một link có chữ ký, chỉ dùng được trong thời gian ngắn. Lab 005 sẽ dùng đúng cơ chế này để chia sẻ file cho người khác.
+
+## Thông tin nhanh
+
+| Mục       | Giá trị                                                      |
+| --------- | ------------------------------------------------------------ |
+| Thời gian | 10 phút                                                      |
+| Chi phí   | dưới 0,01 USD (một file vài trăm byte, xoá ngay sau khi làm) |
+| Dịch vụ   | Amazon S3                                                    |
+| Vùng      | `ap-southeast-1` (Singapore)                                 |
+| Độ khó    | Thiếu nhi                                                    |
+
+Giá S3 Standard ở Singapore là 0,025 USD mỗi GB mỗi tháng (theo bảng giá AWS, đọc ngày 07/12/2026). Tiền tính theo dung lượng cất và thời gian cất, nên một file vài trăm byte xoá ngay sau khi làm thì không đáng kể.
+
+## Chuẩn bị
+
+Bạn cần làm xong [Lab 001](/courses/100-lab-thieu-nhi/lab-001-canh-bao-hoa-don) trước, để tài khoản đã có cảnh báo chi phí 1 USD. File để cất là [`src/ghi-chu.txt`](https://github.com/vntechies/100-bai-lab-thieu-nhi/blob/main/tuan-01-s3-du-lieu-nhe/lab-003-buc-tranh-luu-tru-s3/src/ghi-chu.txt); muốn dùng file của mình thì chọn một file văn bản không chứa thông tin nhạy cảm. Cuối cùng, nhìn góc trên bên phải Console và chọn vùng **Asia Pacific (Singapore) ap-southeast-1**.
+
+Bài có hai cách làm: trên Console hoặc bằng dòng lệnh trong CloudShell. Chọn một cách thôi. Làm cả hai thì bạn sẽ có hai bucket, và phải dọn cả hai.
+
+## Làm trên Console
+
+Lần đầu thì nên làm cách này, vì bạn thấy được từng thứ S3 tạo ra.
+
+1. Gõ **S3** vào ô tìm kiếm trên cùng, mở S3. Kiểm tra vùng ở góc trên bên phải là **Asia Pacific (Singapore)**, rồi bấm **Create bucket**.
+2. Ở **General configuration**, giữ **Bucket type** là General purpose và **Bucket namespace** là Global namespace như mặc định. **Bucket name** đặt là `tu-do-100lab-` cộng 6 ký tự tuỳ ý (chữ thường và số), ví dụ `tu-do-100lab-k3m9p2`. Phần đuôi tuỳ ý là để khỏi trùng, vì tên bucket là duy nhất trên toàn thế giới.
+
+   ![Mục General configuration, tên bucket bắt đầu bằng tu-do-100lab-](/static/images/100-lab-thieu-nhi/lab-003-01-tao-bucket.png)
+
+3. Ở **Block Public Access settings for this bucket**, không đụng vào gì cả. Ô **Block all public access** đang được tick, cứ để nguyên.
+
+   ![Ô Block all public access vẫn được tick](/static/images/100-lab-thieu-nhi/lab-003-02-block-public-access.png)
+
+4. Kéo xuống **Tags**, thêm hai tag: `series` = `100lab` và `lab` = `003`. Bấm **Create bucket**. Lúc dọn dẹp, script dựa vào tag này để biết còn sót thứ gì của lab 003 không.
+
+   ![Hai tag series=100lab và lab=003](/static/images/100-lab-thieu-nhi/lab-003-03-gan-tag.png)
+
+5. Mở bucket vừa tạo, bấm **Create folder**, đặt tên `giay-to`, rồi bấm **Create folder** lần nữa để xác nhận.
+
+   ![Hộp Create folder với tên giay-to](/static/images/100-lab-thieu-nhi/lab-003-04-tao-thu-muc.png)
+
+6. Bấm vào thư mục `giay-to`, rồi **Upload** → **Add files** → chọn `ghi-chu.txt` → **Upload**.
+
+   ![Trang Upload có file ghi-chu.txt](/static/images/100-lab-thieu-nhi/lab-003-05-upload.png)
+
+7. Bấm vào tên file `ghi-chu.txt` để mở trang thông tin của nó, và để ý hai dòng. **Key** là `giay-to/ghi-chu.txt`, tức tên đầy đủ của file có cả phần "thư mục". **Object URL** có dạng `https://<tên-bucket>.s3.ap-southeast-1.amazonaws.com/giay-to/ghi-chu.txt`. Copy dòng này lại, lát nữa dùng để kiểm tra.
+
+   ![Trang Object overview với dòng Key và Object URL](/static/images/100-lab-thieu-nhi/lab-003-06-thong-tin-file.png)
+
+## Làm bằng dòng lệnh trong CloudShell
+
+Mở CloudShell (biểu tượng `>_` trên thanh trên cùng của Console) ở vùng Singapore, rồi dán lần lượt từng khối dưới đây.
+
+```bash
+REGION=ap-southeast-1
+BUCKET=tu-do-100lab-$(tr -dc 'a-z0-9' </dev/urandom | head -c6)
+echo "Tên bucket của bạn: $BUCKET"
+```
+
+Hai biến này dùng cho cả bài. Phần `$(...)` sinh đuôi ngẫu nhiên cho tên bucket: `tr -dc 'a-z0-9'` đọc dữ liệu ngẫu nhiên từ `/dev/urandom` và chỉ giữ lại chữ thường với số, `head -c6` cắt lấy 6 ký tự đầu. Ghi tên bucket được in ra vào đâu đó. Nếu CloudShell khởi động lại, biến `$BUCKET` mất, và bạn sẽ cần tên này lúc dọn dẹp.
+
+```bash
+BASE=https://raw.githubusercontent.com/vntechies/100-bai-lab-thieu-nhi/main/tuan-01-s3-du-lieu-nhe/lab-003-buc-tranh-luu-tru-s3
+curl -sO $BASE/src/ghi-chu.txt
+curl -sO $BASE/cleanup.sh && chmod +x cleanup.sh
+```
+
+Khối này tải file mẫu và script dọn dẹp từ GitHub về CloudShell. `-s` cho `curl` chạy im lặng, `-O` lưu file với đúng tên gốc. `chmod +x` cho phép chạy `cleanup.sh` như một chương trình.
+
+```bash
+# 1. Tạo bucket (mặc định đã chặn mọi truy cập công khai) và gắn tag
+aws s3api create-bucket --bucket "$BUCKET" --region $REGION \
+  --create-bucket-configuration LocationConstraint=$REGION
+aws s3api put-bucket-tagging --bucket "$BUCKET" \
+  --tagging 'TagSet=[{Key=series,Value=100lab},{Key=lab,Value=003}]'
+```
+
+`--region` chỉ cho CLI biết gửi lệnh tới đâu. Riêng lúc tạo bucket, S3 còn muốn bạn ghi rõ bucket nằm ở vùng nào, qua `--create-bucket-configuration LocationConstraint=...`. Với mọi vùng khác `us-east-1` (vùng mặc định của S3), thiếu phần này thì lệnh tạo bucket báo lỗi. Bạn không cần thêm gì để chặn truy cập công khai: bucket mới tạo đã chặn sẵn, giống ô bạn thấy trên Console. Lệnh thứ hai gắn hai tag, tương đương bước 4 trên Console.
+
+```bash
+# 2. Cất file vào "thư mục" giay-to
+aws s3 cp ghi-chu.txt "s3://$BUCKET/giay-to/ghi-chu.txt"
+aws s3 ls "s3://$BUCKET" --recursive
+```
+
+Không có lệnh nào tạo thư mục cả. Bạn chỉ đặt tên object là `giay-to/ghi-chu.txt`, và Console tự hiện ra thư mục `giay-to`. `aws s3 ls --recursive` liệt kê mọi object trong bucket kèm tên đầy đủ, để bạn thấy file đã lên.
+
+## Kiểm tra kết quả
+
+Các lệnh kiểm tra dùng hai biến `$BUCKET` và `$REGION`. Nếu bạn làm trên Console, mở CloudShell và gán hai biến này trước: `REGION=ap-southeast-1`, còn `BUCKET` là tên bucket bạn đã đặt.
+
+### Người lạ bị chặn
+
+Mở Object URL đã copy trong một cửa sổ ẩn danh, nơi trình duyệt không mang theo phiên đăng nhập AWS của bạn. Bạn sẽ thấy một trang XML có `<Code>AccessDenied</Code>`.
+
+![Trang XML báo AccessDenied khi mở Object URL](/static/images/100-lab-thieu-nhi/lab-003-07-access-denied.png)
+
+Kiểm tra bằng lệnh, kết quả mong đợi là `403`:
+
+```bash
+curl -s -o /dev/null -w "%{http_code}\n" "https://$BUCKET.s3.$REGION.amazonaws.com/giay-to/ghi-chu.txt"
+```
+
+`-o /dev/null` vứt phần nội dung trả về, `-w "%{http_code}\n"` chỉ in mã trạng thái HTTP. Mã 403 nghĩa là S3 có nhận yêu cầu nhưng từ chối, vì yêu cầu này không mang danh tính của ai.
+
+### Bạn vẫn mở được
+
+Quay lại trang thông tin của file, bấm **Open**. Nội dung ghi chú hiện ra trong tab mới.
+
+![Bấm Open, nội dung file ghi chú hiện ra](/static/images/100-lab-thieu-nhi/lab-003-08-open-duoc.png)
+
+Nhìn thanh địa chỉ của tab đó. Link dài hơn Object URL nhiều, có thêm `X-Amz-Signature` và `X-Amz-Expires`. Đó là link có chữ ký mà Console tạo riêng cho bạn, và nó có hạn dùng. Lab 005 sẽ xem kỹ loại link này.
+
+### "Thư mục" chỉ là một phần của tên
+
+```bash
+aws s3api list-objects-v2 --bucket "$BUCKET" --query 'Contents[].Key'
+```
+
+Làm bằng CloudShell, bạn thấy đúng một key `giay-to/ghi-chu.txt`. Làm bằng Console thì có thêm key `giay-to/`. Chỗ này nhiều người vấp: nút **Create folder** không tạo thư mục nào cả, nó tạo một object rỗng tên `giay-to/` để giữ chỗ, cho thư mục vẫn hiện ra khi bên trong chưa có file.
+
+Sơ đồ dưới vẽ lại chuyện đó. Hai thứ cùng đổ về ô "thư mục giay-to" ở giữa: phần trước dấu `/` của key, và object rỗng do Create folder tạo. Phần sau dấu `/` mới là thứ bạn thấy khi bấm vào thư mục.
+
+![Key giay-to/ghi-chu.txt và object rỗng giay-to/ cùng làm Console hiện thư mục giay-to](/static/images/100-lab-thieu-nhi/lab-003-key-va-thu-muc.png)
+
+## Dọn dẹp
+
+Luật của cả series: làm xong lab nào, dọn lab đó ngay. Trong CloudShell, chạy:
+
+```bash
+./cleanup.sh "$BUCKET"
+```
+
+Việc chính của script nằm ở một dòng:
+
+```bash
+aws s3 rb "s3://$BUCKET" --force --region "$REGION"
+```
+
+`rb` là "remove bucket". S3 không cho xoá bucket khi bên trong còn object, nên `--force` xoá hết object trước rồi mới xoá bucket. Sau đó script tự kiểm tra hai điều: `head-bucket` không còn tìm thấy bucket (trả về 404), và Tagging API không còn tài nguyên nào gắn tag `lab=003`:
+
+```bash
+LEFT=$(aws resourcegroupstaggingapi get-resources --tag-filters Key=lab,Values=003 \
+  --region "$REGION" --query 'length(ResourceTagMappingList)' --output text)
+```
+
+Đây là lý do mọi tài nguyên trong series đều gắn tag: chỉ cần hỏi một câu là biết còn sót gì không. Thấy đủ hai dòng `✓ Bucket ... không còn` và `✓ Không còn tài nguyên nào của Lab 003` là xong. Nếu có dòng `✗`, script in luôn ARN của thứ còn sót để bạn xoá tiếp. Còn nếu script chỉ in ra `Cách dùng: ./cleanup.sh <ten-bucket>`, tức là biến `$BUCKET` đang trống: gõ thẳng tên bucket vào sau `./cleanup.sh`.
+
+Làm trên Console thì chọn bucket → **Empty** → gõ `permanently delete` → **Empty**; rồi chọn bucket → **Delete** → gõ tên bucket → **Delete bucket**. Danh sách bucket không còn tên `tu-do-100lab-...` là được.
+
+## Thử thách thêm
+
+Hai thử thách đầu cần bucket còn đó, nên làm trước bước dọn dẹp.
+
+- Upload một file thẳng vào `anh/2026/12/` bằng lệnh `aws s3 cp`, không tạo thư mục trước. Mở Console xem: các "thư mục" `anh`, `2026` và `12` tự hiện ra.
+- Mở tab **Permissions** của bucket, đọc lại mục **Block public access**: cả bốn ô đều đang bật.
+- Thử tạo một bucket tên `test`. S3 báo tên đã có người dùng, vì tên bucket là duy nhất trên toàn thế giới.
+
+## Học tiếp
+
+Bài sau, [Lab 004: Sao lưu ảnh điện thoại lên S3](/courses/100-lab-thieu-nhi/lab-004-sao-luu-anh-dien-thoai), dùng lại đúng kiểu tủ riêng này để cất ảnh, và thêm chuyện chọn kho rẻ hơn cho ảnh cũ.
+
+S3 là nơi chứa dữ liệu đầu tiên của gần như mọi hệ thống dữ liệu trên AWS, và là phần được hỏi nhiều trong đề thi AWS Certified Data Engineer – Associate (DEA). Muốn học bài bản thì xem [khoá AWS DEA của VNTechies](/courses/aws/dea/gioi-thieu).
+
+Cần tư vấn lộ trình học cloud: Nhắn LAB cho Page VNTechies: [m.me/vntechies](https://m.me/vntechies)
+
+## Khoe kết quả
+
+Chụp hai màn hình: trang `AccessDenied` khi mở Object URL, và nội dung file khi bấm **Open**. Đăng kèm **#100LabThieuNhi**. Trước khi đăng, che số tài khoản và email; nếu ảnh chụp có cả thanh địa chỉ của tab Open thì che luôn đường link.
+
+Code của bài: [GitHub](https://github.com/vntechies/100-bai-lab-thieu-nhi/tree/main/tuan-01-s3-du-lieu-nhe/lab-003-buc-tranh-luu-tru-s3?utm_source=blog&utm_campaign=100lab&utm_content=lab-003)
