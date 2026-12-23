@@ -1,0 +1,146 @@
+---
+title: 'Lộ trình học Cloud Engineer cho người mới: học gì trước, học ở đâu'
+date: '2026-12-24'
+tags: ['cloud', 'aws', 'azure', 'career', 'devops']
+draft: false
+layout: PostSimple
+authors: ['mau']
+images: ['/static/images/ogps/lo-trinh-cloud-engineer.png']
+summary: 'Cloud Engineer làm gì, cần học những gì và theo thứ tự nào: Linux, mạng, một nền tảng cloud, hạ tầng bằng code, container, giám sát. Kèm cách chọn AWS, Azure hay Google Cloud.'
+---
+
+<TOCInline toc={props.toc} asDisclosure />
+
+## Trả lời nhanh
+
+**Cloud Engineer thiết kế, dựng và vận hành hệ thống trên cloud.** Thứ tự học mình khuyên là: Linux và mạng → một nền tảng cloud → hạ tầng bằng code → container → giám sát, bảo mật và chi phí. Học một nền tảng cho chắc trước khi sang nền tảng thứ hai.
+
+| Chặng | Học                           | Thời gian ước lượng | Dấu hiệu đã xong                                              |
+| ----- | ----------------------------- | ------------------- | ------------------------------------------------------------- |
+| 1     | Linux, mạng, Git, Bash        | 4–6 tuần            | Tự SSH vào máy chủ, cấu hình web server và đọc log để sửa lỗi |
+| 2     | Một nền tảng cloud            | 6–8 tuần            | Dựng ứng dụng web có database ở mạng riêng                    |
+| 3     | Hạ tầng bằng code (Terraform) | 3–4 tuần            | Xóa sạch rồi dựng lại toàn bộ bằng một lệnh                   |
+| 4     | Container và CI/CD            | 4–6 tuần            | Đẩy code là ứng dụng tự được build và triển khai              |
+| 5     | Giám sát, bảo mật, chi phí    | 3–4 tuần            | Biết hệ thống hỏng trước khi người dùng báo                   |
+
+_Thời gian là ước lượng của mình cho người học 6–8 giờ mỗi tuần, không phải số liệu khảo sát._
+
+## Cloud Engineer làm gì, khác gì DevOps và Solution Architect?
+
+Ba vai trò này chồng lên nhau, và mỗi công ty gọi một kiểu. Cách phân biệt đơn giản là nhìn vào câu hỏi mà mỗi người phải trả lời.
+
+| Vai trò            | Câu hỏi chính                                          | Sản phẩm thường thấy                        |
+| ------------------ | ------------------------------------------------------ | ------------------------------------------- |
+| Cloud Engineer     | Hạ tầng này dựng thế nào, có ổn định và an toàn không? | Mạng, máy chủ, phân quyền, module Terraform |
+| DevOps Engineer    | Làm sao để code ra production nhanh mà không gãy?      | Pipeline CI/CD, công cụ nội bộ, giám sát    |
+| Solution Architect | Với yêu cầu và ngân sách này, nên chọn phương án nào?  | Bản thiết kế, ước tính chi phí, đánh đổi    |
+
+Ở công ty nhỏ, một người thường làm cả hai vai đầu. Khi đọc tin tuyển, hãy đọc phần mô tả công việc thay vì chức danh. Nếu bạn nghiêng về DevOps, xem [Làm thế nào để trở thành một kỹ sư DevOps](/blog/devops/tro-thanh-devops-engineer).
+
+## Thị trường Việt Nam nói gì?
+
+- **Nhu cầu:** Cloud có mặt trong 34,8% tin tuyển IT trên ITviec quý 3/2026, đứng đầu bảng chuyên môn ([ITviec](https://itviec.com/blog/diem-tin-thi-truong-tuyen-dung-it-quy-3-2026/)). Phần lớn là tin cho developer hay data có yêu cầu cloud, không phải tất cả đều tuyển Cloud Engineer.
+- **Lương:** Adecco không có dòng riêng cho Cloud Engineer. Gần nhất là DevOps/DevSecOps, gross 35–70 triệu đồng/tháng tại TP.HCM và 30–60 triệu tại Hà Nội cho nhóm 1–5 năm kinh nghiệm ([Adecco 2026](https://www.adecco.com/-/jssmedia/project/adecco/adeccovn/pdf/adecco-vietnam-salary-guide-2026.pdf)). Mẫu khảo sát nghiêng về cấp cao, nên người mới đừng lấy cận trên làm kỳ vọng.
+
+Số liệu đầy đủ và cách đọc: [Lương IT Việt Nam 2026](/blog/luong-it-viet-nam-2026).
+
+## Chặng 1: Linux, mạng, Git
+
+Đây là phần nhiều người bỏ qua rồi phải quay lại. Cloud vẫn là máy chủ và mạng, chỉ khác là bạn tạo chúng bằng API.
+
+- **Linux:** tiến trình, dịch vụ, phân quyền, log, SSH. Đọc [Linux trong 90 Ngày DevOps](/courses/90-ngay-devops/ngay-14-buc-tranh-lon-devops-va-linux), bảy bài.
+- **Mạng:** CIDR, subnet, định tuyến, DNS, TLS, load balancing. Bắt đầu từ [mô hình OSI](/courses/90-ngay-devops/ngay-22-mo-hinh-7-lop-osi).
+- **Git và Bash:** đủ để lưu mọi thứ bạn làm vào repo và tự động hóa việc lặp lại.
+
+**Bài tập:** cài Nginx trên một máy ảo Linux, trỏ tên miền về, bật HTTPS, rồi cố tình làm hỏng cấu hình và tự sửa bằng log.
+
+## Chặng 2: Chọn một nền tảng cloud
+
+| Nếu bạn                                                    | Chọn                                                     |
+| ---------------------------------------------------------- | -------------------------------------------------------- |
+| Đang đi làm và công ty đã dùng một nền tảng                | Nền tảng đó                                              |
+| Nhắm doanh nghiệp dùng nhiều Microsoft (Windows, Entra ID) | Azure                                                    |
+| Nhắm mảng dữ liệu và công ty đang dùng BigQuery            | Google Cloud                                             |
+| Chưa có ràng buộc nào                                      | AWS, vì có nhiều tài liệu và cộng đồng tiếng Việt để hỏi |
+
+Dòng cuối là ý kiến của mình, và mình làm việc nhiều với AWS nên có thiên lệch. Cách kiểm tra khách quan hơn: mở trang tuyển dụng, lọc theo thành phố của bạn, đếm số tin nhắc tới từng nền tảng.
+
+Dù chọn nền tảng nào, nhóm khái niệm cần nắm là như nhau:
+
+| Khái niệm          | AWS    | Azure                | Google Cloud        |
+| ------------------ | ------ | -------------------- | ------------------- |
+| Máy ảo             | EC2    | Virtual Machines     | Compute Engine      |
+| Lưu trữ object     | S3     | Blob Storage         | Cloud Storage       |
+| Mạng riêng         | VPC    | Virtual Network      | VPC                 |
+| Phân quyền         | IAM    | Entra ID, Azure RBAC | IAM                 |
+| Database quan hệ   | RDS    | Azure SQL Database   | Cloud SQL           |
+| Kubernetes quản lý | EKS    | AKS                  | GKE                 |
+| Hàm serverless     | Lambda | Azure Functions      | Cloud Run functions |
+
+Chọn AWS thì theo bài [Học AWS bắt đầu từ đâu](/blog/aws/hoc-aws-bat-dau-tu-dau). Chọn Azure thì xem phần [Azure trong 90 Ngày DevOps](/courses/90-ngay-devops/ngay-28-buc-tranh-toan-canh-devops-va-cloud) và [ghi chú AZ-900](/blog/azure-certs/az-900-microsoft-azure-fundamentals-notes).
+
+## Chặng 3: Hạ tầng bằng code
+
+Khi đã dựng được bằng tay, hãy dựng lại bằng Terraform. Đây là bước tách người "biết dùng cloud" khỏi người "vận hành được cloud".
+
+- Đọc [giới thiệu Terraform](/courses/90-ngay-devops/ngay-57-gioi-thieu-ve-terraform) và [ghi chú Terraform Associate](/blog/devops/terraform/terraform-associate-notes).
+- Hiểu state là gì, vì sao phải lưu state ở nơi dùng chung và có khóa.
+- Đặt tên tài nguyên có quy tắc ngay từ đầu: [quy ước đặt tên trên AWS](/blog/quy-uoc-dat-ten-cho-cac-tai-nguyen-tren-aws).
+
+**Bài tập:** viết Terraform cho ứng dụng ở chặng 2, chạy `terraform destroy`, rồi `terraform apply` lại. Nếu phải sửa tay chỗ nào, chỗ đó chưa xong.
+
+## Chặng 4: Container và CI/CD
+
+- **Docker:** viết Dockerfile, giảm kích thước image, hiểu mạng và volume. Xem [Docker là gì](/courses/90-ngay-devops/ngay-43-docker-la-gi-cai-dat) và [Docker Anti Patterns](/blog/devops/docker-anti-patterns).
+- **CI/CD:** một pipeline chạy test, build image và triển khai. Xem [GitHub Actions](/courses/90-ngay-devops/ngay-75-tong-quan-ve-github-actions).
+- **Kubernetes:** học khái niệm, chưa cần giỏi. Nhiều hệ thống chạy tốt với dịch vụ container quản lý sẵn như ECS hay Cloud Run.
+
+## Chặng 5: Giám sát, bảo mật, chi phí
+
+Ba phần này thường bị để cuối, nhưng là phần người đi làm dùng mỗi ngày.
+
+- **Giám sát:** chỉ số nào báo hệ thống sắp hỏng? Ai nhận cảnh báo lúc 2 giờ sáng?
+- **Bảo mật:** quyền tối thiểu, mã hóa, không để khóa truy cập trong code. Vào máy chủ qua [Session Manager](/blog/aws/don-gian-hoa-van-hanh-voi-aws-system-manager-session-manager) thay vì mở port SSH.
+- **Chi phí:** gắn tag cho mọi tài nguyên, đặt ngân sách, đọc hóa đơn mỗi tháng.
+
+## Học cloud ở đâu?
+
+Mình làm ở VNTechies, nên phần này có cả lựa chọn của tụi mình lẫn của nơi khác.
+
+| Cách học                                                                                                                                                                 | Chi phí                 | Hợp với                                              |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------- | ---------------------------------------------------- |
+| Tài liệu của nhà cung cấp: [AWS](https://skillbuilder.aws/), [Microsoft Learn](https://learn.microsoft.com/en-us/training/), [Google Skills](https://www.skills.google/) | Có phần miễn phí        | Người đọc được tiếng Anh và tự giữ nhịp              |
+| [90 Ngày DevOps](/courses/90-ngay-devops/gioi-thieu)                                                                                                                     | Miễn phí                | Người cần nền Linux, mạng, container bằng tiếng Việt |
+| [100 Bài Lab Thiếu Nhi](/courses/100-lab-thieu-nhi/gioi-thieu)                                                                                                           | Miễn phí                | Người mới muốn thực hành AWS từng bài ngắn           |
+| Khóa video trả phí (Udemy, Coursera…)                                                                                                                                    | Tùy khóa                | Người cần lộ trình có thứ tự                         |
+| Lớp có mentor: [AWS Solutions Architect](/courses/aws/saa/gioi-thieu), [DevOps Bootcamp](/courses/devops/gioi-thieu)                                                     | [Xem học phí](/pricing) | Người cần lịch cố định và người chữa bài             |
+
+Nếu tự học ba tháng mà vẫn tiến đều, bạn chưa cần lớp. Nếu bỏ dở hai lần, một lớp có lịch cố định thường đáng tiền hơn mua thêm khóa video.
+
+## Portfolio: ba dự án đủ để kể chuyện
+
+1. **Web ba tầng:** load balancer, ứng dụng, database ở subnet riêng, dựng bằng Terraform.
+2. **Hệ thống serverless:** API, hàm và database, có ước tính chi phí theo lượng truy cập. Tham khảo [nền tảng đăng ký học tập với AWS Serverless](/blog/aws/serverless-architecture-cho-khoa-hoc-aws).
+3. **Khôi phục sau sự cố:** xóa database rồi khôi phục từ backup, ghi lại mất bao nhiêu phút.
+
+Với mỗi dự án, viết một trang gồm: sơ đồ, vì sao chọn cách này, chi phí mỗi tháng và điều bạn sẽ làm khác đi. Trang đó có ích trong buổi phỏng vấn hơn một danh sách dịch vụ.
+
+## Câu hỏi thường gặp
+
+### Học cloud có cần giỏi lập trình không?
+
+Không cần giỏi, nhưng cần viết được script. Python hoặc Bash là đủ để bắt đầu.
+
+### IT support, sysadmin có chuyển sang cloud được không?
+
+Đây là một hướng hợp lý, vì bạn đã có nền Linux, Windows và mạng. Trong bài [Lộ trình nghề nghiệp IT 2027](/blog/lo-trinh-nghe-nghiep-it-2027), VNTechies xếp hướng này ở mức bằng chứng trung bình.
+
+### Mới ra trường có làm Cloud Engineer được không?
+
+Được, nhưng vị trí đúng chức danh cho người mới không nhiều. Bạn có thể vào bằng developer, system admin hoặc support cloud, rồi chuyển dần. Dự án triển khai thật sẽ giúp nhiều hơn chứng chỉ đứng một mình.
+
+### Nên lấy chứng chỉ nào?
+
+Với AWS, người đã có nền IT nên nhắm thẳng Solutions Architect Associate. Xem thứ tự cho từng vai trò ở [Lộ trình học AWS và chứng chỉ](/aws-certification-paths).
+
+> 🎯 Muốn học cloud cùng mentor? Xem [Khóa học AWS Solutions Architect Associate](/courses/aws/saa/gioi-thieu), hoặc [so sánh tất cả khóa học](/courses).

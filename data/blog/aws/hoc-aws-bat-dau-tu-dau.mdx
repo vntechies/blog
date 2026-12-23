@@ -1,0 +1,149 @@
+---
+title: 'Học AWS bắt đầu từ đâu? Lộ trình cho người mới, chi phí và nơi học'
+date: '2026-12-24'
+tags: ['cloud', 'aws', 'career', 'certificate']
+draft: false
+layout: PostSimple
+authors: ['mau']
+images: ['/static/images/ogps/hoc-aws.png']
+summary: 'Người mới học AWS nên bắt đầu với IAM, S3, EC2, VPC và cảnh báo chi phí, làm một dự án nhỏ, rồi mới chọn chứng chỉ. Kèm lộ trình 4 chặng, chi phí thật và các nơi học AWS.'
+---
+
+<TOCInline toc={props.toc} asDisclosure />
+
+## Trả lời nhanh
+
+**Học AWS nên bắt đầu từ năm thứ: IAM, S3, EC2, VPC và cảnh báo chi phí.** Học chúng bằng cách tự tay làm một trang web nhỏ chạy trên AWS. Xong dự án đó bạn mới cần nghĩ tới chứng chỉ.
+
+| Câu hỏi                | Trả lời ngắn                                                                                |
+| ---------------------- | ------------------------------------------------------------------------------------------- |
+| Cần biết gì trước?     | Dùng được terminal, hiểu IP, port, DNS ở mức cơ bản                                         |
+| Mất bao lâu?           | Khoảng 4–6 tháng để có nền và một chứng chỉ Associate, nếu học 6–8 giờ mỗi tuần (ước lượng) |
+| Tốn bao nhiêu?         | Tự học có thể gần 0 đồng; lệ phí thi 100 USD (Cloud Practitioner) hoặc 150 USD (Associate)  |
+| Có tài khoản miễn phí? | Có. Khách hàng mới nhận tối đa 200 USD credit, gói Free kéo dài tối đa 6 tháng              |
+| Có cần biết lập trình? | Chưa cần khi bắt đầu. Biết Python hoặc Bash sẽ cần ở chặng 3                                |
+
+_Kiểm tra ngày 2026-12-24, theo [AWS Free Tier](https://aws.amazon.com/free/) và [AWS Certification](https://aws.amazon.com/certification/exams/)._
+
+## Có đáng học AWS không?
+
+Trong tin tuyển IT quý 3/2026 trên ITviec, Cloud xuất hiện ở 34,8% số tin, đứng đầu bảng chuyên môn và tăng 1,5 điểm % so với cùng kỳ ([ITviec](https://itviec.com/blog/diem-tin-thi-truong-tuyen-dung-it-quy-3-2026/)). Con số này là cho Cloud nói chung, không riêng AWS, và là tin đăng trên một nền tảng chứ không phải số người được tuyển. Mình phân tích kỹ hơn trong bài [Kỹ năng IT 2026](/blog/ky-nang-it-2026-ai).
+
+Cloud thường là **kỹ năng cộng thêm** vào một nghề, ít khi là một nghề đứng riêng. Developer biết AWS triển khai được thứ mình viết. Data Engineer biết AWS dựng được pipeline. Vì vậy hãy chọn vai trò trước, rồi học phần AWS mà vai trò đó dùng.
+
+## Lộ trình 4 chặng
+
+Thời gian là ước lượng cho người học 6–8 giờ mỗi tuần. Đã làm IT thì chặng 1 có thể rút còn vài ngày.
+
+### Chặng 1: Nền tảng (2–4 tuần)
+
+Trước khi mở AWS Console, bạn cần ba thứ:
+
+- **Linux:** di chuyển thư mục, phân quyền, đọc log, SSH. Có sẵn phần [Linux trong 90 Ngày DevOps](/courses/90-ngay-devops/ngay-14-buc-tranh-lon-devops-va-linux).
+- **Mạng:** IP, subnet, port, DNS, HTTP. Xem phần [mạng máy tính](/courses/90-ngay-devops/ngay-21-buc-tranh-toan-canh-devops-va-mang-may-tinh).
+- **Git:** commit, branch, pull request.
+
+Mạng và phân quyền là hai phần dễ làm người mới bị kẹt nhất trên AWS. Học kỹ ở đây sẽ đỡ mất thời gian về sau.
+
+### Chặng 2: Năm dịch vụ lõi (4–6 tuần)
+
+| Học              | Hiểu được                                  | Tự làm                                                                      |
+| ---------------- | ------------------------------------------ | --------------------------------------------------------------------------- |
+| Billing, Budgets | Tiền phát sinh từ đâu                      | [Đặt cảnh báo hóa đơn](/courses/100-lab-thieu-nhi/lab-001-canh-bao-hoa-don) |
+| IAM              | User, role, policy; vì sao không dùng root | Bật MFA cho root, tạo user quyền tối thiểu                                  |
+| S3               | Object storage, quyền truy cập, versioning | [Đưa CV lên mạng bằng S3](/courses/100-lab-thieu-nhi/lab-002-cv-online-s3)  |
+| EC2              | Máy ảo, security group, EBS                | Chạy một web server, rồi tắt và xóa                                         |
+| VPC              | Subnet public/private, route table, NAT    | Vẽ và dựng VPC có hai Availability Zone                                     |
+
+Luôn làm cảnh báo hóa đơn **trước tiên**, và dọn tài nguyên ngay sau mỗi bài.
+
+### Chặng 3: Một dự án hoàn chỉnh (4–6 tuần)
+
+Chọn một dự án và làm tới nơi. Ví dụ: một ứng dụng web có load balancer, Auto Scaling, database RDS ở subnet private, log đẩy về CloudWatch. Sau đó dựng lại toàn bộ bằng code với Terraform hoặc [AWS CDK](/courses/aws/cdk/gioi-thieu).
+
+Dự án tốt là dự án bạn trả lời được các câu này:
+
+1. Nếu một Availability Zone hỏng thì chuyện gì xảy ra?
+2. Ai đọc được dữ liệu, và vì sao?
+3. Mỗi tháng tốn bao nhiêu, phần nào đắt nhất?
+4. Muốn rẻ hơn một nửa thì bỏ gì, chấp nhận mất gì?
+
+Bốn câu này cũng đáng chuẩn bị trước một buổi phỏng vấn về cloud.
+
+### Chặng 4: Chứng chỉ theo vai trò (6–8 tuần)
+
+| Bạn muốn làm              | Chứng chỉ nên thi trước                                                                                                          |
+| ------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| Chưa biết gì về IT, cloud | [Cloud Practitioner (CLF-C02)](/blog/aws-certs/kinh-nghiem-thi-chung-chi-aws-certified-cloud-practitioner)                       |
+| Cloud Engineer, Architect | [Solutions Architect Associate (SAA-C03)](/blog/aws-certs/kinh-nghiem-thi-chung-chi-aws-certified-solutions-architect-associate) |
+| Developer                 | [Developer Associate (DVA-C03)](/blog/aws-certs/kinh-nghiem-thi-chung-chi-aws-certified-developer-associate)                     |
+| Data Engineer             | [Data Engineer Associate (DEA-C01)](/blog/aws-certs/kinh-nghiem-thi-chung-chi-aws-certified-data-engineer-associate)             |
+| Làm việc nhiều với AI     | [AI Practitioner (AIF-C01)](/blog/aws-certs/kinh-nghiem-thi-chung-chi-aws-certified-ai-practitioner)                             |
+
+AWS không bắt buộc có chứng chỉ thấp hơn trước khi thi. Muốn xem thứ tự thi, lệ phí và điểm đạt của từng kỳ thi, mở [Lộ trình học AWS và chứng chỉ theo vai trò](/aws-certification-paths).
+
+## Chi phí học AWS
+
+**Tài khoản thực hành.** Khách hàng mới nhận 100 USD credit khi đăng ký và có thể nhận thêm tối đa 100 USD khi hoàn thành các hoạt động AWS gợi ý. Nếu chọn gói Free, bạn không bị tính tiền; gói này kết thúc sau 6 tháng hoặc khi hết credit, tùy điều kiện nào tới trước. Sau đó tài khoản tự đóng, bạn có 90 ngày để nâng cấp nếu muốn giữ lại ([AWS](https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/free-tier-plans.html)).
+
+Nhiều tài liệu cũ vẫn viết "12 tháng miễn phí". Với tài khoản mới, hãy theo mô tả ở trên.
+
+**Lệ phí thi.** Cloud Practitioner và AI Practitioner 100 USD, các chứng chỉ Associate 150 USD. Đỗ một chứng chỉ, bạn được giảm 50% cho lần thi tiếp theo.
+
+**Học phí.** Từ 0 đồng nếu tự học, tới vài triệu đồng nếu học lớp có người hướng dẫn. Học phí của VNTechies công khai ở trang [chính sách giá](/pricing).
+
+## Học AWS ở đâu?
+
+Mình làm ở VNTechies nên hãy đọc bảng này với sự cân nhắc đó. Mỗi cách hợp với một kiểu người.
+
+| Nơi học                                                        | Hợp với ai                                         | Điểm cần lưu ý                                                 |
+| -------------------------------------------------------------- | -------------------------------------------------- | -------------------------------------------------------------- |
+| [AWS Skill Builder](https://skillbuilder.aws/)                 | Người tự học tốt, đọc được tiếng Anh               | Hơn 900 khóa số miễn phí của chính AWS; dễ lạc vì quá nhiều    |
+| Khóa video trên Udemy, Coursera                                | Người cần lộ trình có thứ tự, học lúc rảnh         | Kiểm tra ngày cập nhật và mã đề trước khi mua                  |
+| [100 Bài Lab Thiếu Nhi](/courses/100-lab-thieu-nhi/gioi-thieu) | Người mới muốn thực hành bằng tiếng Việt, miễn phí | Mỗi bài khoảng 30 phút; series đang được đăng dần              |
+| Lớp có mentor, như [các khóa của VNTechies](/courses)          | Người cần lịch cố định, có người chữa bài          | Tốn học phí; hỏi kỹ số buổi lab và người dạy trước khi đăng ký |
+
+### Năm câu nên hỏi trước khi đăng ký một khóa AWS
+
+1. Khóa dạy theo mã đề nào, có khớp với mã AWS đang tổ chức thi không?
+2. Bao nhiêu buổi là thực hành, dùng tài khoản AWS của ai?
+3. Ai dạy, họ đang làm công việc gì?
+4. Nghỉ một buổi thì học bù thế nào?
+5. Chính sách hoàn tiền ghi ở đâu?
+
+Khóa nào không trả lời rõ được năm câu này thì nên cân nhắc lại, kể cả khóa của VNTechies.
+
+## Lỗi người mới hay gặp
+
+- **Học tên dịch vụ thay vì học bài toán.** AWS có hàng trăm dịch vụ, còn dự án đầu tiên của bạn chỉ cần một nhóm nhỏ trong số đó.
+- **Dùng tài khoản root hằng ngày.** Bật MFA cho root rồi cất đi.
+- **Quên xóa NAT Gateway, load balancer, RDS.** Đây là các tài nguyên tính tiền theo giờ, kể cả khi không ai dùng.
+- **Gom chứng chỉ mà không có sản phẩm.** Theo khảo sát của TopCV, 85% doanh nghiệp IT coi kinh nghiệm dự án thực tế là tiêu chí tuyển hàng đầu ([Tuổi Trẻ](https://tuoitre.vn/xu-huong-tuyen-dung-2026-uu-tien-hieu-suat-thay-vi-mo-rong-o-at-20251231083721431.htm), thứ cấp).
+
+## Câu hỏi thường gặp
+
+### Không biết lập trình có học AWS được không?
+
+Được. Chặng 1 và 2 gần như không cần viết code. Tới chặng 3, bạn cần Bash hoặc Python ở mức đọc hiểu và sửa được.
+
+### Người trái ngành nên bắt đầu thế nào?
+
+Làm chặng 1 thật kỹ, sau đó thi Cloud Practitioner để có mục tiêu ngắn. Cloud Practitioner không đủ để xin việc kỹ thuật, nhưng nó cho bạn biết mình có hợp với cloud hay không.
+
+### Nên học AWS, Azure hay Google Cloud?
+
+Nếu công ty bạn đang dùng một nền tảng, học nền tảng đó. Nếu chưa đi làm, xem tin tuyển ở thành phố của bạn rồi chọn. Khái niệm về mạng, phân quyền và container dùng lại được ở cả ba. Bài [Lộ trình học Cloud Engineer](/blog/cloud/lo-trinh-hoc-cloud-engineer) so sánh kỹ hơn.
+
+### Học AWS xong làm được nghề gì?
+
+Cloud Engineer, [DevOps Engineer](/blog/devops/tro-thanh-devops-engineer), Solutions Architect, [Data Engineer](/blog/data/lo-trinh-hoc-data-engineer), hoặc developer tự triển khai được sản phẩm của mình. Xem mức lương tham khảo ở bài [Lương IT Việt Nam 2026](/blog/luong-it-viet-nam-2026).
+
+## Tuần này làm gì?
+
+1. Tạo tài khoản AWS, bật MFA cho root.
+2. Làm [lab 001: cảnh báo hóa đơn](/courses/100-lab-thieu-nhi/lab-001-canh-bao-hoa-don).
+3. Làm [lab 002: CV online với S3](/courses/100-lab-thieu-nhi/lab-002-cv-online-s3).
+
+Ba việc này mất khoảng một buổi tối, và bạn đã có một thứ chạy thật trên AWS.
+
+> 🎯 Muốn có mentor đi cùng? Người mới xem [Khóa học AWS Cloud Practitioner](/courses/aws/clf/gioi-thieu), người đã có nền IT xem [Khóa học AWS Solutions Architect Associate](/courses/aws/saa/gioi-thieu).

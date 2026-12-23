@@ -227,6 +227,13 @@ export default function AWSCertificationPaths() {
                 ))}
               </ul>
             </nav>
+            <p className="mt-6 text-sm text-fg-muted">
+              Chưa từng dùng AWS? Đọc{' '}
+              <Link href="/blog/aws/hoc-aws-bat-dau-tu-dau" className="action-link">
+                Học AWS bắt đầu từ đâu
+              </Link>{' '}
+              trước.
+            </p>
           </div>
 
           <HeroStatus />

@@ -7,6 +7,7 @@ import { getAllFilesFrontMatter } from '@/lib/mdx'
 import { premiumCatalog, audiences } from '@/data/courseCatalog'
 import { formatVnd } from '@/components/course/offer'
 import ReportLine from '@/components/report/ReportLine'
+import LearningGuides from '@/components/LearningGuides'
 
 export async function getStaticProps() {
   const courses = await getAllFilesFrontMatter('courses')
@@ -186,6 +187,8 @@ export default function Courses({ courses }) {
             </div>
           </section>
         ))}
+
+        <LearningGuides className="border-t border-line pt-10" />
       </div>
     </>
   )

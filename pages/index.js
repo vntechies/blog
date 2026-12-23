@@ -8,6 +8,7 @@ import ArticleList from '@/components/ArticleList'
 import FAQ from '@/components/home/FAQ'
 import FreeCourses from '@/components/home/FreeCourses'
 import HeroTerminal from '@/components/home/HeroTerminal'
+import LearningGuides from '@/components/LearningGuides'
 import ReportLine from '@/components/report/ReportLine'
 
 const MAX_DISPLAY = 6
@@ -461,6 +462,8 @@ export default function Home({ posts }) {
           </div>
         </div>
       </section>
+
+      <LearningGuides className="page-section" />
 
       {/* Learning tracks */}
       <section className="page-section">
