@@ -93,7 +93,7 @@ const extractCourseCode = (title = '') => {
 const normalizeCourseName = (title = '') =>
   title
     .replace(/^ĐỘC QUYỀN:\s*/i, '')
-    .replace(/^Khoá học\s*/i, '')
+    .replace(/^Khóa học\s*/i, '')
     .replace(/\([A-Z0-9-]+\)/gi, '')
     .trim()
 
@@ -215,7 +215,7 @@ export default function Register({ paidCourses = [], freeCourses = [] }) {
               VNTechies Career Launchpad
             </span>
             <h1 className="mt-4 max-w-3xl text-3xl font-extrabold leading-tight text-slate-900 dark:text-slate-100 sm:text-5xl">
-              Chọn khoá học và đăng ký tư vấn trong 2 phút
+              Chọn khóa học và đăng ký tư vấn trong 2 phút
             </h1>
             <p className="mt-4 max-w-3xl text-base leading-relaxed text-slate-600 dark:text-slate-300 sm:text-lg">
               Đội ngũ mentor sẽ liên hệ để tư vấn lộ trình phù hợp với mục tiêu của bạn.
@@ -263,7 +263,7 @@ export default function Register({ paidCourses = [], freeCourses = [] }) {
                 1. Chọn khóa học
               </h2>
               <p className="mt-2 text-sm text-slate-600 dark:text-slate-300 sm:text-base">
-                Chỉ cần nhấn vào thẻ khoá bạn muốn học.
+                Chỉ cần nhấn vào thẻ khóa bạn muốn học.
               </p>
             </header>
 
@@ -377,7 +377,7 @@ export default function Register({ paidCourses = [], freeCourses = [] }) {
           {freeCourses.length > 0 && (
             <section className="rounded-2xl border border-slate-300 bg-white p-5 shadow-sm dark:border-slate-700 dark:bg-slate-800/60 sm:p-8">
               <h2 className="text-xl font-bold text-slate-900 dark:text-slate-100 sm:text-2xl">
-                Khoá miễn phí
+                Khóa miễn phí
               </h2>
               <div className="mt-4 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
                 {freeCourses.map((course) => (

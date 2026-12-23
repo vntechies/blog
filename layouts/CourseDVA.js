@@ -71,7 +71,7 @@ const audience = {
       </Link>
       , chỉ cần cọc từ 40% khi đăng ký
     </>,
-    'Biết lập trình cơ bản là đủ: khoá đi từ SDLC, AWS SDK, CloudShell/Cloud9 đến serverless',
+    'Biết lập trình cơ bản là đủ: khóa đi từ SDLC, AWS SDK, CloudShell/Cloud9 đến serverless',
     'Lab phát triển và triển khai ứng dụng trên AWS để đưa vào CV',
   ],
   working: [
@@ -114,7 +114,7 @@ const faq = [
     q: 'Bao giờ khai giảng lớp tiếp theo?',
     a: (
       <>
-        Khoá học khai giảng hàng tháng. Bạn đăng ký trước, tư vấn viên sẽ xếp bạn vào lớp gần nhất
+        Khóa học khai giảng hàng tháng. Bạn đăng ký trước, tư vấn viên sẽ xếp bạn vào lớp gần nhất
         và gửi lịch học cụ thể. Muốn biết ngay lịch lớp tới, nhắn Zalo{' '}
         <a
           href={siteMetadata.zalo}
@@ -130,7 +130,7 @@ const faq = [
   },
   {
     q: 'Mình cần biết gì trước khi học?',
-    a: 'Bạn cần biết lập trình cơ bản (một ngôn ngữ bất kỳ). Khoá bắt đầu từ vòng đời phát triển phần mềm và AWS SDK, sau đó đi dần tới S3, DynamoDB, Lambda, API Gateway và serverless.',
+    a: 'Bạn cần biết lập trình cơ bản (một ngôn ngữ bất kỳ). Khóa bắt đầu từ vòng đời phát triển phần mềm và AWS SDK, sau đó đi dần tới S3, DynamoDB, Lambda, API Gateway và serverless.',
   },
   {
     q: 'Lệ phí thi DVA-C03 là bao nhiêu?',
@@ -141,7 +141,7 @@ const faq = [
     a: (
       <>
         Có. Gói Comfort 2 đợt (cọc 50%, phí hỗ trợ 3%) hoặc gói Flexible 3 đợt (cọc 40%, phí hỗ trợ
-        5%), áp dụng cho khoá từ 3.000.000₫. Chi tiết tại{' '}
+        5%), áp dụng cho khóa từ 3.000.000₫. Chi tiết tại{' '}
         <Link href="/pricing#tra-gop" className="underline underline-offset-2">
           chính sách trả góp
         </Link>
@@ -197,7 +197,7 @@ export default function CourseSpecial({ frontMatter, mentorDetails, otherCourses
           <div className="mx-auto max-w-6xl px-4">
             <div className="mb-12 text-center">
               <h2 className="mb-4 text-3xl font-bold text-gray-900 dark:text-gray-100">
-                Thông tin khoá học
+                Thông tin khóa học
               </h2>
             </div>
             <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-4">
@@ -233,7 +233,7 @@ export default function CourseSpecial({ frontMatter, mentorDetails, otherCourses
         <section className="bg-white py-20 dark:bg-gray-900">
           <div className="mx-auto max-w-6xl px-4">
             <h2 className="mb-12 text-center text-4xl font-bold text-gray-900 dark:text-gray-100">
-              Nội dung khoá học
+              Nội dung khóa học
             </h2>
             <div className="overflow-x-auto">
               <table className="border-spacing-y-2 min-w-full border-separate rounded-lg border border-gray-300 text-sm dark:border-gray-600 md:text-base">
@@ -542,7 +542,7 @@ export default function CourseSpecial({ frontMatter, mentorDetails, otherCourses
                         <div className="font-semibold text-orange-700 dark:text-orange-300">
                           Module: Ôn tập
                         </div>
-                        <div>Ôn tập khoá học</div>
+                        <div>Ôn tập khóa học</div>
                         <div>Thi thử với bộ đề DVA-C03</div>
                       </div>
                     </td>
@@ -694,7 +694,7 @@ export default function CourseSpecial({ frontMatter, mentorDetails, otherCourses
                     </h4>
                     <p className="text-sm opacity-90">
                       Định hướng nghề nghiệp, tips viết CV, phỏng vấn cho các vị trí Cloud/DevOps
-                      thông qua seminar cuối khoá học.
+                      thông qua seminar cuối khóa học.
                     </p>
                   </div>
                   <div className="flex flex-wrap gap-4">
@@ -786,7 +786,7 @@ export default function CourseSpecial({ frontMatter, mentorDetails, otherCourses
                 <p className="text-xl text-orange-600">
                   🎁 Giảm 50% lệ phí thi chứng chỉ AWS DVA-C03 (Tiết kiệm $75)
                   <br />
-                  🎁 Thực hành miễn phí toàn khoá học
+                  🎁 Thực hành miễn phí toàn khóa học
                 </p>
               </div>
             </div>

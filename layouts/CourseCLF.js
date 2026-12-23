@@ -33,7 +33,7 @@ import {
 } from '@/components/course/SalesSections'
 
 const courseInfo = {
-  title: 'Khoá học AWS Certified Cloud Practitioner (CLF-C02)',
+  title: 'Khóa học AWS Certified Cloud Practitioner (CLF-C02)',
   subtitle: 'Bước đầu tiên vào thế giới Cloud Computing - Từ Zero đến AWS Certified',
   image: '/static/images/ogps/courses/aws-clf-ogp.png',
   startDate: 'Khai giảng hàng tháng',
@@ -240,7 +240,7 @@ const courseFacts = [
 
 const audience = {
   student: [
-    'Khoá nhập môn: không cần kiến thức cloud trước đó',
+    'Khóa nhập môn: không cần kiến thức cloud trước đó',
     <>
       Học phí ưu đãi 2.499.000₫, thêm{' '}
       <Link href="/pricing#financial-aid" className="underline underline-offset-2">
@@ -254,7 +254,7 @@ const audience = {
   working: [
     'Chỉ 8 buổi (16 giờ), học online',
     'Hiểu cloud đủ để làm việc cùng team kỹ thuật, khách hàng và đối tác dùng AWS',
-    'Giảm 50% lệ phí thi CLF-C02 sau khoá học',
+    'Giảm 50% lệ phí thi CLF-C02 sau khóa học',
     'Bận đột xuất? Xem lại video record, truy cập trọn đời',
   ],
 }
@@ -283,7 +283,7 @@ const faq = [
     q: 'Bao giờ khai giảng lớp tiếp theo?',
     a: (
       <>
-        Khoá học khai giảng hàng tháng. Bạn đăng ký trước, tư vấn viên sẽ xếp bạn vào lớp gần nhất
+        Khóa học khai giảng hàng tháng. Bạn đăng ký trước, tư vấn viên sẽ xếp bạn vào lớp gần nhất
         và gửi lịch học cụ thể. Muốn biết ngay lịch lớp tới, nhắn Zalo{' '}
         <a
           href={siteMetadata.zalo}
@@ -299,15 +299,15 @@ const faq = [
   },
   {
     q: 'Mình chưa biết gì về cloud, có học được không?',
-    a: 'Có. CLF-C02 là chứng chỉ nhập môn và khoá học bắt đầu từ các khái niệm điện toán đám mây, sau đó thực hành trực tiếp với hơn 20 dịch vụ cốt lõi của AWS.',
+    a: 'Có. CLF-C02 là chứng chỉ nhập môn và khóa học bắt đầu từ các khái niệm điện toán đám mây, sau đó thực hành trực tiếp với hơn 20 dịch vụ cốt lõi của AWS.',
   },
   {
     q: 'Lệ phí thi CLF-C02 là bao nhiêu?',
-    a: 'Lệ phí thi do AWS quy định là 100 USD. Học viên VNTechies được hỗ trợ giảm 50% chi phí đăng ký thi sau khoá học.',
+    a: 'Lệ phí thi do AWS quy định là 100 USD. Học viên VNTechies được hỗ trợ giảm 50% chi phí đăng ký thi sau khóa học.',
   },
   {
     q: 'Học xong CLF thì nên học gì tiếp?',
-    a: 'CLF là bước đầu tiên. Sau khoá, bạn có thể học tiếp SAA-C03 (kiến trúc), DVA-C03 (phát triển ứng dụng) hoặc AIF-C01 (AI) tuỳ định hướng.',
+    a: 'CLF là bước đầu tiên. Sau khóa, bạn có thể học tiếp SAA-C03 (kiến trúc), DVA-C03 (phát triển ứng dụng) hoặc AIF-C01 (AI) tuỳ định hướng.',
   },
   {
     q: 'Nếu học thử thấy không phù hợp thì sao?',

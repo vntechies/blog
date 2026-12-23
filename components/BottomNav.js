@@ -85,7 +85,7 @@ const links = [
     ),
   },
   {
-    label: 'Khoá học',
+    label: 'Khóa học',
     href: '/courses',
     isHighlighted: true,
     icon: (

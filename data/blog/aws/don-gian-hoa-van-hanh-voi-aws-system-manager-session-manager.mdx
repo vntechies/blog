@@ -1,17 +1,18 @@
 ---
 title: 'Đơn giản hoá vận hành với AWS System Manager - Session Manager'
+seoTitle: 'AWS SSM là gì? Quản lý EC2 bằng Systems Manager và Session Manager'
 date: '2023-12-03'
 tags: ['cloud', 'aws', 'systemmanager', 'devops']
 authors: ['hungran', 'mau']
 images: ['/static/images/ogps/awsssm.png']
-summary: 'Bài viết trình bày việc sử dụng AWS System Manager - Session Manager để đơn giản hoá việc quản lý, vận hành Instance (EC2 và non-EC2)'
+summary: 'AWS SSM (Systems Manager) là gì, và cách dùng Session Manager để vào máy chủ EC2, on-premise mà không cần mở port, bastion host hay khoá SSH.'
 ---
 
 https://www.youtube.com/watch?v=JDMQ8RHL7AE
 
 ## AWS System Manager
 
-Amazon Systems Manager là một dịch vụ giúp bạn tự động thu thập kho phần mềm, áp dụng các bản vá hệ điều hành, tạo các hình ảnh hệ thống và định cấu hình hệ điều hành Windows và Linux. Những khả năng này giúp bạn xác định và theo dõi cấu hình hệ thống, ngăn chặn các sự khác biệt (drift) và duy trì sự compliance của phần mềm và cấu hình EC2 instance và các instance on-premise của bạn. Bằng cách cung cấp phương pháp quản lý được thiết kế phục vụ cho quy mô lớn và tính linh hoạt của đám mây nhưng cũng có thể mở rộng sang trung tâm dữ liệu của bạn. System Manager giúp bạn dễ dàng kết nối cơ sở hạ tầng hiện có của mình với Amazon Web Services một cách dễ dàng.
+AWS Systems Manager (viết tắt là SSM) là một dịch vụ giúp bạn tự động thu thập kho phần mềm, áp dụng các bản vá hệ điều hành, tạo các hình ảnh hệ thống và định cấu hình hệ điều hành Windows và Linux. Những khả năng này giúp bạn xác định và theo dõi cấu hình hệ thống, ngăn chặn các sự khác biệt (drift) và duy trì sự compliance của phần mềm và cấu hình EC2 instance và các instance on-premise của bạn. Bằng cách cung cấp phương pháp quản lý được thiết kế phục vụ cho quy mô lớn và tính linh hoạt của đám mây nhưng cũng có thể mở rộng sang trung tâm dữ liệu của bạn. System Manager giúp bạn dễ dàng kết nối cơ sở hạ tầng hiện có của mình với Amazon Web Services một cách dễ dàng.
 
 AWS System Manager rất dễ sử dụng. Chỉ cần truy cập từ Bảng điều khiển quản lý EC2, chọn instance bạn muốn quản lý và xác định các tác vụ quản lý bạn muốn thực hiện. Systems Manager được sử dụng miễn phí để quản lý cả EC2 và tài nguyên on-premise của bạn.
 

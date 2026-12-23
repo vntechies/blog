@@ -10,7 +10,7 @@ const siteMetadata = {
     series:
       'Tổng hợp các bài viết theo chủ đề: hướng dẫn thi chứng chỉ AWS, Azure, Kubernetes, DevOps, phát triển web và mobile, CI/CD.',
     courses:
-      'Tài liệu, khoá học và hướng dẫn tự học các công nghệ liên quan tới cloud computing, DevOps, AWS, Azure, Docker, Kubernetes, CDK, CI/CD.',
+      'Tài liệu, khóa học và hướng dẫn tự học các công nghệ liên quan tới cloud computing, DevOps, AWS, Azure, Docker, Kubernetes, CDK, CI/CD.',
   },
   language: 'vi-VN',
   theme: 'dark', // system, dark or light — gruvbox-dark-hard is the primary theme

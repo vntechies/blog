@@ -59,7 +59,7 @@ const faqs = [
     ),
   },
   {
-    question: 'Mình nên bắt đầu với khoá học nào?',
+    question: 'Mình nên bắt đầu với khóa học nào?',
     answer: (
       <>
         Nếu bạn mới bắt đầu, hãy chọn <strong>CLF-C02</strong> hoặc <strong>AIF-C01</strong> rồi lên{' '}
@@ -69,12 +69,12 @@ const faqs = [
     ),
   },
   {
-    question: 'VNTechies có khoá học miễn phí không?',
+    question: 'VNTechies có khóa học miễn phí không?',
     answer: (
       <>
-        Có. VNTechies cung cấp các khoá học miễn phí để bạn tự học theo lộ trình, xem danh sách tại{' '}
+        Có. VNTechies cung cấp các khóa học miễn phí để bạn tự học theo lộ trình, xem danh sách tại{' '}
         <Link href="/courses#mien-phi" className={answerLink}>
-          Khoá học miễn phí
+          Khóa học miễn phí
         </Link>
         .
       </>
@@ -84,8 +84,8 @@ const faqs = [
     question: 'Lớp học diễn ra như thế nào?',
     answer: (
       <>
-        Lớp học online vào buổi tối, 2 buổi/tuần, khai giảng hàng tháng. Nhiều khoá có video record
-        để bạn xem lại; lịch học và chi tiết cụ thể được ghi rõ trên trang từng khoá. Chi tiết về
+        Lớp học online vào buổi tối, 2 buổi/tuần, khai giảng hàng tháng. Nhiều khóa có video record
+        để bạn xem lại; lịch học và chi tiết cụ thể được ghi rõ trên trang từng khóa. Chi tiết về
         học phí và các chính sách xem tại trang{' '}
         <Link href="/pricing" className={answerLink}>
           Chính sách giá

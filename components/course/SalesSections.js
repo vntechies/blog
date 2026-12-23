@@ -130,7 +130,7 @@ export function AudienceFit({ student, working, extra = [] }) {
   return (
     <section className="py-16 sm:py-20">
       <div className="mx-auto max-w-6xl px-4">
-        <span className="page-eyebrow">Khoá học có phù hợp với bạn?</span>
+        <span className="page-eyebrow">Khóa học có phù hợp với bạn?</span>
         <h2 className="page-heading">Học được, theo được, trả được</h2>
         <div className="mt-10 grid gap-6 md:grid-cols-2">{columns.map(renderAudienceColumn)}</div>
         {extra.length > 0 && (

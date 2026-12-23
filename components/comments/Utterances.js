@@ -3,7 +3,8 @@ import { useTheme } from 'next-themes'
 
 import siteMetadata from '@/data/siteMetadata'
 
-const Utterances = () => {
+// issueTerm: the post's own title, so a change to <title> doesn't detach its comment thread
+const Utterances = ({ issueTerm = siteMetadata.comment.utterancesConfig.issueTerm }) => {
   const { theme, resolvedTheme } = useTheme()
   const commentsTheme =
     theme === 'dark' || resolvedTheme === 'dark'
@@ -18,7 +19,7 @@ const Utterances = () => {
       const script = document.createElement('script')
       script.src = 'https://utteranc.es/client.js'
       script.setAttribute('repo', siteMetadata.comment.utterancesConfig.repo)
-      script.setAttribute('issue-term', siteMetadata.comment.utterancesConfig.issueTerm)
+      script.setAttribute('issue-term', issueTerm)
       script.setAttribute('label', siteMetadata.comment.utterancesConfig.label)
       script.setAttribute('theme', commentsTheme)
       script.setAttribute('crossorigin', 'anonymous')
@@ -34,7 +35,7 @@ const Utterances = () => {
     }
 
     loadComments()
-  }, [commentsTheme])
+  }, [commentsTheme, issueTerm])
 
   return (
     <div className="pt-6 pb-6 text-center text-gray-700 dark:text-gray-300">

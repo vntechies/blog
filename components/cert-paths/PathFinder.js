@@ -101,7 +101,7 @@ export default function PathFinder() {
   const courseLinks = [
     ...remaining
       .filter((step) => step.exam.course)
-      .map((step) => ({ href: step.exam.course, label: `Khoá ${step.code.split('-')[0]}` })),
+      .map((step) => ({ href: step.exam.course, label: `Khóa ${step.code.split('-')[0]}` })),
     ...(role.program ? [programs[role.program]] : []),
   ]
 
@@ -285,7 +285,7 @@ export default function PathFinder() {
                       </button>
                       {exam.course && !isOwned && (
                         <Link href={exam.course} className="action-link text-xs">
-                          Khoá học →
+                          Khóa học →
                         </Link>
                       )}
                     </div>
@@ -347,8 +347,8 @@ export default function PathFinder() {
                       <span className="text-brand-strong">VNTechies</span>
                     </span>
                     <span className="mt-1 block text-xs leading-relaxed text-fg-muted">
-                      Học viên VNTechies được hỗ trợ voucher 50% cho kỳ thi sau khoá học (theo chính
-                      sách từng khoá, xác nhận khi đăng ký). Sau mỗi lần đạt, AWS tặng thêm voucher
+                      Học viên VNTechies được hỗ trợ voucher 50% cho kỳ thi sau khóa học (theo chính
+                      sách từng khóa, xác nhận khi đăng ký). Sau mỗi lần đạt, AWS tặng thêm voucher
                       50% cho kỳ thi tiếp theo.
                     </span>
                   </span>

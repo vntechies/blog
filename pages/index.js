@@ -30,14 +30,14 @@ const heroStats = [
 const heroCourseLinks = [
   {
     label: 'AWS SAA-C03',
-    title: 'Khoá học AWS Solutions Architect',
+    title: 'Khóa học AWS Solutions Architect',
     subtitle: 'Luyện thi & thực chiến AWS cùng chuyên gia',
     href: '/courses/aws/saa/gioi-thieu',
     icon: '/static/images/icons/aws-icon.svg',
   },
   {
     label: 'DevOps VDE-C01',
-    title: 'Khoá học DevOps Engineer',
+    title: 'Khóa học DevOps Engineer',
     subtitle: 'DevOps từ cơ bản đến nâng cao',
     href: '/courses/devops/gioi-thieu',
     icon: '/static/images/icons/devops-icon.svg',
@@ -147,7 +147,7 @@ const learningTracks = [
       'Phù hợp cho sinh viên có nền tảng lập trình, engineer muốn chuyển sang Data hoặc Data Analyst muốn nâng cấp lên Data Engineering.',
     badge: 'VDT-C01',
     href: '/courses/data-engineer-bootcamp/gioi-thieu',
-    cta: 'Xem khoá Data Engineer',
+    cta: 'Xem khóa Data Engineer',
     image: '/static/images/ogps/courses/data-engineer-bootcamp-ogp.png',
   },
   {
@@ -215,6 +215,14 @@ const structuredData = [
     logo: `${s.siteUrl}${s.siteLogo}`,
     email: s.email,
     telephone: s.telephone,
+    address: {
+      '@type': 'PostalAddress',
+      streetAddress: 'Lô 59 - TT4, Tổ 4, Phường Từ Liêm',
+      addressLocality: 'Hà Nội',
+      postalCode: '100000',
+      addressCountry: 'VN',
+    },
+    areaServed: 'VN',
     sameAs: [s.facebook, s.youtube, s.tiktok, s.linkedin, s.github, s.twitter, s.instagram],
     knowsAbout: ['Cloud computing', 'DevOps', 'AWS', 'Data Engineering', 'Generative AI'],
   },
@@ -285,7 +293,7 @@ export default function Home({ posts }) {
         </div>
 
         {/* Course cards, styled like theme previews: a mini terminal above the details */}
-        <h2 className="panel-label mt-16 mb-5 sm:mt-20">## Khoá học nổi bật</h2>
+        <h2 className="panel-label mt-16 mb-5 sm:mt-20">## Khóa học nổi bật</h2>
         <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-4">
           {heroCourseLinks.map((course, i) => (
             <Link

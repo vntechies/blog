@@ -72,7 +72,7 @@ const audience = {
       </Link>
       , chỉ cần cọc từ 40% khi đăng ký
     </>,
-    'Chưa có kinh nghiệm AI/ML vẫn học được: khoá xây nền tảng từ đầu',
+    'Chưa có kinh nghiệm AI/ML vẫn học được: khóa xây nền tảng từ đầu',
     'Có portfolio AI projects để đưa vào CV',
   ],
   working: [
@@ -107,7 +107,7 @@ const faq = [
     q: 'Bao giờ khai giảng lớp tiếp theo?',
     a: (
       <>
-        Khoá học khai giảng hàng tháng. Bạn đăng ký trước, tư vấn viên sẽ xếp bạn vào lớp gần nhất
+        Khóa học khai giảng hàng tháng. Bạn đăng ký trước, tư vấn viên sẽ xếp bạn vào lớp gần nhất
         và gửi lịch học cụ thể. Muốn biết ngay lịch lớp tới, nhắn Zalo{' '}
         <a
           href={siteMetadata.zalo}
@@ -123,7 +123,7 @@ const faq = [
   },
   {
     q: 'Không làm kỹ thuật có học được không?',
-    a: 'Được. Khoá dành cho cả người mới bắt đầu với AI và người đi làm ở các vị trí Marketing, Sales, PM, Business Analyst muốn hiểu và ứng dụng AI. Kỹ sư, lập trình viên học để bổ sung nền tảng AI/ML và GenAI.',
+    a: 'Được. Khóa dành cho cả người mới bắt đầu với AI và người đi làm ở các vị trí Marketing, Sales, PM, Business Analyst muốn hiểu và ứng dụng AI. Kỹ sư, lập trình viên học để bổ sung nền tảng AI/ML và GenAI.',
   },
   {
     q: 'Lệ phí thi AIF-C01 là bao nhiêu?',
@@ -134,7 +134,7 @@ const faq = [
     a: (
       <>
         Có. Gói Comfort 2 đợt (cọc 50%, phí hỗ trợ 3%) hoặc gói Flexible 3 đợt (cọc 40%, phí hỗ trợ
-        5%), áp dụng cho khoá từ 3.000.000₫. Chi tiết tại{' '}
+        5%), áp dụng cho khóa từ 3.000.000₫. Chi tiết tại{' '}
         <Link href="/pricing#tra-gop" className="underline underline-offset-2">
           chính sách trả góp
         </Link>
@@ -190,7 +190,7 @@ export default function CourseSpecial({ frontMatter, mentorDetails, otherCourses
           <div className="mx-auto max-w-6xl px-4">
             <div className="mb-12 text-center">
               <h2 className="mb-4 text-3xl font-bold text-gray-900 dark:text-gray-100">
-                Thông tin khoá học
+                Thông tin khóa học
               </h2>
             </div>
             <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-4">
@@ -253,7 +253,7 @@ export default function CourseSpecial({ frontMatter, mentorDetails, otherCourses
                     </h4>
                     <p className="text-sm opacity-90">
                       Định hướng nghề nghiệp, tips viết CV, phỏng vấn cho các vị trí AI/ML thông qua
-                      seminar cuối khoá học.
+                      seminar cuối khóa học.
                     </p>
                   </div>
                   <div className="flex flex-wrap gap-4">
@@ -364,7 +364,7 @@ export default function CourseSpecial({ frontMatter, mentorDetails, otherCourses
           <div className="mx-auto max-w-6xl px-4">
             <div className="mb-16 text-center">
               <h2 className="mb-4 text-4xl font-bold text-gray-900 dark:text-gray-100">
-                Mục tiêu khoá học
+                Mục tiêu khóa học
               </h2>
               <p className="text-xl text-gray-600 dark:text-gray-300">
                 4 trụ cột chính giúp bạn thành công với AWS AIF-C01
@@ -432,10 +432,10 @@ export default function CourseSpecial({ frontMatter, mentorDetails, otherCourses
           <div className="mx-auto max-w-6xl px-4">
             <div className="mb-16 text-center">
               <h2 className="mb-4 text-4xl font-bold text-gray-900 dark:text-gray-100">
-                Khoá học dành cho ai?
+                Khóa học dành cho ai?
               </h2>
               <p className="text-xl text-gray-600 dark:text-gray-300">
-                3 nhóm đối tượng phù hợp nhất với khoá học này
+                3 nhóm đối tượng phù hợp nhất với khóa học này
               </p>
             </div>
 
@@ -485,7 +485,7 @@ export default function CourseSpecial({ frontMatter, mentorDetails, otherCourses
         <section className="bg-white py-20 dark:bg-gray-900">
           <div className="mx-auto max-w-6xl px-4">
             <h2 className="mb-12 text-center text-4xl font-bold text-gray-900 dark:text-gray-100">
-              Nội dung khoá học
+              Nội dung khóa học
             </h2>
             <div className="overflow-x-auto">
               <table className="border-spacing-y-2 min-w-full border-separate rounded-lg border border-gray-300 text-sm dark:border-gray-600 md:text-base">

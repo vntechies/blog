@@ -108,7 +108,8 @@ export default function Course({
   catalogEntry,
 }) {
   const { mdxSource, toc, frontMatter } = post
-  const { title, summary, date, lastmod, images, slug, index, price, isFree } = frontMatter
+  const { title, seoTitle, summary, date, lastmod, images, slug, index, price, isFree } =
+    frontMatter
 
   const course = courseOf(slug)
 
@@ -125,7 +126,9 @@ export default function Course({
   const day = title.match(/^Ngày (\d+)\s*[-:]\s*(.+)$/)
   const series = (posts.find((p) => p.index === 0)?.title || '').replace(/[^\p{L}\p{N}]+$/u, '')
   const courseTitle =
-    day && series ? `${day[2].trim()} – ${series} (ngày ${day[1]})` : `${title} | VNTechies`
+    day && series
+      ? `${day[2].trim()} – ${series} (ngày ${day[1]})`
+      : `${seoTitle || title} | VNTechies`
 
   const instructors = mentorDetails.map((m) => ({
     '@type': 'Person',
@@ -141,7 +144,7 @@ export default function Course({
 
   const lessonBreadcrumbs = [
     { name: 'Trang chủ', item: `${siteMetadata.siteUrl}/` },
-    { name: 'Khoá học', item: `${siteMetadata.siteUrl}/courses` },
+    { name: 'Khóa học', item: `${siteMetadata.siteUrl}/courses` },
     { name: course, item: `${siteMetadata.siteUrl}/courses/${course}/gioi-thieu` },
     { name: title },
   ]

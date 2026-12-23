@@ -127,7 +127,7 @@ function ExamCard({ exam, today, highlighted }) {
         {exam.course && (
           <div className="mt-auto pt-4">
             <Link href={exam.course} className="action-btn-primary action-btn-sm">
-              Khoá luyện thi tại VNTechies →
+              Khóa luyện thi tại VNTechies →
             </Link>
           </div>
         )}
@@ -285,7 +285,7 @@ export default function ExamExplorer() {
                 className="h-4 w-4"
                 style={{ accentColor: 'rgb(var(--app-accent))' }}
               />
-              Có khoá VNTechies
+              Có khóa VNTechies
             </label>
             <div role="group" aria-label="Kiểu hiển thị" className="flex">
               {[
@@ -349,7 +349,7 @@ export default function ExamExplorer() {
                   <SortHeader key={column.key} column={column} sort={sort} onSort={onSort} />
                 ))}
                 <th scope="col" className={HEADER_CELL}>
-                  Khoá học
+                  Khóa học
                 </th>
               </tr>
             </thead>

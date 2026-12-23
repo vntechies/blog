@@ -712,7 +712,7 @@ export const faq = [
   },
   {
     q: 'Làm sao để giảm lệ phí thi?',
-    a: 'Sau khi đạt một chứng chỉ, bạn nhận voucher giảm 50% trong mục Benefits của AWS Certification Account, dùng cho kỳ thi tiếp theo hoặc để gia hạn. Bài thi beta cũng chỉ bằng một nửa lệ phí. Học viên các khoá VNTechies được hỗ trợ voucher giảm 50% lệ phí thi (theo chính sách từng khoá, xác nhận khi đăng ký).',
+    a: 'Sau khi đạt một chứng chỉ, bạn nhận voucher giảm 50% trong mục Benefits của AWS Certification Account, dùng cho kỳ thi tiếp theo hoặc để gia hạn. Bài thi beta cũng chỉ bằng một nửa lệ phí. Học viên các khóa VNTechies được hỗ trợ voucher giảm 50% lệ phí thi (theo chính sách từng khóa, xác nhận khi đăng ký).',
     source: `${AWS_CERT}/benefits/`,
   },
   {

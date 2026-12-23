@@ -41,7 +41,7 @@ export default function Header() {
                 key={title}
                 href={href}
                 aria-current={route === href ? 'page' : undefined}
-                className={title === 'Khoá học' ? 'nav-link nav-link-featured mr-2' : 'nav-link'}
+                className={title === 'Khóa học' ? 'nav-link nav-link-featured mr-2' : 'nav-link'}
               >
                 {title}
               </Link>

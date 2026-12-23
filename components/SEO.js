@@ -143,6 +143,7 @@ export const TagSEO = ({ title, description, images = [], noindex = false, struc
 export const BlogSEO = ({
   authorDetails,
   title,
+  seoTitle, // optional <title>, when the search wording differs from the H1
   headline = title,
   summary,
   date,
@@ -225,7 +226,7 @@ export const BlogSEO = ({
   return (
     <>
       <CommonSEO
-        title={title}
+        title={seoTitle || title}
         description={summary}
         ogType="article"
         ogImage={featuredImages}
@@ -318,7 +319,7 @@ export const CourseSEO = ({
 
   const breadcrumb = breadcrumbs || [
     { name: 'Trang chủ', item: `${siteMetadata.siteUrl}/` },
-    { name: 'Khoá học', item: `${siteMetadata.siteUrl}/courses` },
+    { name: 'Khóa học', item: `${siteMetadata.siteUrl}/courses` },
     { name },
   ]
 
