@@ -96,11 +96,43 @@ function CertificationItem({ cert }) {
   )
 }
 
+const RECENT_POSTS = 5
+
+function PostList({ posts }) {
+  return (
+    <ul className="divide-y divide-line border-y border-line">
+      {posts.map((post) => (
+        <li key={post.slug}>
+          <Link
+            href={`/blog/${post.slug}`}
+            className="group flex flex-col gap-1 py-4 sm:flex-row sm:items-baseline sm:gap-6"
+          >
+            <time
+              dateTime={post.date}
+              className="shrink-0 text-xs tabular-nums text-fg-subtle sm:w-24"
+            >
+              {formatDate(post.date)}
+            </time>
+            <span className="flex-1 font-bold leading-snug text-fg transition-colors group-hover:text-brand-strong">
+              {post.title}
+            </span>
+            <span
+              className="hidden text-brand-strong transition-transform group-hover:translate-x-1 sm:inline"
+              aria-hidden="true"
+            >
+              →
+            </span>
+          </Link>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
 export default function AuthorLayout({
   children,
   frontMatter,
   authorPosts = [],
-  totalPostsCount = 0,
   hasBody = true,
   ogImage = null,
   courses = [],
@@ -127,7 +159,7 @@ export default function AuthorLayout({
     startYear,
     studentCount,
     certifications,
-    postCount: totalPostsCount,
+    postCount: authorPosts.length,
   })
   const quotes = (testimonials || []).map(parseTestimonial).filter((t) => t.quote)
   const socials = SOCIALS.filter((s) => frontMatter[s.key])
@@ -356,34 +388,20 @@ export default function AuthorLayout({
           <ProfileSection
             id="bai-viet"
             label="Bài viết"
-            meta={`${totalPostsCount} bài trên VNTechies`}
+            meta={`${authorPosts.length} bài trên VNTechies`}
           >
-            <ul className="divide-y divide-line border-y border-line">
-              {authorPosts.map((post) => (
-                <li key={post.slug}>
-                  <Link
-                    href={`/blog/${post.slug}`}
-                    className="group flex flex-col gap-1 py-4 sm:flex-row sm:items-baseline sm:gap-6"
-                  >
-                    <time
-                      dateTime={post.date}
-                      className="shrink-0 text-xs tabular-nums text-fg-subtle sm:w-24"
-                    >
-                      {formatDate(post.date)}
-                    </time>
-                    <span className="flex-1 font-bold leading-snug text-fg transition-colors group-hover:text-brand-strong">
-                      {post.title}
-                    </span>
-                    <span
-                      className="hidden text-brand-strong transition-transform group-hover:translate-x-1 sm:inline"
-                      aria-hidden="true"
-                    >
-                      →
-                    </span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
+            <PostList posts={authorPosts.slice(0, RECENT_POSTS)} />
+            {authorPosts.length > RECENT_POSTS && (
+              <details className="group mt-3">
+                <summary className="action-btn-secondary action-btn-sm cursor-pointer list-none">
+                  <span className="faq-marker" aria-hidden="true" /> Xem thêm{' '}
+                  {authorPosts.length - RECENT_POSTS} bài
+                </summary>
+                <div className="mt-3">
+                  <PostList posts={authorPosts.slice(RECENT_POSTS)} />
+                </div>
+              </details>
+            )}
           </ProfileSection>
         )}
       </div>
