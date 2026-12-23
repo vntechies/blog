@@ -31,7 +31,7 @@ const AWSCert = () => {
             title="Kinh nghiệm thi chứng chỉ AWS Certified Solutions Architect - Associate SAA-C03"
             description="Quá trình ôn tập cho kỳ thi AWSSA-A (Amazon AWS Certified Solutions Architect - Associate) - phiên bản SAA-C03"
             imgSrc="/static/images/ogps/saac03.png"
-            href="/blog/aws-certs/kinh-nghiem-thi-chung-chi-aws-certified-solutions-architect-associate-saa-c03"
+            href="/blog/aws-certs/kinh-nghiem-thi-chung-chi-aws-certified-solutions-architect-associate"
             showMore={false}
           />
           <Card

@@ -109,8 +109,8 @@ export const exams = [
     course: '/courses/aws/saa/gioi-thieu',
     posts: [
       {
-        href: '/blog/aws-certs/kinh-nghiem-thi-chung-chi-aws-certified-solutions-architect-associate-saa-c03',
-        label: 'Kinh nghiệm thi SAA-C03 (2022)',
+        href: '/blog/aws-certs/kinh-nghiem-thi-chung-chi-aws-certified-solutions-architect-associate',
+        label: 'Kinh nghiệm thi SAA-C03',
       },
     ],
   },
