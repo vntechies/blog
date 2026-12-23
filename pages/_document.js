@@ -1,7 +1,13 @@
 import siteMetadata from '@/data/siteMetadata'
+import { isAdFree } from '@/lib/ads'
 import Document, { Html, Head, Main, NextScript } from 'next/document'
 
 class MyDocument extends Document {
+  static async getInitialProps(ctx) {
+    const initialProps = await Document.getInitialProps(ctx)
+    return { ...initialProps, adFree: isAdFree(ctx.asPath) }
+  }
+
   render() {
     return (
       <Html lang={`${siteMetadata.language}`} className="scroll-smooth">
@@ -35,11 +41,13 @@ class MyDocument extends Document {
           <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f9f5d7" />
           <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#1d2021" />
           <link rel="alternate" type="application/rss+xml" title="VNTechies" href="/feed.xml" />
-          <script
-            async
-            src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6062406727970154"
-            crossOrigin="anonymous"
-          ></script>
+          {!this.props.adFree && (
+            <script
+              async
+              src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6062406727970154"
+              crossOrigin="anonymous"
+            ></script>
+          )}
         </Head>
         <body className="antialiased">
           <Main />

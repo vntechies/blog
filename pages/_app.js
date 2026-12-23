@@ -18,12 +18,14 @@ import { ClientReload } from '@/components/ClientReload'
 import { SWInstall } from '@/components/SWInstall'
 import { AdblockDetector } from 'adblock-detector'
 import { Ads } from '@/components/Ads'
+import { isAdFree } from '@/lib/ads'
 import { captureFirstTouch } from '@/lib/report-lead'
 
 const isDevelopment = process.env.NODE_ENV === 'development'
 const isSocket = process.env.SOCKET
 
-export default function App({ Component, pageProps: { ...pageProps } }) {
+export default function App({ Component, pageProps: { ...pageProps }, router }) {
+  const adFree = isAdFree(router.asPath)
   const adbDetector = new AdblockDetector()
   const userHasAdblock = adbDetector.detect()
 
@@ -31,6 +33,12 @@ export default function App({ Component, pageProps: { ...pageProps } }) {
   useEffect(() => {
     captureFirstTouch()
   }, [])
+
+  // The ad script stays in memory after a client-side navigation from an ad page.
+  useEffect(() => {
+    window.adsbygoogle = window.adsbygoogle || []
+    window.adsbygoogle.pauseAdRequests = adFree ? 1 : 0
+  }, [adFree])
 
   return (
     <ThemeProvider attribute="class" defaultTheme={siteMetadata.theme}>
@@ -41,7 +49,7 @@ export default function App({ Component, pageProps: { ...pageProps } }) {
       {!isDevelopment && <SWInstall />}
       <Analytics />
       <LayoutWrapper>
-        {userHasAdblock ? <Ads /> : ''}
+        {userHasAdblock && !adFree ? <Ads /> : ''}
         <Component {...pageProps} />
       </LayoutWrapper>
     </ThemeProvider>
