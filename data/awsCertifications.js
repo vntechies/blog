@@ -51,6 +51,12 @@ export const exams = [
     audience: 'Người mới, sales, quản lý, sinh viên',
     official: `${AWS_CERT}/certified-cloud-practitioner/`,
     course: '/courses/aws/clf/gioi-thieu',
+    posts: [
+      {
+        href: '/blog/aws-certs/kinh-nghiem-thi-chung-chi-aws-certified-cloud-practitioner',
+        label: 'Hướng dẫn ôn thi CLF-C02',
+      },
+    ],
   },
   {
     code: 'AIF-C01',
@@ -176,6 +182,12 @@ export const exams = [
     audience: 'Data engineer, data architect',
     official: `${AWS_CERT}/certified-data-engineer-associate/`,
     course: '/courses/aws/dea/gioi-thieu',
+    posts: [
+      {
+        href: '/blog/aws-certs/kinh-nghiem-thi-chung-chi-aws-certified-data-engineer-associate',
+        label: 'Hướng dẫn ôn thi DEA-C01',
+      },
+    ],
   },
   {
     code: 'MLA-C02',
