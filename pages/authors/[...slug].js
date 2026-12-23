@@ -10,7 +10,6 @@ import { breadcrumbList, organization } from '@/lib/schema'
 import { authorOgImagePath, normalizeCertifications } from '@/lib/author-profile.mjs'
 
 const DEFAULT_LAYOUT = 'AuthorLayout'
-const RECENT_POSTS = 5
 
 export async function getStaticPaths() {
   const posts = getFiles('authors')
@@ -55,12 +54,11 @@ export async function getStaticProps({ params }) {
   return {
     props: {
       authorDetails,
-      authorPosts: authorPosts.slice(0, RECENT_POSTS).map(({ slug, title, date }) => ({
+      authorPosts: authorPosts.map(({ slug, title, date }) => ({
         slug,
         title,
         date,
       })),
-      totalPostsCount: authorPosts.length,
       slug,
       hasBody,
       ogImage,
@@ -74,7 +72,6 @@ const absolute = (url) => (url.startsWith('http') ? url : `${siteMetadata.siteUr
 export default function AuthorPage({
   authorDetails,
   authorPosts,
-  totalPostsCount,
   slug,
   hasBody,
   ogImage,
@@ -158,7 +155,6 @@ export default function AuthorPage({
         mdxSource={mdxSource}
         frontMatter={frontMatter}
         authorPosts={authorPosts}
-        totalPostsCount={totalPostsCount}
         hasBody={hasBody}
         ogImage={ogImage}
         courses={courses}

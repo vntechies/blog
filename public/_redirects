@@ -10,3 +10,48 @@
 # Two SAA exam posts merged into one evergreen URL
 /blog/aws-certs/kinh-nghiem-thi-chung-chi-aws-certified-solutions-architect-associate-saa-c03 /blog/aws-certs/kinh-nghiem-thi-chung-chi-aws-certified-solutions-architect-associate 301
 /blog/aws-certs/kinh-nghiem-thi-chung-chi-aws-certified-solutions-architect-associate-saa-c03/ /blog/aws-certs/kinh-nghiem-thi-chung-chi-aws-certified-solutions-architect-associate 301
+
+# Course folders have no page of their own -> course introduction
+/courses/100-lab-thieu-nhi /courses/100-lab-thieu-nhi/gioi-thieu 301
+/courses/100-lab-thieu-nhi/ /courses/100-lab-thieu-nhi/gioi-thieu 301
+/courses/90-ngay-devops /courses/90-ngay-devops/gioi-thieu 301
+/courses/90-ngay-devops/ /courses/90-ngay-devops/gioi-thieu 301
+/courses/90-ngay-devops-v2 /courses/90-ngay-devops-v2/gioi-thieu 301
+/courses/90-ngay-devops-v2/ /courses/90-ngay-devops-v2/gioi-thieu 301
+/courses/aws/aif /courses/aws/aif/gioi-thieu 301
+/courses/aws/aif/ /courses/aws/aif/gioi-thieu 301
+/courses/aws/cdk /courses/aws/cdk/gioi-thieu 301
+/courses/aws/cdk/ /courses/aws/cdk/gioi-thieu 301
+/courses/aws/clf /courses/aws/clf/gioi-thieu 301
+/courses/aws/clf/ /courses/aws/clf/gioi-thieu 301
+/courses/aws/dea /courses/aws/dea/gioi-thieu 301
+/courses/aws/dea/ /courses/aws/dea/gioi-thieu 301
+/courses/aws/dva /courses/aws/dva/gioi-thieu 301
+/courses/aws/dva/ /courses/aws/dva/gioi-thieu 301
+/courses/aws/saa /courses/aws/saa/gioi-thieu 301
+/courses/aws/saa/ /courses/aws/saa/gioi-thieu 301
+/courses/data-engineer-bootcamp /courses/data-engineer-bootcamp/gioi-thieu 301
+/courses/data-engineer-bootcamp/ /courses/data-engineer-bootcamp/gioi-thieu 301
+/courses/devops /courses/devops/gioi-thieu 301
+/courses/devops/ /courses/devops/gioi-thieu 301
+/courses/genai-engineer-bootcamp /courses/genai-engineer-bootcamp/gioi-thieu 301
+/courses/genai-engineer-bootcamp/ /courses/genai-engineer-bootcamp/gioi-thieu 301
+/courses/k8s-spring-boot /courses/k8s-spring-boot/gioi-thieu 301
+/courses/k8s-spring-boot/ /courses/k8s-spring-boot/gioi-thieu 301
+/courses/python /courses/python/gioi-thieu 301
+/courses/python/ /courses/python/gioi-thieu 301
+/courses/aws /courses 301
+/courses/aws/ /courses 301
+
+# Old or mistyped addresses that other sites and search engines still request
+/home / 301
+/home/ / 301
+/courses/data-engineer /courses/data-engineer-bootcamp/gioi-thieu 301
+/courses/data-engineer/ /courses/data-engineer-bootcamp/gioi-thieu 301
+/courses/ngay-47-docker-networking-security /courses/90-ngay-devops/ngay-47-docker-networking-security 301
+/courses/ngay-47-docker-networking-security/ /courses/90-ngay-devops/ngay-47-docker-networking-security 301
+/courses/90-ngay-devops/ngay-89-khac-phuc-tham-hoa-dr /courses/90-ngay-devops/ngay-89-khoi-phuc-tham-hoa-dr 301
+/courses/90-ngay-devops/ngay-89-khac-phuc-tham-hoa-dr/ /courses/90-ngay-devops/ngay-89-khoi-phuc-tham-hoa-dr 301
+/tags/aws-cdk-series /courses/aws/cdk/gioi-thieu 301
+/tags/aws-cdk-series/ /courses/aws/cdk/gioi-thieu 301
+/course/* /courses/:splat 301
