@@ -5,6 +5,7 @@ import ScrollTopAndComment from '@/components/ScrollTopAndComment'
 import Image from '@/components/Image'
 import Share from '@/components/Share'
 import HorizontalCard from '@/components/HorizontalCard'
+import LessonNextStep from '@/components/course/LessonNextStep'
 import formatDate from '@/lib/utils/formatDate'
 import { useRouter } from 'next/router'
 
@@ -146,6 +147,8 @@ export default function CourseSimple({
 
             <Share fileName={fileName} href={`/courses/${slug}`} />
             <div className="prose mt-8 max-w-none">{children}</div>
+
+            <LessonNextStep slug={slug} />
 
             <footer className="mt-10 flex flex-col gap-3 sm:flex-row sm:justify-between">
               {prev ? (
