@@ -29,7 +29,8 @@ export const courseLanding = {
   },
   'aws/clf': {
     title: 'AWS Cloud Practitioner',
-    headline: 'Bắt đầu với Cloud bằng một lộ trình rõ ràng.',
+    headline:
+      'Khoá học AWS Cloud Practitioner (CLF-C02): nền tảng Cloud và luyện thi cho người mới',
     summary:
       'Hiểu các khái niệm, dịch vụ và mô hình chi phí AWS trước khi đi sâu vào kỹ thuật hoặc chuẩn bị CLF-C02.',
     fit: 'Dành cho người mới với AWS, sinh viên và người làm việc cùng các đội Cloud.',
@@ -85,7 +86,7 @@ export const courseLanding = {
   },
   'data-engineer-bootcamp': {
     title: 'Data Engineer Bootcamp',
-    headline: 'Xây nền tảng kỹ thuật cho nghề Data Engineer.',
+    headline: 'Khoá học Data Engineer Bootcamp (VDT-C01): từ nền tảng đến data pipeline thực tế',
     summary: 'Học qua lộ trình từ nền tảng engineering đến xử lý dữ liệu và xây pipeline thực tế.',
     fit: 'Dành cho người có nền tảng lập trình, developer và analyst muốn chuyển sang Data Engineering.',
     outcomes: [

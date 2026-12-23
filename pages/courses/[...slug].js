@@ -62,13 +62,13 @@ export async function getStaticProps({ params }) {
   const courses = await getAllFilesFrontMatter('courses')
   let otherCourses = courses
     .filter((c) => c.index === 0) // Only main course pages
-    .filter((c) => c.slug !== post.slug) // Exclude current course
+    .filter((c) => c.slug !== post.frontMatter.slug) // Exclude current course
     .sort((a, b) => {
       // Sort by priority: paid courses first, then free courses
       if (a.isFree === b.isFree) return 0
       return a.isFree ? 1 : -1
     })
-    .slice(0, 6) // Limit to 6 courses
+    .slice(0, premiumCatalog.length) // Room for every paid course
 
   // Premium catalog entry for the course's `gioi-thieu` page (if any)
   const catalogSlug = `${course}/gioi-thieu`
