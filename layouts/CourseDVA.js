@@ -101,9 +101,9 @@ const salaryEvidence = [
   },
   {
     value: '$150',
-    label: 'Lệ phí thi DVA-C02. Học viên VNTechies được hỗ trợ giảm 50%',
+    label: 'Lệ phí thi DVA-C03. Học viên VNTechies được hỗ trợ giảm 50%',
     source: {
-      name: 'AWS Certification (DVA-C02)',
+      name: 'AWS Certification (DVA-C03)',
       url: 'https://aws.amazon.com/certification/certified-developer-associate/',
     },
   },
@@ -133,7 +133,7 @@ const faq = [
     a: 'Bạn cần biết lập trình cơ bản (một ngôn ngữ bất kỳ). Khoá bắt đầu từ vòng đời phát triển phần mềm và AWS SDK, sau đó đi dần tới S3, DynamoDB, Lambda, API Gateway và serverless.',
   },
   {
-    q: 'Lệ phí thi DVA-C02 là bao nhiêu?',
+    q: 'Lệ phí thi DVA-C03 là bao nhiêu?',
     a: 'Lệ phí thi do AWS quy định là 150 USD. Học viên VNTechies được hỗ trợ giảm 50% (tiết kiệm 75 USD).',
   },
   {
@@ -188,7 +188,7 @@ export default function CourseSpecial({ frontMatter, mentorDetails, otherCourses
     <div className="course-page premium-course mx-auto w-full max-w-7xl">
       {/* Hero Section */}
       <PremiumCourseHero courseKey="aws/dva" />
-      <CourseRegistrationForm courseTitle="AWS DVA-C02" theme="orange" />
+      <CourseRegistrationForm courseTitle="AWS DVA-C03" theme="orange" />
       <div id="course-details" className="premium-course-details">
         <CourseFactsStrip facts={courseFacts} />
 
@@ -543,7 +543,7 @@ export default function CourseSpecial({ frontMatter, mentorDetails, otherCourses
                           Module: Ôn tập
                         </div>
                         <div>Ôn tập khoá học</div>
-                        <div>Thi thử với bộ đề DVA-C02</div>
+                        <div>Thi thử với bộ đề DVA-C03</div>
                       </div>
                     </td>
                   </tr>
@@ -784,7 +784,7 @@ export default function CourseSpecial({ frontMatter, mentorDetails, otherCourses
 
               <div className="mt-6 text-center">
                 <p className="text-xl text-orange-600">
-                  🎁 Giảm 50% lệ phí thi chứng chỉ AWS DVA-C02 (Tiết kiệm $75)
+                  🎁 Giảm 50% lệ phí thi chứng chỉ AWS DVA-C03 (Tiết kiệm $75)
                   <br />
                   🎁 Thực hành miễn phí toàn khoá học
                 </p>
@@ -1048,7 +1048,7 @@ export default function CourseSpecial({ frontMatter, mentorDetails, otherCourses
         {/* Other Courses Section */}
         <OtherCoursesSection otherCourses={otherCourses} />
       </div>
-      <StickyEnrollBar code="AWS DVA-C02" intake={MONTHLY_INTAKE} fromPrice={6300000} />
+      <StickyEnrollBar code="AWS DVA-C03" intake={MONTHLY_INTAKE} fromPrice={6300000} />
       <div className="h-16" aria-hidden="true" />
     </div>
   )

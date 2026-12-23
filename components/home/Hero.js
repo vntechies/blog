@@ -161,7 +161,7 @@ const Hero = () => {
             },
             {
               title: 'Developer',
-              code: 'DVA-C02',
+              code: 'DVA-C03',
               level: 'Associate',
               color: 'from-cyan-500 to-cyan-600',
               link: '/courses/aws/dva/gioi-thieu',

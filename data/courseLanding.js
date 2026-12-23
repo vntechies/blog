@@ -58,16 +58,16 @@ export const courseLanding = {
   },
   'aws/dva': {
     title: 'AWS Developer Associate',
-    headline: 'Khoá học AWS Developer Associate (DVA-C02): xây dựng và triển khai ứng dụng',
+    headline: 'Khoá học AWS Developer Associate (DVA-C03): xây dựng và triển khai ứng dụng',
     summary:
-      'Học cách xây dựng, triển khai và xử lý sự cố ứng dụng Cloud, đồng thời chuẩn bị cho DVA-C02.',
+      'Học cách xây dựng, triển khai và xử lý sự cố ứng dụng Cloud, đồng thời chuẩn bị cho DVA-C03.',
     fit: 'Dành cho developer có nền tảng lập trình muốn phát triển ứng dụng trên AWS.',
     outcomes: [
       'Xây ứng dụng với các dịch vụ AWS và serverless.',
       'Áp dụng bảo mật và quy trình triển khai ứng dụng.',
-      'Thực hành giám sát, xử lý sự cố và ôn thi DVA-C02.',
+      'Thực hành giám sát, xử lý sự cố và ôn thi DVA-C03.',
     ],
-    path: ['AWS cho developer', 'Serverless & API', 'Triển khai & debug', 'Ôn tập DVA-C02'],
+    path: ['AWS cho developer', 'Serverless & API', 'Triển khai & debug', 'Ôn tập DVA-C03'],
     topic: 'aws',
   },
   'aws/dea': {

@@ -29,7 +29,7 @@ export const premiumCatalog = [
   },
   {
     slug: 'aws/dva/gioi-thieu',
-    code: 'DVA-C02',
+    code: 'DVA-C03',
     level: 'Associate',
     duration: '8 tuần · 15 buổi',
     fromPrice: 6300000,
