@@ -1,0 +1,197 @@
+---
+title: 'Hướng dẫn ôn thi AWS Data Engineer Associate (DEA-C01)'
+date: '2026-12-24'
+tags: ['cloud', 'aws', 'certificate', 'data engineering', 'associate']
+series: ['chung-chi-aws']
+draft: false
+layout: PostSimple
+authors: ['mau']
+images: ['/static/images/ogps/courses/aws-dea-ogp.png']
+summary: 'DEA-C01 hỏi gì, cách chọn dịch vụ dữ liệu trên AWS theo tư duy đánh đổi của Solution Architect, bài lab nên tự làm và kế hoạch ôn 8 tuần.'
+---
+
+<TOCInline toc={props.toc} asDisclosure />
+
+## Tóm tắt nhanh
+
+| Thuộc tính    | Giá trị                                           |
+| ------------- | ------------------------------------------------- |
+| Mã kỳ thi     | DEA-C01                                           |
+| Cấp độ        | Associate                                         |
+| Số câu hỏi    | 65 câu (50 câu tính điểm, 15 câu không tính điểm) |
+| Thời gian thi | 130 phút                                          |
+| Chi phí       | 150 USD                                           |
+| Điểm đỗ       | 720/1000                                          |
+| Dạng câu hỏi  | Chọn một hoặc nhiều đáp án                        |
+| Hình thức     | Trung tâm Pearson VUE hoặc online có giám thị     |
+| Ngôn ngữ      | Anh, Nhật, Hàn, Trung giản thể                    |
+| Hiệu lực      | 3 năm                                             |
+
+_Kiểm tra ngày 2026-12-24, theo [trang chính thức của AWS](https://aws.amazon.com/certification/certified-data-engineer-associate/) và [exam guide](https://docs.aws.amazon.com/aws-certification/latest/data-engineer-associate-01/data-engineer-associate-01.html)._
+
+AWS Certified Data Engineer – Associate (DEA) kiểm tra khả năng xây, vận hành và bảo vệ pipeline dữ liệu trên AWS. Cái khó của dạng đề này là nhiều đáp án **đều chạy được**, và bạn phải chọn cái hợp nhất với điều kiện đưa ra. Đó cũng là việc quen thuộc của một Solution Architect, nên bài này đi theo hướng đó.
+
+Bài dựa trên đề cương chính thức và góc nhìn thiết kế hệ thống, không phải tường thuật một lần thi.
+
+## Ai nên thi?
+
+AWS mô tả ứng viên phù hợp có tương đương 2–3 năm làm data engineering và ít nhất 1–2 năm dùng dịch vụ AWS. Đó là mô tả, không phải điều kiện đăng ký.
+
+| Bạn là                        | Nên bù trước khi ôn                                            |
+| ----------------------------- | -------------------------------------------------------------- |
+| Data engineer đã làm trên AWS | Phần bảo mật, governance và các dịch vụ công ty bạn không dùng |
+| Data analyst, BI              | Python cơ bản, Spark, IAM, streaming                           |
+| Backend, DevOps, đã có SAA    | SQL phân tích, mô hình dữ liệu, định dạng file, Spark          |
+| Người mới hoàn toàn           | SQL và Python trước, rồi nền AWS. Đừng bắt đầu bằng DEA        |
+
+Chưa có nền AWS thì nên học phần IAM, VPC và S3 của [Solutions Architect Associate](/blog/aws-certs/kinh-nghiem-thi-chung-chi-aws-certified-solutions-architect-associate) trước. Không cần thi SAA, nhưng cần hiểu ba phần đó.
+
+## Đề thi hỏi gì?
+
+| Domain                            | Tỷ trọng | Hiểu nhanh                                                 |
+| --------------------------------- | -------- | ---------------------------------------------------------- |
+| Data Ingestion and Transformation | 34%      | Đưa dữ liệu vào, biến đổi, điều phối, lập trình            |
+| Data Store Management             | 26%      | Chọn nơi lưu, catalog, vòng đời dữ liệu, mô hình và schema |
+| Data Operations and Support       | 22%      | Tự động hoá, phân tích, giám sát, chất lượng dữ liệu       |
+| Data Security and Governance      | 18%      | Xác thực, phân quyền, mã hoá, audit, quyền riêng tư        |
+
+### Những phần nên kiểm tra trong tài liệu của bạn
+
+[Lịch sử exam guide](https://docs.aws.amazon.com/aws-certification/latest/data-engineer-associate-01/dea-01-revisions.html) ghi phiên bản 1.1 ngày 12/12/2025 và 1.2 ngày 26/11/2026. Khi chọn khoá học, bạn xem thử nó có các phần đang nằm trong đề cương này không:
+
+- **Định dạng bảng mở** như Apache Iceberg, và Amazon S3 Tables.
+- **Vector:** khái niệm vector hoá, các loại index HNSW và IVF.
+- **Dùng LLM để xử lý dữ liệu** trong pipeline.
+- **Amazon SageMaker Unified Studio và SageMaker Catalog** cho phần governance.
+
+Bạn không cần biết huấn luyện mô hình. Exam guide xếp việc train và inference ML ra ngoài phạm vi.
+
+## Chọn dịch vụ theo điều kiện, không theo tên
+
+Khi thiết kế, nên hỏi bốn điều trước khi nghĩ tới dịch vụ: dữ liệu tới **theo lô hay liên tục**, cần kết quả **sau bao lâu**, ai sẽ **vận hành**, và **trả tiền theo cách nào**. Đọc đề DEA cũng vậy: tìm bốn điều đó trong đoạn tình huống trước khi nhìn đáp án.
+
+### Đưa dữ liệu vào
+
+| Đề cho biết                                                      | Nghĩ tới             |
+| ---------------------------------------------------------------- | -------------------- |
+| Luồng dữ liệu, nhiều consumer, cần đọc lại dữ liệu cũ            | Kinesis Data Streams |
+| Đã dùng Kafka, muốn giữ client và hệ sinh thái Kafka             | Amazon MSK           |
+| Chỉ cần đẩy luồng vào S3, Redshift, OpenSearch, ít vận hành nhất | Data Firehose        |
+| Chuyển database, đồng bộ thay đổi liên tục                       | AWS DMS              |
+| Đối tác gửi file qua SFTP                                        | AWS Transfer Family  |
+| Lấy dữ liệu từ ứng dụng SaaS                                     | Amazon AppFlow       |
+
+### Biến đổi
+
+| Đề cho biết                                      | Nghĩ tới                                |
+| ------------------------------------------------ | --------------------------------------- |
+| ETL bằng Spark, không muốn quản lý cluster       | AWS Glue                                |
+| Cần chỉnh sâu Spark, dùng nhiều framework Hadoop | Amazon EMR                              |
+| Biến đổi nhẹ theo sự kiện, xong trong 15 phút    | AWS Lambda                              |
+| Tính theo cửa sổ thời gian trên luồng dữ liệu    | Amazon Managed Service for Apache Flink |
+| Dữ liệu đã ở trong Redshift, đội giỏi SQL        | SQL ngay trong Redshift                 |
+
+### Lưu và truy vấn
+
+| Đề cho biết                                        | Nghĩ tới          |
+| -------------------------------------------------- | ----------------- |
+| Truy vấn SQL không thường xuyên trên S3            | Amazon Athena     |
+| Dashboard nhiều người dùng, join lớn, chạy lặp lại | Amazon Redshift   |
+| Đang ở Redshift, cần đọc thêm dữ liệu trên S3      | Redshift Spectrum |
+| Đọc ghi theo khoá, độ trễ thấp                     | Amazon DynamoDB   |
+| Sửa, xoá từng dòng và xem lại phiên bản cũ trên S3 | Apache Iceberg    |
+
+### Điều phối và phân quyền
+
+| Đề cho biết                                      | Nghĩ tới           |
+| ------------------------------------------------ | ------------------ |
+| Đã có DAG Airflow, hoặc nhiều phụ thuộc phức tạp | Amazon MWAA        |
+| Nối các dịch vụ AWS, muốn serverless             | AWS Step Functions |
+| Chạy theo lịch hoặc theo sự kiện                 | Amazon EventBridge |
+| Phân quyền tới cột, hàng trên data lake          | AWS Lake Formation |
+| Tìm dữ liệu cá nhân trong S3                     | Amazon Macie       |
+
+Các bảng này là điểm bắt đầu, không phải luật. Thêm một điều kiện như "đội chỉ có hai người" hay "phải giữ công cụ hiện tại" là đáp án có thể đổi.
+
+## Ba câu tự luyện
+
+Đây là câu mình tự soạn để minh hoạ cách nghĩ, không phải câu trong đề thật.
+
+**Câu 1.** Log JSON được ghi vào S3 mỗi giờ. Analyst truy vấn bằng Athena, hầu như chỉ lọc theo ngày, và chi phí tăng dần. Nên đổi gì trước?
+
+→ **Chuyển sang Parquet và phân vùng theo ngày.** Ở chế độ mặc định, Athena tính tiền theo lượng dữ liệu quét, nên đọc ít cột và ít phân vùng hơn là rẻ hơn và nhanh hơn. Chuyển sang Redshift giải một bài toán khác và thêm việc vận hành.
+
+**Câu 2.** Một job Glue chạy hằng đêm xử lý lại cả những file đã làm hôm trước. Cách sửa ít công nhất?
+
+→ **Bật job bookmark** để Glue nhớ phần đã xử lý. Tự viết bảng theo dõi trong DynamoDB cũng chạy được, nhưng nhiều việc hơn điều đề cần.
+
+**Câu 3.** Analyst được xem bảng khách hàng nhưng không được thấy cột số căn cước, dù truy vấn từ Athena hay Redshift Spectrum.
+
+→ **Phân quyền theo cột bằng Lake Formation.** Tạo một bản sao bỏ cột đó thì thêm một bảng phải đồng bộ, và dễ lệch theo thời gian.
+
+Cả ba câu có chung một mẫu: phương án bị loại vẫn **chạy được về kỹ thuật**, chỉ là thừa việc hoặc giải nhầm bài toán.
+
+## Bài lab nên tự làm
+
+Một pipeline nhỏ đi qua cả bốn domain giúp bạn nhiều hơn mười lab rời:
+
+1. Đưa một bộ dữ liệu công khai (CSV hoặc JSON) vào vùng raw trên S3.
+2. Dùng Glue crawler tạo bảng trong Data Catalog, rồi truy vấn thử bằng Athena.
+3. Viết job Glue chuyển sang Parquet hoặc Iceberg, phân vùng theo ngày.
+4. So lượng dữ liệu Athena quét trước và sau. Tự thấy con số này sẽ nhớ lâu hơn đọc lý thuyết.
+5. Điều phối bằng Step Functions, thêm bước kiểm tra chất lượng và gửi SNS khi lỗi.
+6. Dùng Lake Formation ẩn một cột với một role, rồi dùng role đó để thử.
+7. Nạp dữ liệu sang Redshift Serverless bằng `COPY`, xuất lại bằng `UNLOAD`.
+
+Đặt cảnh báo AWS Budgets trước khi làm. EMR, MSK, MWAA và Redshift có thể tốn tiền kể cả khi bạn không chạy truy vấn nào, nên hãy xoá ngay khi xong lab.
+
+Muốn hiểu kỹ phần S3, Iceberg, Glue và Athena, bạn đọc [Hướng dẫn kiến trúc lakehouse trên AWS](/blog/aws/aws-lakehouse-architecture-guide), có sẵn code triển khai.
+
+## Kế hoạch ôn 8 tuần
+
+Ước lượng cho người đã biết SQL và có nền AWS, mỗi tuần khoảng 8 giờ. Đã làm data trên AWS thì có thể rút còn 3–4 tuần.
+
+| Tuần | Trọng tâm                                                | Đầu ra                                               |
+| ---- | -------------------------------------------------------- | ---------------------------------------------------- |
+| 1    | Đọc exam guide, tự chấm từng skill; ôn IAM, KMS, VPC, S3 | Danh sách phần yếu                                   |
+| 2    | Batch: Glue, Data Catalog, định dạng file, phân vùng     | Lab bước 1–4                                         |
+| 3    | Streaming: Kinesis, Firehose, MSK, Flink                 | Bảng so sánh tự viết                                 |
+| 4    | Redshift, Athena, DynamoDB, mô hình dữ liệu              | Lab bước 7                                           |
+| 5    | Điều phối, IaC, CI/CD cho pipeline                       | Lab bước 5                                           |
+| 6    | Bảo mật, Lake Formation, audit, quyền riêng tư           | Lab bước 6                                           |
+| 7    | Iceberg, vector, SageMaker Catalog, chất lượng dữ liệu   | Rà lại danh sách phần yếu                            |
+| 8    | Đề thử có tính giờ, xem lại từng câu sai                 | Giải thích được vì sao từng đáp án còn lại không hợp |
+
+### Tài liệu
+
+- [Exam guide DEA-C01](https://docs.aws.amazon.com/aws-certification/latest/data-engineer-associate-01/data-engineer-associate-01.html): dùng như checklist.
+- [AWS Skill Builder cho Data Engineer](https://skillbuilder.aws/category/exam-prep/data-engineer-associate): có bộ câu hỏi mẫu chính thức miễn phí; đề thi thử đầy đủ cần gói trả phí.
+- [Khoá học AWS Data Engineer (DEA-C01)](/courses/aws/dea/gioi-thieu) của VNTechies: 12 module, lab và dự án cuối khoá.
+
+## Đăng ký và ngày thi
+
+- **Trước khi đặt lịch**, xin "ESL +30 MINUTES" nếu bạn thi bằng tiếng Anh và đó không phải tiếng mẹ đẻ ([hướng dẫn của AWS](https://aws.amazon.com/certification/policies/before-testing/)).
+- Đã có một chứng chỉ AWS còn hiệu lực thì dùng mã giảm 50% trong tài khoản AWS Certification.
+- 65 câu trong 130 phút là 2 phút mỗi câu. Câu dài thì đọc câu hỏi ở cuối trước, rồi quay lại tìm điều kiện.
+- Không bỏ trống câu nào, vì câu sai không bị trừ điểm.
+- Kết quả có trong vòng 5 ngày làm việc. Trượt thì chờ 14 ngày mới được thi lại ([chính sách sau thi](https://aws.amazon.com/certification/policies/after-testing/)).
+
+## Câu hỏi thường gặp
+
+### Có cần thi SAA trước DEA không?
+
+Không bắt buộc. Nhưng nếu bạn chưa quen AWS, học nền SAA trước sẽ giúp phần bảo mật và mạng dễ hơn nhiều.
+
+### DEA có cần biết code không?
+
+Cần đọc hiểu Python và SQL, và hiểu Spark hoạt động thế nào. Exam guide ghi rõ kỳ thi không kiểm tra cú pháp riêng của từng ngôn ngữ lập trình.
+
+### Data analyst muốn chuyển sang data engineer có nên thi DEA?
+
+Nên, sau khi đã có Python và một pipeline tự làm. Khi đó DEA là khung tốt để học phần còn thiếu, còn pipeline là thứ để bạn nói chuyện khi phỏng vấn. Nếu cần học từ nền, xem [Data Engineer Bootcamp](/courses/data-engineer-bootcamp/gioi-thieu).
+
+### DEA khác gì chứng chỉ Data Analytics – Specialty cũ?
+
+Data Analytics – Specialty đã ngừng từ năm 2024. DEA ở cấp Associate và bao quát công việc của data engineer, từ đưa dữ liệu vào tới governance.
+
+> 🎯 Muốn ôn DEA-C01 có lab và mentor? Xem [Khoá học AWS Data Engineer Associate](/courses/aws/dea/gioi-thieu), hoặc xem vị trí của DEA trong [Lộ trình chứng chỉ AWS](/aws-certification-paths).
