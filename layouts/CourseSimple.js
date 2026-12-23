@@ -19,7 +19,6 @@ export default function CourseSimple({
   const router = useRouter()
   const { title, slug, summary, date, readingTime, images, fileName } = frontMatter
   const courseIntro = posts.find((p) => p.index === 0)
-  const courseSlug = slug.split('/').slice(0, -1).join('/')
   const disabledNav =
     'inline-flex min-h-[2.5rem] items-center justify-center rounded-xl border border-line px-3.5 text-sm font-semibold text-fg-subtle'
 
@@ -73,7 +72,7 @@ export default function CourseSimple({
               <>
                 <li aria-hidden="true">/</li>
                 <li>
-                  <Link href={`/courses/${courseSlug}`} className="hover:text-brand-strong">
+                  <Link href={`/courses/${courseIntro.slug}`} className="hover:text-brand-strong">
                     {courseIntro.title}
                   </Link>
                 </li>
