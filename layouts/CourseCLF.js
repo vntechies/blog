@@ -307,7 +307,7 @@ const faq = [
   },
   {
     q: 'Học xong CLF thì nên học gì tiếp?',
-    a: 'CLF là bước đầu tiên. Sau khoá, bạn có thể học tiếp SAA-C03 (kiến trúc), DVA-C02 (phát triển ứng dụng) hoặc AIF-C01 (AI) tuỳ định hướng.',
+    a: 'CLF là bước đầu tiên. Sau khoá, bạn có thể học tiếp SAA-C03 (kiến trúc), DVA-C03 (phát triển ứng dụng) hoặc AIF-C01 (AI) tuỳ định hướng.',
   },
   {
     q: 'Nếu học thử thấy không phù hợp thì sao?',

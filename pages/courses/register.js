@@ -39,7 +39,7 @@ const COURSE_META = {
   },
   'aws/dva': {
     name: 'AWS Developer Associate',
-    code: 'DVA-C02',
+    code: 'DVA-C03',
     badge: 'AWS Associate',
     theme: 'orange',
     order: 5,

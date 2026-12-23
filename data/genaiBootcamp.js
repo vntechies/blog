@@ -241,5 +241,5 @@ export const genaiBootcamp = {
       a: 'Có, 2–3 đợt, cọc từ 40%.',
     },
   ],
-  relatedCourses: ['AIF-C01', 'DVA-C02', 'VDT-C01'],
+  relatedCourses: ['AIF-C01', 'DVA-C03', 'VDT-C01'],
 }
