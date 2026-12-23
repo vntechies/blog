@@ -1,241 +1,773 @@
 ---
-title: 'Lộ trình trở thành kỹ sư DevOps, từ góc nhìn Solution Architect'
+title: 'Làm thế nào để trở thành một kỹ sư DevOps? Hướng dẫn đầy đủ năm 2026'
 date: '2024-06-22'
 lastmod: '2026-12-24'
-tags: ['devops', 'cloud', 'aws', 'kubernetes', 'docker', 'linux', 'infrastructure', 'career']
+tags:
+  [
+    'devops',
+    'cloud',
+    'golang',
+    'aws',
+    'kubernetes',
+    'docker',
+    'linux',
+    'infrastructure',
+    'container',
+  ]
 draft: false
 layout: PostSimple
-authors: ['mau']
-images: ['/static/images/ogps/courses/devops-ogp.png']
-summary: 'Nên học gì trước, học tới đâu là đủ, và làm dự án nào để chứng minh. Lộ trình DevOps 6 giai đoạn, sắp theo những gì một hệ thống thật cần để chạy ổn định.'
+images: ['/static/images/ogps/devops_2022.jpeg']
+summary: 'Trong hướng dẫn đầy đủ này, tôi sẽ chia sẻ những kinh nghiệm với vai trò Kỹ sư DevOps trong các tổ chức khác nhau và những kiến thức nền tảng cần học, chuẩn bị để trở thành một kỹ sư DevOps.'
 ---
 
-Phần lớn lộ trình DevOps trên mạng là một danh sách công cụ: Linux, Docker, Kubernetes, Terraform, Jenkins. Danh sách đó không sai, nhưng nó bỏ qua hai câu mà người mới cần nhất: **học cái nào trước**, và **học tới đâu thì dừng**.
+Trong hướng dẫn này, tôi sẽ chia sẻ những kinh nghiệm với vai trò Kỹ sư DevOps của mình trong các tổ chức khác nhau và những kiến thức nền tảng cần học, chuẩn bị để trở thành một kỹ sư DevOps. Đây là một lộ trình chi tiết để bắt đầu hành trình trở thành một kỹ sư DevOps của bạn.
 
-Mình đi từ Backend Engineer sang Cloud/DevOps Engineer, rồi làm Solution Architect. Ở vị trí người thiết kế hệ thống, mình nhìn DevOps qua một câu hỏi: hệ thống này cần gì để thay đổi được mỗi ngày mà vẫn chạy ổn định? Bài này sắp lại lộ trình theo câu hỏi đó.
+Đối với thị trường CNTT hiện tại, domain DevOps là một trong những lựa chọn tốt nhất cho mức lương và sự phát triển nghề nghiệp của dân CNTT. Một câu hỏi phổ biến mà tôi nhận được khá thường xuyên là **"Làm thế nào để trở thành một kỹ sư DevOps?"**
 
-## Tóm tắt nhanh
+Nhiều người (bao gồm cả tôi) cho rằng **không có gì title nào là "Kỹ sư DevOps"** hoặc **"Team DevOps"** bởi vì nó không có thật. Tuy nhiên, mọi người trong ngành hiện đã quen với thuật ngữ "Kỹ sư DevOps" và miễn là bạn hiểu triết lý, văn hoá DevOps, thì những danh xưng này không quan trọng lắm.
 
-- **Kỹ sư DevOps làm gì:** làm cho đường đi từ commit tới production ngắn và an toàn, rồi giữ cho hệ thống chạy được ở đó.
-- **Thứ tự nên học:** Linux, mạng, Git và một ngôn ngữ script → Docker → một cloud → Terraform và CI/CD → giám sát, vận hành → Kubernetes.
-- **Thời gian:** khoảng 6–7 tháng nếu học đều 10 giờ mỗi tuần. Đây là ước lượng của mình để bạn lên kế hoạch, không phải cam kết có việc.
-- **Thứ thuyết phục nhất:** một dự án chạy thật, dựng lại được từ code, có giám sát và có tài liệu.
-- **Chứng chỉ:** không bắt buộc. Nếu chỉ thi một cái, mình chọn [AWS Solutions Architect Associate](/blog/aws-certs/kinh-nghiem-thi-chung-chi-aws-certified-solutions-architect-associate).
+Ở phần cuối của bài viết, tôi đã thêm các team khác nhau mà một kỹ sư DevOps có thể tham gia.
+
+Có nhiều quan niệm sai lầm về ý nghĩa thực sự của DevOps. Một quan niệm sai lầm như **"Tự động hóa là DevOps"**. Việc phát triển các kỹ năng liên quan đến tự động hóa cơ sở hạ tầng không đủ để giúp bạn trở thành một kỹ sư DevOps.
+
+Theo Wikipedia [^1],
+
+> DevOps (kết hợp của cụm từ tiếng Anh "software DEVelopment" và "information technology OPerationS") là một thuật ngữ để chỉ một tập hợp các hành động trong đó nhấn mạnh sự hợp tác và trao đổi thông tin của các lập trình viên và chuyên viên tin học khi cùng làm việc để tự động hóa quá trình chuyển giao sản phẩm phần mềm và thay đổi kiến trúc hệ thống. Điều này nhằm thiết lập một nền văn hóa và môi trường nơi mà việc build (biên dịch phần mềm), kiểm tra, và phát hành phần mềm có thể xảy ra nhanh chóng, thường xuyên, và đáng tin cậy hơn.
+
+Từ định nghĩa trên, rõ ràng DevOps không phải là về bất kỳ công cụ hay công nghệ nào. Đó là một triết lý để làm cho các nhóm CNTT khác nhau (Nhà phát triển, Nhóm nền tảng, QA, v.v.) làm việc cùng nhau để mang lại kết quả tốt hơn và nhanh chóng thông qua phản hồi liên tục.
+
+Dưới đây là một biểu đồ xu hướng cho thấy mức độ quan tâm tới DevOps tăng lên trong giai đoạn 2017–2022.
+
+![Mức độ quan tâm tới DevOps trên Google, giai đoạn 2017–2022](/static/images/assets/become_devops_5_years_trend.jpg)
 
 <TOCInline toc={props.toc} asDisclosure />
 
-## Kỹ sư DevOps là gì?
+## Kỹ sư DevOps là ai?
 
-DevOps là cách làm việc trong đó người viết phần mềm và người vận hành cùng chịu trách nhiệm cho kết quả trên production. Nó vốn không phải chức danh, nhưng thị trường đã quen gọi "kỹ sư DevOps", nên câu hỏi thực tế hơn là: người ngồi vị trí đó được đánh giá bằng gì?
+Các tổ chức đang cố gắng **thực hành DevOps** yêu cầu những người có kỹ năng hợp tác, sẵn sàng thay đổi và áp dụng các công nghệ & phương pháp mới. Họ là Kỹ sư DevOps.
 
-Mình thích trả lời bằng năm chỉ số của [DORA](https://dora.dev/guides/dora-metrics/), nhóm nghiên cứu về hiệu quả phát hành phần mềm, vì chúng nói về kết quả thay vì công cụ:
+Từ góc độ công cụ, DevOps Engineer là người có hiểu biết tốt về hệ thống, các công cụ tự động hóa, công cụ CI, hệ thống kiểm soát phiên bản, công cụ quan sát, giám sát hệ thống, network và kinh nghiệm sử dụng phần mềm quản lý dự án.
 
-| Chỉ số                          | Ý nghĩa                                           | Việc của kỹ sư DevOps                                     |
-| ------------------------------- | ------------------------------------------------- | --------------------------------------------------------- |
-| Change lead time                | Từ lúc commit tới lúc chạy trên production        | Pipeline nhanh, test đáng tin, bớt bước duyệt tay         |
-| Deployment frequency            | Bao lâu phát hành một lần                         | Chia nhỏ thay đổi, phát hành tự động                      |
-| Failed deployment recovery time | Bao lâu khôi phục sau một lần phát hành lỗi       | Rollback đã được diễn tập, cảnh báo sớm                   |
-| Change fail rate                | Tỷ lệ phát hành phải can thiệp ngay               | Môi trường giống nhau, kiểm tra trước khi mở cho mọi user |
-| Deployment rework rate          | Tỷ lệ phát hành ngoài kế hoạch để chữa cháy sự cố | Sửa nguyên nhân gốc thay vì sửa triệu chứng               |
+Tôi đã thấy các team thậm chí tuyển dụng nhân sự cho việc tạo ra các pipeline cho việc xây dựng, triển khai cơ sở hạ tầng hoặc phát hành các phiên bản ứng dụng. Trong thế giới của kỹ sư DevOps, **CI/CD pipeline do nhóm thiết kế/phát triển** sẽ cung cấp các bản cập nhật hoặc bản phát hành nhỏ mà không cần can thiệp thủ công quá nhiều. Nó chỉ xảy ra nếu có sự **thay đổi văn hóa** trong cách làm việc của các nhóm khác nhau.
 
-Khi học một công cụ mới, bạn thử hỏi nó cải thiện dòng nào trong bảng này. Nếu chưa trả lời được, có thể bạn chưa cần học nó.
+Ví dụ: Từ kinh nghiệm của tôi khi làm việc với tư cách là kỹ sư DevOps, ngồi với các nhóm khác nhau và **thảo luận về những điểm khó khăn** sẽ giải quyết được nhiều vấn đề hơn là chỉ đơn thuần làm theo các quy tắc được cho là tốt nhất (và tin tôi đi, nó không dễ dàng một chút nào 🙂)
 
-### Cùng một chức danh, bốn công việc khác nhau
+Một **mục tiêu khác của các kỹ sư DevOps là tự động hóa các tác vụ lặp đi lặp lại** và dành nhiều thời gian hơn cho việc thiết kế và sáng tạo, đổi mới.
 
-Tin tuyển "DevOps Engineer" có thể là một trong bốn việc dưới đây. Biết trước để hỏi, đừng để vào làm rồi mới biết.
+## Làm thế nào để trở thành một kỹ sư DevOps?
 
-| Nhóm                 | Việc chính                                              | Câu nên hỏi khi phỏng vấn                                       |
-| -------------------- | ------------------------------------------------------- | --------------------------------------------------------------- |
-| Platform engineering | Xây nền tảng dùng chung để các team tự triển khai       | Ai là người dùng nền tảng? Đo việc họ dùng nó bằng gì?          |
-| DevOps theo sản phẩm | Lo CI/CD, môi trường và hạ tầng cho một vài team        | Team tự deploy được chưa, hay phải tạo ticket?                  |
-| SRE                  | Giữ độ tin cậy theo mục tiêu đo được, giảm việc lặp lại | Có SLO không? Hết error budget thì chuyện gì xảy ra?            |
-| Vận hành, hỗ trợ     | Trực hệ thống, xử lý sự cố, làm theo runbook            | Lịch trực thế nào? Có nghỉ bù không? Bao nhiêu cảnh báo một ca? |
+Bạn phải hiểu thực tế là DevOps **không dành riêng cho các kỹ sư phát triển phần mềm** hoặc kỹ sư hệ thống. Nó dành cho bất kỳ ai đam mê các phương pháp và công nghệ phát triển và sẵn sàng làm việc trong một môi trường cộng tác, nơi mọi thứ đều được tự động hóa để giúp cuộc sống của mọi người trở nên dễ dàng hơn.
 
-## Năm câu hỏi mà hệ thống nào cũng phải trả lời
+Không quan trọng bạn có phải là **SysAdmin, nhà phát triển, kỹ sư QA, kỹ sư hỗ trợ**, v.v. Bạn có thể là kỹ sư DevOps vì bạn đã là một phần của hệ sinh thái CNTT chịu trách nhiệm triển khai và quản lý các ứng dụng trên môi trường production.
 
-Với mình, review một thiết kế nên bắt đầu từ năm câu hỏi, trước cả sơ đồ dịch vụ. Kiến trúc sư đưa ra quyết định, còn kỹ sư DevOps biến quyết định đó thành thứ chạy được mỗi ngày.
+Bài viết này giải thích cách bạn nên chuẩn bị cho mình các công cụ và công nghệ để **trở thành một kỹ sư DevOps** thực hành triết lý DevOps.
 
-| Câu hỏi                                                 | Kiến trúc sư quyết định                          | Kỹ sư DevOps hiện thực                  | Kiến thức cần có               |
-| ------------------------------------------------------- | ------------------------------------------------ | --------------------------------------- | ------------------------------ |
-| 1. Thay đổi đi từ laptop lên production bằng đường nào? | Chiến lược môi trường, cách phát hành            | Pipeline, artifact, rollback            | Git, CI/CD, Docker             |
-| 2. Nếu mất cả môi trường, bao lâu dựng lại được?        | Mức chấp nhận mất dữ liệu và thời gian dừng      | IaC, backup, diễn tập khôi phục         | Terraform, storage, database   |
-| 3. Ai được làm gì, và secret nằm ở đâu?                 | Ranh giới tài khoản, mô hình phân quyền          | IAM role, xoay vòng secret, audit log   | IAM, mạng, mã hoá              |
-| 4. Làm sao biết hệ thống hỏng trước khi khách gọi?      | Chỉ số nào quan trọng, ngưỡng nào phải gọi người | Metric, log, trace, cảnh báo, runbook   | Giám sát, đọc log, xử lý sự cố |
-| 5. Tháng này tốn bao nhiêu, và vì sao?                  | Đánh đổi giữa chi phí và độ sẵn sàng             | Gắn tag, ngân sách, tắt tài nguyên thừa | Cách tính tiền của cloud       |
+Lưu ý: Trong bài viết này, tôi đã đề cập đến nhiều lĩnh vực. Khi mới bắt đầu, chúng ta không thể là người thành thạo mọi thứ. Tuy nhiên, có một lượng kiến thức tương đối trong các lĩnh vực này sẽ giúp bạn trở thành một kỹ sư DevOps.
 
-Lộ trình bên dưới đi theo đúng năm câu hỏi này. Công cụ có thể đổi sau vài năm, còn năm câu hỏi thì ở lại.
+> Muốn học theo từng ngày? [90 Ngày DevOps](/courses/90-ngay-devops/gioi-thieu) của VNTechies đi qua phần lớn các mục dưới đây và học miễn phí. Nếu muốn học cùng mentor, bạn có thể xem [Khoá học DevOps Engineer Bootcamp](/courses/devops/gioi-thieu).
 
-## Bạn đang đứng ở đâu?
+### Hiểu về văn hoá DevOps
 
-| Xuất phát điểm        | Bạn đã có                                 | Học trước                             | Có thể học lướt          |
-| --------------------- | ----------------------------------------- | ------------------------------------- | ------------------------ |
-| Developer             | Git, lập trình, hiểu ứng dụng             | Linux, mạng, IAM                      | Docker cơ bản            |
-| Sysadmin, IT support  | Linux hoặc Windows, mạng, xử lý sự cố     | Git, Python, tư duy hạ tầng bằng code | Mạng cơ bản              |
-| QA, tester            | Tư duy kiểm thử, hiểu quy trình phát hành | Linux, CI/CD, một ngôn ngữ script     | Phần test trong pipeline |
-| Sinh viên, trái ngành | Thời gian                                 | Nền tảng ở giai đoạn 1                | Chưa nên lướt phần nào   |
+Để trở thành một kỹ sư DevOps, điều đầu tiên và quan trọng nhất là phải hiểu **văn hóa DevOps**. Đó là tất cả các nhóm khác nhau làm việc cùng nhau hướng tới một mục tiêu chung. Nói cách khác, **không nên có bất kỳ văn hóa đổ lỗi nào giữa các nhóm CNTT khác nhau**.
 
-## Lộ trình 6 giai đoạn
+Hình ảnh sau đây sẽ nói lên tất cả.
 
-Mỗi giai đoạn có một điều kiện "xong khi". Đạt được thì đi tiếp, đừng chờ tới lúc thấy mình giỏi.
+![Văn hoá DevOps](/static/images/assets/become_devops_devops_culture.webp)
 
-### Giai đoạn 1: Linux, mạng, Git và script (4–6 tuần)
+<p align="center">
+  <small>Nguồn: https://www.ein-bild.com/ (Bởi Sandra Martin)</small>
+</p>
 
-- **Linux:** process, quyền file, systemd, đọc log, SSH.
-- **Mạng:** IP và CIDR, DNS, HTTP/TLS, port, firewall, NAT, load balancer.
-- **Git:** branch, merge, pull request, xử lý conflict.
-- **Script:** Bash cho việc nhỏ, Python khi Bash bắt đầu khó đọc.
+Ví dụ: Nếu bạn là một kỹ sư DevOps, đừng bao giờ nói "Đó không phải là công việc của tôi". Hãy nói "Hãy để tôi xem tôi có thể làm gì để giúp đỡ bạn". Cách bạn trả lời có tác động đáng kể đến việc cộng tác (nó không có nghĩa là bạn phải làm tất cả công việc của người khác).
 
-**Xong khi:** bạn dựng được một web server trên máy Linux trống, trỏ tên miền, bật HTTPS. Khi trang không vào được, bạn biết kiểm tra lần lượt DNS, port, firewall, process và log thay vì cài lại máy.
+> **Lưu ý**: Nếu bạn là một fresher, việc hiểu các khía cạnh văn hóa là một thách thức vì nó đi kèm với kinh nghiệm thực tế trong ngành. Vì vậy, lời khuyên của tôi là tập trung vào các nguyên tắc cơ bản cốt lõi về CNTT (Hệ điều hành, Mạng và lập trình)
 
-Người mới dễ muốn bỏ qua giai đoạn này để vào Kubernetes cho nhanh. Nhưng khi Kubernetes hỏng, rất nhiều lỗi nằm ở mạng, DNS, quyền hoặc tài nguyên, tức là đúng những thứ học ở đây.
+Các nhà lãnh đạo CNTT và những người ra quyết định nên đảm bảo toàn bộ các nhóm được hướng dẫn về **các khía cạnh văn hóa DevOps** trước khi tham gia vào bộ công cụ DevOps. Điều này tránh được nhiều sự nhầm lẫn trong các nhóm. Tuy nhiên, điều này thường không xảy ra trong các tổ chức do đó họ sẽ có một **"Team DevOps"** cho việc vận hành, một lần nữa tạo nên những cản trở giữa các bộ phận.
 
-### Giai đoạn 2: Đóng gói ứng dụng (3–4 tuần)
+Mọi người sẽ ngừng che giấu sự thật và ngừng đổ lỗi cho người khác về các vấn đề của dự án khi họ hiểu rằng một vấn đề trong quá trình thực hiện dự án phải được giải quyết theo cách hợp tác hơn là chỉ tay. Một ví dụ là **[blameless postmortem](https://sre.google/sre-book/postmortem-culture/)**: sau mỗi sự cố, cả nhóm cùng tìm nguyên nhân trong hệ thống và quy trình thay vì tìm người để đổ lỗi.
 
-- Viết Dockerfile gọn: multi-stage build, không chạy bằng root, không nhét secret vào image.
-- Docker Compose: ứng dụng, database, reverse proxy.
-- Cấu hình qua biến môi trường, theo tinh thần [12-factor app](https://12factor.net/).
+Một khi bạn hiểu văn hóa DevOps, bạn sẽ không còn nói rằng **"CI/CD và tự động hóa cơ sở hạ tầng là DevOps."**
 
-**Xong khi:** người khác clone repo của bạn, chạy một lệnh và có đủ hệ thống trên máy họ.
+Bạn có thể tham khảo báo cáo [State of DevOps của puppet](https://puppet.com/resources/report/2021-state-of-devops-report/). Một báo cáo về DevOps mà các kỹ sư và nhà lãnh đạo cần phải đọc.
 
-### Giai đoạn 3: Một cloud, học cho sâu (5–6 tuần)
+**Tài nguyên**
 
-Chọn một nhà cung cấp và đi tới nơi. Mình khuyên AWS nếu bạn chưa có lý do cụ thể để chọn khác, vì tài liệu và cộng đồng nhiều. Công ty bạn đang dùng Azure hay Google Cloud thì học đúng cái đó.
+1. [**CÓ PHÍ** - Sách điện tử] [The Phoenix Project](https://go.vntechies.com/3f5ecf03)
+2. [Ngày 2 - Trách nhiệm của kỹ sư DevOps](/courses/90-ngay-devops/ngay-2-trach-nhiem-cua-ky-su-devops)
+3. [DevOps, Thợ đụng và Generalist](/blog/devops/devops-tho-dung-va-generalist)
 
-- **Cốt lõi:** IAM, VPC, EC2, S3, RDS, load balancer, CloudWatch.
-- **Đừng để sau:** IAM và VPC. Hai phần này khô, nhưng quyết định câu hỏi số 3.
-- **Trước khi tạo tài nguyên đầu tiên:** bật MFA cho tài khoản root và đặt cảnh báo ngân sách.
+### Học sử dụng các công cụ GenAI
 
-Tài khoản AWS mới hiện có gói Free với tối đa 200 USD credit trong 6 tháng, giới hạn ở một số dịch vụ ([AWS Free Tier](https://aws.amazon.com/free/), kiểm tra ngày 24/12/2026). Đọc kỹ điều kiện, vì nhiều bài hướng dẫn cũ vẫn mô tả chương trình 12 tháng miễn phí trước đây.
+Mục tiêu của phần này không phải là để AI học thay bạn, mà là giúp bạn **học nhanh hơn và làm việc thông minh hơn**.
 
-**Xong khi:** bạn vẽ được sơ đồ ứng dụng ở giai đoạn 2 chạy trên hai Availability Zone, giải thích được vì sao database nằm ở private subnet, và nói được mỗi tháng tốn khoảng bao nhiêu.
+Khi bắt đầu hành trình DevOps của mình, tôi từng dành hàng ngày để học và nghiên cứu bằng cách sử dụng Google và các diễn đàn để tìm hiểu về các công cụ và công nghệ mới. Những ngày đó đã qua rồi. Bây giờ, chỉ cần một prompt duy nhất, bạn có thể nhận được câu trả lời trong vài giây.
 
-### Giai đoạn 4: Hạ tầng bằng code và CI/CD (4–5 tuần)
+Tất cả những gì bạn cần làm là, đặt câu hỏi đúng. Hãy kiên nhẫn để đọc và bạn sẽ thu được rất nhiều kiến thức.
 
-- **IaC:** [Terraform](https://developer.hashicorp.com/terraform/tutorials/aws-get-started), gồm state, module, `plan` trước `apply`. [OpenTofu](https://opentofu.org/) là nhánh mã nguồn mở, cú pháp gần như tương đương.
-- **CI/CD:** GitHub Actions hoặc GitLab CI để học khái niệm. Học Jenkins khi nơi bạn làm hoặc muốn vào đang dùng Jenkins.
-- **Thứ tự đúng:** cấu hình tay một lần để hiểu, sau đó mới viết thành code.
+Chúng ta đang sống trong một thời đại nơi sẽ có rất nhiều tiến bộ trong công nghệ thông qua các công cụ AI. Là một kỹ sư, việc sử dụng các công cụ genAI như ChatGPT, Gemini và Claude để học những kiến thức cơ bản mà không tốn quá nhiều thời gian là rất quan trọng.
 
-Một chi tiết nhỏ nhưng nói lên nhiều điều về pipeline là cách nó đăng nhập vào cloud. Đừng lưu access key dài hạn trong CI. Hãy dùng [OIDC](https://docs.github.com/en/actions/concepts/security/openid-connect) để lấy quyền tạm thời:
+Bởi vì những công cụ này có thể nói chuyện với bạn và cung cấp các giải thích bằng ngôn ngữ đơn giản.
 
-```yaml
-name: terraform-plan
-on: pull_request
+Kỹ năng quan trọng cần luyện là **cách đặt câu hỏi (prompt)**. Ví dụ, thay vì hỏi "Dùng Docker như thế nào?", hãy hỏi:
 
-permissions:
-  id-token: write # để xin token OIDC
-  contents: read
+> Tôi mới học về container nhưng đã quen với máy ảo. Hãy giải thích các khái niệm của Docker bằng cách so sánh với máy ảo, sau đó cho tôi 3 bài thực hành từ cơ bản tới trung cấp.
 
-jobs:
-  plan:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-      - uses: aws-actions/configure-aws-credentials@v6
-        with:
-          # Role chỉ có quyền đọc, và chỉ tin đúng repo này
-          role-to-assume: arn:aws:iam::123456789012:role/github-terraform-plan
-          aws-region: ap-southeast-1
-      - uses: hashicorp/setup-terraform@v4
-      - run: terraform init
-      - run: terraform plan
-```
+Vì vậy, hãy làm việc chăm chỉ một cách thông minh!
 
-**Xong khi:** bạn xoá toàn bộ môi trường rồi dựng lại từ repo, không bấm gì trên console. Đây là câu trả lời thật cho câu hỏi số 2.
+Việc sử dụng công cụ AI cho các kỹ sư DevOps được diễn tả rất rõ ràng trong câu này
 
-### Giai đoạn 5: Vận hành (3–4 tuần)
+> Công cụ AI và tự động hóa đã thay đổi đáng kể vai trò của một kỹ sư DevOps, **giảm thời gian tiêu tốn cho các nhiệm vụ thường xuyên và lặp lại**, tăng cường sự tập trung vào công việc quan trọng, có giá trị cao. **Đối với các chuyên gia DevOps, việc duy trì sự hiện đại với các công nghệ AI và học máy** khi chúng tiếp tục phát triển là rất quan trọng.
 
-Nhiều lộ trình chỉ nhắc phần này một dòng, nhưng đây là chỗ phân biệt người từng giữ hệ thống với người từng dựng demo.
+**Tài nguyên**
 
-- **Quan sát:** metric với [Prometheus](https://prometheus.io/docs/prometheus/latest/getting_started/) và Grafana, log tập trung, trace với [OpenTelemetry](https://opentelemetry.io/docs/what-is-opentelemetry/).
-- **Cảnh báo:** chỉ báo khi cần người làm gì đó. Cảnh báo mà ai cũng bỏ qua thì nên xoá.
-- **Runbook:** dấu hiệu, cách kiểm tra, cách xử lý, khi nào phải gọi thêm người.
-- **Khôi phục:** thử restore backup. Chưa restore lần nào thì bạn chưa biết backup có dùng được không.
+1. [Kỹ năng IT 2026: cái gì tăng, cái gì giảm, và AI thay đổi gì](/blog/ky-nang-it-2026-ai)
+2. [Khoá học AWS AI Practitioner - VNTechies](/courses/aws/aif/gioi-thieu)
 
-**Xong khi:** bạn tự làm hỏng hệ thống (tắt database, làm đầy ổ đĩa, deploy một bản lỗi), hệ thống báo cho bạn, và bạn khôi phục được theo runbook của chính mình.
+### Tìm hiểu về các Hệ thống \*nix
 
-### Giai đoạn 6: Kubernetes, khi đã cần (4–5 tuần)
+Chúng ta đang ở trong thời đại mà chúng ta không thể sống mà không có hệ thống Linux/Unix. Bạn sẽ hiểu rõ hơn và có kiến thức làm việc về các bản phân phối Linux khác nhau được các tổ chức sử dụng nhiều (RHEL, Centos, Ubuntu, CoreOS, v.v.).
 
-Kubernetes đáng học. Nhưng từ góc nhìn thiết kế, nó là một lựa chọn có chi phí: thêm một lớp phải nâng cấp, bảo mật và trực. Một ứng dụng nhỏ với vài service có thể chạy tốt trên ECS Fargate hoặc dịch vụ tương đương.
+Theo báo cáo 2017 State of Linux Kernel Development của Linux Foundation [^2], vào thời điểm năm 2017, **90% khối lượng công việc trên dịch vụ điện toán đám mây công cộng chạy trên Linux**, chiếm 62% thị trường máy tính nhúng và 99% của thị trường siêu máy tính.
 
-- **Học:** Pod, Deployment, Service, Ingress/Gateway, ConfigMap, Secret, request/limit, probe, RBAC.
-- **Sau đó:** Helm hoặc Kustomize, rồi GitOps với [Argo CD](https://argo-cd.readthedocs.io/en/stable/getting_started/).
-- **Để sau nữa:** service mesh, tự viết operator, chạy nhiều cluster.
+Đây là một nghiên cứu thú vị khác từ Redhat, cho thấy các bản phân phối Linux khác nhau được sử dụng trong đám mây công cộng.
 
-**Xong khi:** bạn chuyển ứng dụng của mình lên Kubernetes, và viết được nửa trang giải thích **khi nào không nên** dùng nó.
+![Sử dụng bản phân phối Linux trên đám mây công cộng](/static/images/assets/become_devops_linux_distro.webp)
 
-## Dự án nên có trong portfolio
+<p align="center">
+  <small>Nguồn: The state of Linux in the public cloud for enterprises (Bởi Redhat)</small>
+</p>
 
-Một dự án đi hết sáu giai đoạn đáng giá hơn sáu dự án làm theo video. Ứng dụng đơn giản cũng được: một API, một database, một trang web. Phần đáng xem nằm trong README:
+Bây giờ bạn có đủ lý do tại sao bạn nên tập trung vào Linux.
 
-1. **Sơ đồ kiến trúc** và luồng một request đi qua hệ thống.
-2. **Ba quyết định** bạn đã chọn, mỗi cái kèm phương án bị loại và lý do. Ví dụ: vì sao ECS mà không phải EKS.
-3. **Chi phí ước tính mỗi tháng**, và thứ bạn sẽ cắt đầu tiên nếu phải giảm một nửa.
-4. **Cách rollback**, cùng bằng chứng là bạn đã thử.
-5. **Điều hệ thống chưa làm được.** Viết rõ giới hạn cho thấy bạn hiểu hệ thống của mình.
+Khi nói đến Linux, tất cả đều là terminal, GUI ít được ưu tiên hơn trong thế giới \*nix. Hãy bắt đầu bằng việc thực hành với terminal của các hệ thống này.
 
-## AI thay đổi gì trong lộ trình này?
+Bạn có thể sử dụng Virtualbox với Vagrant hoặc AWS/GCP/Azure để tạo các máy chủ Linux và có thể bắt đầu với những mục sau đây.
 
-AI viết Dockerfile, Terraform và pipeline nhanh hơn người mới nhiều. Vì vậy giá trị của bạn dịch từ chỗ **viết được** sang chỗ **đánh giá được**: đoạn cấu hình này có mở quyền quá rộng không, xoá nhầm thì mất gì, chạy một tháng hết bao nhiêu.
+1. Hiểu quy trình khởi động Linux
+2. Hiểu systemd
+3. Tìm hiểu về phân quyền files (rwx), ownership, sticky bit, setuid và setgid.
+4. Tìm hiểu cách quản lý user/group (`/etc/passwd`, `/etc/shadow`, `id`, `groups`).
+5. Cài đặt và cấu hình máy chủ web (Apache, Nginx, Tomcat, v.v.) và tìm hiểu cách máy chủ web hoạt động.
+6. Tìm hiểu về processes của Linux.
+7. Tìm hiểu về signals (`kill`, `pkill`, `killall`).
+8. Tìm hiểu cách hoạt động của SSH.
+9. Tìm hiểu về các hệ thống files khác nhau.
+10. Tìm hiểu cách volumes hoạt động trong Linux.
+11. Tìm hiểu về ghi system logging, giám sát và khắc phục sự cố.
+12. Tìm hiểu cách phân tích log (`journalctl`, `/var/log/`, rsyslog).
+13. Tìm hiểu về các giao thức quan trọng (SSL, TLS, TCP, UDP, FTP, SFTP, SCP, SSH)
+14. Tìm hiểu cách quản lý các dịch vụ và cố gắng tạo một dịch vụ của riêng bạn (Initd, Systemd)
+15. Host các trang web tĩnh / động trên máy chủ web và thử với các cấu hình khác nhau.
+16. Thiết lập Bộ cân bằng tải & Reverse Proxy (Nginx, HAProxy, v.v.). Hiểu từng cấu hình và thuật toán đằng sau cân bằng tải.
+17. Thiết lập HTTP proxy.
+18. Tìm hiểu cách tối ưu hóa hiệu suất Linux và sử dụng các công cụ theo dõi hiệu năng (`top`, `htop`, `iostat`, `vmstat`, `sar`).
+19. Nắm ý tưởng chính của cgroups và namespaces, nền tảng của container.
+20. Tìm hiểu cách sao lưu và phục hồi cơ bản (`rsync`, `tar`).
+21. Thiết lập một Cơ sở dữ liệu và hiểu các cấu hình và quản lý của nó. (Ví dụ: Thiết lập PostgreSQL)
+22. Thử thay đổi cấu hình, làm hỏng hệ thống và học cách khắc phục sự cố.
 
-Cách mình khuyên dùng khi học:
+> **Mẹo**: Trong các dự án thực tế, máy chủ Linux thường nằm trong private network và bị hạn chế truy cập internet. Hãy tập quản lý packages cả khi không có kết nối internet.
 
-- Tự làm trước, rồi nhờ AI review và hỏi "điều gì sẽ hỏng khi lên production?".
-- Không merge đoạn nào mà bạn không giải thích được.
-- Để AI đọc và đề xuất, đừng cấp quyền thay đổi production khi chưa có giới hạn rõ ràng.
+**Tài nguyên**
 
-Mình đã thử đặt giới hạn đó trong bài [Dựng SRE agent trực đêm trên DGX Spark](/blog/ai/sre-agent-tren-dgx-spark): agent chỉ được xử lý đúng ba loại sự cố, ngoài ra phải chuyển cho người.
+1. [Giới thiệu về Linux](https://go.vntechies.com/9eade14c) [edX]
+2. [Học shell scripting cho DevOps](https://go.vntechies.com/a105188c) [devopscube]
+3. [Hướng dẫn hoàn chỉnh để lập trình Bash](https://www.educative.io/courses/guide-to-bash-programming?aff=KNLz) [educative]
+4. [Học Linux trong 5 ngày](https://www.udemy.com/course/learn-linux-in-5-days/) [Udemy]
+5. [Hướng dẫn Vagrant cho người mới bắt đầu](https://devopscube.com/vagrant-tutorial-beginners/) [devopscube]
+6. [Ngày 15 - Các lệnh Linux cho DevOps](/courses/90-ngay-devops/ngay-15-cac-lenh-linux-cho-devops) và [Ngày 18 - SSH & máy chủ web](/courses/90-ngay-devops/ngay-18-ssh-va-may-chu-web-lamp-stack) [VNTechies]
+7. [Chạy máy ảo Ubuntu trên các thiết bị Apple Silicon](/blog/linux/chay-may-ao-ubuntu-tren-cac-thiet-bi-apple-silicon) [VNTechies]
 
-## Chứng chỉ nào đáng thi?
+**Chứng chỉ liên quan**
 
-Chứng chỉ giúp bạn học có hệ thống và có thêm một điểm trên hồ sơ. Nó không thay được dự án, và học thuộc đề dump thì chỉ có tờ giấy.
+1. [Linux Foundation Certified System Administrator (LFCS)](https://training.linuxfoundation.org/certification/linux-foundation-certified-sysadmin-lfcs/)
 
-| Chứng chỉ                         | Khi nào nên thi                                         |
-| --------------------------------- | ------------------------------------------------------- |
-| AWS Cloud Practitioner            | Bạn mới hoàn toàn với cloud, hoặc không làm kỹ thuật    |
-| AWS Solutions Architect Associate | Sau giai đoạn 3. Đây là lựa chọn đầu tiên của mình      |
-| Terraform Associate               | Sau giai đoạn 4, nếu công việc dùng Terraform hằng ngày |
-| CKA                               | Sau giai đoạn 6. Kỳ thi thực hành, phải gõ lệnh thật    |
+### Tìm hiểu cách cơ sở hạ tầng hoạt động
 
-Thứ tự đầy đủ của các chứng chỉ AWS nằm trong [Lộ trình chứng chỉ AWS](/aws-certification-paths).
+Khối xây dựng cơ bản của bất kỳ tổ chức nào là Cơ sở hạ tầng của nó. Nó có thể là hệ thống sử dụng cloud hoặc on-premise data-center.
 
-## Thị trường Việt Nam nhìn từ số liệu
+Sự hiểu biết tổng thể về các thành phần Cơ sở hạ tầng là điều bắt buộc đối với một người muốn thực hành hoặc làm việc trong môi trường DevOps. Ví dụ: khi bạn tham gia các cuộc họp với các nhóm mạng/bảo mật, với một lượng kiến thức cơ sở hạ tầng tương đối, bạn có thể đặt những câu hỏi phù hợp, hiểu những gì họ đang nói và cộng tác tốt hơn.
 
-- Cloud xuất hiện trong **34,8%** tin tuyển IT quý 3/2026, đứng đầu bảng chuyên môn ([ITviec](https://itviec.com/blog/diem-tin-thi-truong-tuyen-dung-it-quy-3-2026/)).
-- Khoảng lương gross DevOps/DevSecOps tại TP.HCM: **35–70 triệu đồng/tháng** với 1–5 năm kinh nghiệm, **70–135 triệu** với trên 5 năm. Hà Nội lần lượt là 30–60 và 45–90 triệu ([Adecco 2026](https://www.adecco.com/-/jssmedia/project/adecco/adeccovn/pdf/adecco-vietnam-salary-guide-2026.pdf)).
+Có một sự khác biệt lớn khi bạn nói "Nó không hoạt động, bạn có thể xem xét điều này được không?" và "Tôi đã thực hiện xong việc điều tra sự cố ban đầu và đây là phát hiện của tôi. Bạn có thể tìm hiểu kỹ hơn và giúp chúng tôi hiểu điều gì đang gây ra sự cố được không?"
 
-Đây là khoảng khảo sát cho người đã có kinh nghiệm, không phải mức chào cho người mới. Bài [Lương IT Việt Nam 2026](/blog/luong-it-viet-nam-2026) có đủ bảng và cách đọc.
+Bạn nên dành một chút thời gian và có hiểu biết cơ bản về những điều sau đây.
 
-## Câu hỏi thường gặp
+| **Mạng máy tính**                                                                                                                                                                                                                                                                                                     | **Lưu trữ**                                                                                                                                  |
+| --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1. Mô hình OSI/TCP-IP<br />2. Network Topologies<br />3. CIDR Notations<br />4. Subnetting<br />5. Public network<br />6. Private network<br />7. Static/Dynamic IP’s<br />8. Firewall<br />9. Proxy (Forward & Reverse Proxy)<br />10. NAT<br />11. Public & Private DNS<br />12. VPN<br />13. IPv4 & IPv6 Protocols | 1. SAN<br />2. Backups<br />3. NFS<br />4. Object storage<br />5. Disk IOPS/ throughput / latency<br />6. Databases<br />7. Key-value stores |
 
-### DevOps có cần biết code không?
+| **High Availability**                                                                                                  | **Single Sign-On**                                                                 |
+| ---------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| 1. Clusters<br />2. Fail Over Mechanisms<br />3. Disaster Recovery<br />4. Vertical scaling<br />5. Horizontal scaling | 1. Active Directory/LDAP<br />2. Okta<br />3. SAML<br />4. OAuth2 & OpenID Connect |
 
-Có, nhưng không cần ở mức developer. Bạn cần đọc được code ứng dụng để tìm lỗi, viết được script và làm việc với API. Nếu theo hướng platform engineering, bạn sẽ viết phần mềm thật.
+| **Security**                                                                                                                                                                                | **Load Balancers**                                                                                       |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| 1. SSL certificates<br />2. PKI Infrastructure<br />3. Zero trust security<br />4. Password/secret rotation<br />5. Security Compliance<br />6. Site-to-site VPN<br />7. Client-to-site VPN | 1. L4 Load Balancers<br />2. L7 Load Balancers<br />3. Các thuật toán cân bằng tải<br />4. Reverse Proxy |
 
-### Không có nền IT thì học được không?
+Còn nhiều thứ nữa, nhưng phía trên đã **tổng hợp các thành phần quan trọng** trong một hệ thống cơ sở hạ tầng CNTT mà bạn có thể gặp phải trong công việc hàng ngày của mình.
 
-Được, nhưng nên tính thời gian dài hơn, và đừng rút ngắn giai đoạn 1. Bạn cũng có thể đi qua một vị trí trung gian như IT support, vận hành hệ thống hoặc developer trước.
+**Tài nguyên**
 
-### Học DevOps trong 6 tháng có xin được việc không?
+- [Networking for Web Developers - Udacity](https://www.udacity.com/course/networking-for-web-developers--ud256)
+- [Ngày 22 - Mô hình 7 Lớp OSI](/courses/90-ngay-devops/ngay-22-mo-hinh-7-lop-osi) [VNTechies]
 
-6–7 tháng học đều đủ để có nền và một dự án tử tế. Có việc hay không còn tuỳ kinh nghiệm trước đó, thị trường và cách bạn trình bày dự án, nên không ai hứa thay bạn được.
+### Học về điện toán đám mây (Cloud) & ảo hoá (virtualization)
 
-### Developer muốn chuyển sang DevOps nên bắt đầu từ đâu?
+Điện toán đám mây và ảo hoá là những khối xây dựng cơ bản (building blocks) của các phương pháp DevOps ngày nay.
 
-Từ chính dự án đang làm: viết lại Dockerfile, nhận phần pipeline, xin tham gia một ca trực. Sau đó bù Linux, mạng và IAM.
+Bạn có thể bắt đầu tìm hiểu các khái niệm ảo hoá bằng cách sử dụng các công cụ như VirtualBox & Vagrant (ảo hoá loại 2). Nó làm nền tảng của điện toán đám mây.
 
-### Nên học AWS, Azure hay Google Cloud?
+Về điện toán đám mây, bạn cần học và lấy các chứng chỉ liên quan đến các nền tảng đám mây.
 
-Theo công ty bạn đang hoặc muốn làm. Chưa có thông tin đó thì chọn AWS. Khái niệm về mạng, quyền và chi phí chuyển qua lại được, nên cloud thứ hai sẽ nhanh hơn nhiều.
+Khi tôi nói "lấy các chứng chỉ", **xin hãy không sử dụng các bộ đề dump** chỉ để vượt qua kỳ thi và lấy chứng chỉ. Nó thực sự không tăng giá trị nào đáng kể cho bạn. Điều này có thể hữu ích cho tổ chức để trở thành partner hoặc cho khách hàng biết rằng doanh nghiệp của bạn có kỹ sư được chứng nhận.
 
-## Bắt đầu tuần này
+AWS hiện dẫn đầu thị phần hạ tầng điện toán đám mây với 28% trong quý 1/2026, theo sau là Azure (21%) và Google Cloud (14%), theo số liệu của Synergy Research Group do Statista tổng hợp [^3]. Biểu đồ dưới đây là số liệu quý 2/2022 để bạn so sánh.
 
-Đừng mở thêm một danh sách công cụ nữa. Tạo một máy Linux trống, dựng một trang web lên đó, rồi cố tình làm nó hỏng. Ghi lại cách bạn tìm ra lỗi: đó là trang đầu tiên trong portfolio của bạn.
+![Thị phần hạ tầng điện toán đám mây quý 2/2022](/static/images/assets/become_devops_aws_leads.jpeg)
 
-> 🎯 Muốn tự học miễn phí? Bắt đầu với [90 Ngày DevOps](/courses/90-ngay-devops/gioi-thieu). Muốn có mentor và dự án cuối khoá? Xem [Khoá học DevOps](/courses/devops/gioi-thieu).
+Chọn bất kỳ một nhà cung cấp Cloud nào, tốt nhất là AWS và tìm hiểu về tất cả các dịch vụ cơ bản và cốt lõi của nhà cung cấp đó. Thực hành với tất cả các dịch vụ chính và hiểu cách hoạt động của chúng.
+
+Xem các [video AWS:re-invent](https://www.youtube.com/results?search_query=AWS+reinvent) và hiểu cách các tổ chức khác đang sử dụng các dịch vụ AWS để host các ứng dụng của họ.
+
+Tin tôi đi, bạn sẽ học được nhiều điều từ những video này và không có khóa đào tạo trực tuyến nào cung cấp nhiều thông tin về cách chạy, vận hành hệ thống trên môi trường production với AWS.
+
+Nếu bạn dự định lấy các chứng chỉ GCP, hãy xem các [video Google Next](https://www.youtube.com/results?search_query=google+next) của họ.
+
+Sử dụng chứng chỉ để đánh giá bản thân trên nền tảng tương ứng.
+
+**Tài nguyên**
+
+1. [Virtualbox Tutorial](https://devopscube.com/virtual-box-tutorial/)
+2. [Vagrant tutorial for beginners](https://devopscube.com/vagrant-tutorial-beginners/)
+3. [Udemy AWS Certification Courses](https://www.udemy.com/topic/amazon-aws/)
+4. [Google Certified Associate Cloud Engineer Certification](https://cloud.google.com/certification/cloud-engineer)
+5. [AZ-900 Microsoft Azure Fundamentals](https://www.udemy.com/course/microsoft-azure-beginners-guide/) [Udemy]
+6. [100 Bài Lab Thiếu Nhi - AWS](/courses/100-lab-thieu-nhi/gioi-thieu): mỗi bài thực hành khoảng 30 phút [VNTechies]
+7. Khoá học cùng mentor: [AWS Cloud Practitioner](/courses/aws/clf/gioi-thieu) cho người mới, [AWS Solutions Architect Associate](/courses/aws/saa/gioi-thieu) cho người đã có nền tảng [VNTechies]
+
+**Chứng chỉ liên quan**
+
+1. [Hướng dẫn ôn thi AWS Cloud Practitioner (CLF-C02) cho người mới](/blog/aws-certs/kinh-nghiem-thi-chung-chi-aws-certified-cloud-practitioner)
+2. [Kinh nghiệm thi chứng chỉ AWS Certified Solutions Architect - Professional SAP-C01](/blog/aws-certs/kinh-nghiem-thi-chung-chi-aws-certified-solutions-architect-professional-sap-c01)
+3. [Kinh nghiệm thi chứng chỉ AWS Certified Solutions Architect - Associate SAA-C03](/blog/aws-certs/kinh-nghiem-thi-chung-chi-aws-certified-solutions-architect-associate)
+4. [Kinh nghiệm thi chứng chỉ AWS Certified SysOps - Associate](/blog/aws-certs/kinh-nghiem-thi-chung-chi-aws-certified-sysops-associate)
+5. [Kinh nghiệm thi chứng chỉ AWS Certified Developer - Associate](/blog/aws-certs/kinh-nghiem-thi-chung-chi-aws-certified-developer-associate)
+
+Nếu chưa biết nên thi chứng chỉ nào trước, bạn có thể xem [Lộ trình chứng chỉ AWS](/aws-certification-paths).
+
+### Tìm hiểu về Tự động hóa cơ sở hạ tầng (Infrastructure as Code - IaC)
+
+Chúng ta không tạo máy chủ theo cách thủ công nữa. Tự động hóa cơ sở hạ tầng đã trở thành một thành phần thiết yếu của mọi tổ chức. Phần lớn hạ tầng hiện đại cũng đi theo mô hình **immutable infrastructure**: khi cần thay đổi, bạn tạo máy chủ hoặc image mới để thay thế, không sửa trực tiếp trên máy đang chạy.
+
+Theo báo cáo năm 2019 của Redhat [^4], nhiều tổ chức đang đầu tư vào các sáng kiến tự động hóa của họ. Hãy nhìn dữ liệu dưới đây.
+
+![Ngân sách tự động hóa trong các tổ chức Devops](/static/images/assets/become_devops_iac_funding.png)
+
+Từ việc tạo, triển khai các máy chủ, cấu hình ứng dụng, triển khai, mọi thứ nên được tự động hóa. Bạn có thể tìm hiểu về bất kỳ bộ công cụ DevOps nào sau đây phù hợp với nhu cầu của bạn.
+
+| **Môi trường phát triển (dev)**                                                                     | **Cung cấp cơ sở hạ tầng**                                                                                                                        |
+| --------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1. Vagrant<br />2. Docker Desktop<br />3. Minikube (k8s)<br />4. Minishift (k8s)<br />5. Kind (k8s) | 1. Terraform (khuyến nghị), OpenTofu<br />2. Cloudformation for AWS, AWS CDK<br />3. CLIs (của các nhà cung cấp dịch vụ tương ứng)<br />4. Pulumi |
+
+| **Quản lý cấu hình**                                                  | **Quản lý VM image/container**     |
+| --------------------------------------------------------------------- | ---------------------------------- |
+| 1. Ansible (preferable)<br />2. Chef<br />3. Puppet<br />4. Saltstack | 1. Hashicorp Packer<br />2. Docker |
+
+Sau đây là một vài tips của tôi về việc tìm hiểu các công cụ tự động học:
+
+- Tìm hiểu những điều cơ bản từ tài liệu chính thức hoặc thông qua một khóa học.
+- Nếu bạn muốn viết một playbook Ansible cho Nginx, trước tiên hãy định cấu hình Nginx theo cách thủ công và xem các thành phần và cấu hình hoạt động như thế nào sau đó mới bắt đầu viết playbook.
+- Đảm bảo bạn học cách phát triển cơ sở hạ tầng theo phương pháp test-driven. Có các công cụ kiểm tra cho mọi công cụ tự động hóa. ([Ansible-test](https://docs.ansible.com/ansible/latest/dev_guide/testing.html), [terratest](https://terratest.gruntwork.io/), v.v.)
+- Các open-source modules là một tài liệu tham khảo tuyệt vời để học hỏi. Bạn có thể học logic phức tạp từ các modules đó.
+- Khi sử dụng open-source modules, hãy đảm bảo rằng bạn hiểu rõ từng khối mã hoạt động như thế nào.
+
+**Tài nguyên**
+
+1. [AWS Infrastructure as Code With Terraform](https://www.udemy.com/course/learn-devops-infrastructure-automation-with-terraform/) [Udemy]
+2. [Ansible for the Absolute Beginner - Hands-On - DevOps](https://www.udemy.com/course/learn-ansible/) [Udemy]
+3. [**MIỄN PHÍ**] [Khoá học AWS CDK - VNTechies](/courses/aws/cdk/gioi-thieu)
+4. [**MIỄN PHÍ**] [Ngày 57 - Giới thiệu về Terraform](/courses/90-ngay-devops/ngay-57-gioi-thieu-ve-terraform) và [Ngày 64 - Ansible: Bắt đầu](/courses/90-ngay-devops/ngay-64-ansible-bat-dau) [VNTechies]
+
+**Chứng chỉ liên quan**
+
+- [HashiCorp Certified: Terraform Associate](https://developer.hashicorp.com/certifications) và [ghi chú ôn thi Terraform Associate](/blog/devops/terraform/terraform-associate-notes) của VNTechies
+
+### Học về quản lý container, Hệ thống phân tán
+
+Các hệ thống phân tán là các khối xây dựng cơ bản cho cơ sở hạ tầng hiện đại có khả năng mở rộng. Bạn cần hiểu các khái niệm cơ bản về hệ thống phân tán vì hầu hết các công cụ mà bạn sử dụng cho vi dịch vụ đều có tính phân tán. Ví dụ, Kubernetes.
+
+Ngoài ra, việc sử dụng container đang tăng lên từng ngày. Tổ chức bạn làm việc có thể hiện không sử dụng container. Tuy nhiên, tốt nhất là bạn nên có kiến thức thực hành về công nghệ container như Docker hoặc podman. Nó sẽ giúp bạn có được một số lợi thế cạnh tranh với các đồng nghiệp của mình.
+
+Khi bạn hiểu về docker, bạn có thể bắt đầu tìm hiểu về các công cụ quản lý như Kubernetes, Docker Swarm, v.v. Trong đó Kubernetes phổ biến tới mức nhiều người ví nó như "Linux của thời đại mới".
+
+Những nền tảng này phù hợp nhất với kiến trúc microservices.
+
+Dưới đây là một xu hướng sử dụng Kubernetes thú vị của Datadog trong giai đoạn 2017–2019 [^5].
+
+![Xu hướng sử dụng kubernetes](/static/images/assets/become_devops_container_report.webp)
+
+Hình ảnh sau đây cho thấy xu hướng tìm kiếm ngày càng tăng đối với Kubernetes trong giai đoạn 2017–2022.
+
+![Xu hướng tìm kiếm Kubernetes](/static/images/assets/become_devops_k8s_search.jpg)
+
+Ngoài ra, nhiều kỹ sư và thậm chí cả những sinh viên mới tốt nghiệp đại học đang quan tâm đến việc học Kubernetes. Bạn có thể chọn chứng chỉ Kubernetes tốt nhất dựa trên domain bạn muốn làm việc.
+
+Service Mesh là một chủ đề nâng cao về container. Nếu bạn là người mới bắt đầu sử dụng bộ công cụ container, bạn có thể học điều này sau khi có được một lượng kiến thức tốt về điều phối container và kiến trúc dựa trên microservices. Có nhiều công cụ service mesh từ nền tảng CNCF. Bạn có thể xem qua [các công cụ service mesh tốt nhất](https://devopscube.com/service-mesh-tools/) cho microservices.
+
+**Tài nguyên**
+
+1. [Docker for the Absolute Beginner - Hands On - DevOps](https://www.udemy.com/course/learn-docker/) [Udemy]
+2. [Podman tutorial for beginners](https://devopscube.com/podman-tutorial-beginners/)
+3. [Kubernetes Tutorials For Beginners: 29 Getting Started Guide](https://devopscube.com/kubernetes-tutorials-beginners/)
+4. [Kubernetes the Hard way](https://github.com/kelseyhightower/kubernetes-the-hard-way)
+5. [Ngày 43 - Docker là gì & Cài đặt](/courses/90-ngay-devops/ngay-43-docker-la-gi-cai-dat) và [Ngày 49 - Bức tranh toàn cảnh: Kubernetes](/courses/90-ngay-devops/ngay-49-buc-tranh-toan-canh-kubernetes) [VNTechies]
+6. [Docker Anti Patterns](/blog/devops/docker-anti-patterns) [VNTechies]
+7. [Triển khai ứng dụng Spring Boot trên Kubernetes](/courses/k8s-spring-boot/gioi-thieu) [VNTechies]
+
+**Chứng chỉ liên quan**
+
+- [Certified Kubernetes Administrator (CKA)](https://training.linuxfoundation.org/certification/certified-kubernetes-administrator-cka/)
+- [Certified Kubernetes Application Developer (CKAD)](https://training.linuxfoundation.org/certification/certified-kubernetes-application-developer-ckad/)
+- [Certified Kubernetes Security Specialist (CKS)](https://training.linuxfoundation.org/certification/certified-kubernetes-security-specialist/)
+- [Kubernetes and Cloud Native Associate (KCNA)](https://training.linuxfoundation.org/certification/kubernetes-cloud-native-associate/)
+
+### Logging & Giám sát & Quan sát
+
+Quan sát, log và giám sát là những khía cạnh cơ bản của cơ sở hạ tầng.
+
+Tất cả các ứng dụng được triển khai trong cơ sở hạ tầng sẽ tạo ra log và các chỉ số (metrics). Log được đẩy và lưu trữ trong cơ sở hạ tầng ghi log dựa trên kiến trúc và thiết kế.
+
+Mọi công ty sẽ có một cơ sở hạ tầng ghi log và giám sát. Các stack để ghi log thường được sử dụng là **Splunk và ELK**. Ngoài ra, có một số công ty SaaS như Loggly, cung cấp cơ sở hạ tầng ghi log.
+
+Để giám sát, có các công cụ mã nguồn mở như Prometheus, Nagios và các công cụ doanh nghiệp như AppDynamics, Datadog, SignalFx, v.v. Bạn có thể bắt đầu với [bức tranh toàn cảnh về giám sát](/courses/90-ngay-devops/ngay-77-buc-tranh-toan-canh-giam-sat) trong 90 Ngày DevOps.
+
+Các nhà phát triển, nhóm vận hành và nhóm bảo mật sử dụng hệ thống ghi log để theo dõi, khắc phục sự cố và kiểm tra các ứng dụng và cơ sở hạ tầng. Ngoài ra, đối với AIOPS, dữ liệu log đóng một vai trò quan trọng.
+
+Trong mọi tổ chức, các ứng dụng quan trọng được **giám sát 24/7 bằng cách sử dụng bảng điều khiển giám sát**. Nói chung, trang tổng quan sử dụng dữ liệu từ các nguồn ghi log hoặc số liệu do ứng dụng tạo ra.
+
+Ngoài ra, sẽ có các hệ thống cảnh báo sử dụng các quy tắc được cấu hình trong hệ thống giám sát để cảnh báo.
+
+Ví dụ: một cảnh báo có thể được kích hoạt dưới dạng thông báo trên Slack, tạo Jira ticket, cảnh báo qua email, tạo ticket về sự cố trên ServiceNow hoặc gọi điện thoại với PagerDuty. Quy trình cảnh báo sẽ khác nhau giữa các tổ chức.
+
+Là một kỹ sư DevOps, bạn sẽ có thể truy vấn log và khắc phục sự cố trong môi trường non-prod và prod. Hiểu được biểu thức chính quy là rất quan trọng để truy vấn log trong bất kỳ công cụ ghi log nào.
+
+**Tài nguyên**
+
+1. [Elasticsearch 9 and the Elastic Stack: In Depth and Hands On](https://www.udemy.com/course/elasticsearch-and-elastic-stack/) [Udemy]
+2. [Monitoring and Alerting with Prometheus](https://www.udemy.com/course/monitoring-and-alerting-with-prometheus/) [Udemy]
+3. [Art of Monitoring](https://amzn.to/3UbNBJ1) [eBook]
+4. [Regular Expressions (Regex) Tutorial: How to Match Any Pattern of Text](https://www.youtube.com/watch?v=sa-TUpSx1JA)
+5. [DevOps measurement: Monitoring and observability](https://cloud.google.com/architecture/devops/devops-measurement-monitoring-and-observability)
+6. [Prometheus Architecture](https://devopscube.com/prometheus-architecture/) [devopscube]
+7. [Ngày 83 - Trực quan hóa dữ liệu - Grafana](/courses/90-ngay-devops/ngay-83-truc-quan-hoa-du-lieu-grafana) [VNTechies]
+
+**Chứng chỉ liên quan**
+
+- [Prometheus Certified Associate (PCA)](https://training.linuxfoundation.org/certification/prometheus-certified-associate/)
+
+### Hiểu các phương pháp tốt nhất về bảo mật (DevSecOps)
+
+[DevSecOps](https://www.redhat.com/en/topics/devops/what-is-devsecops) là một lĩnh vực khác liên quan đến việc tích hợp các phương pháp bảo mật trong từng giai đoạn của DevOps.
+
+Theo Redhat [^6],
+
+> DevSecOps là viết tắt của phát triển (DEVelopment), bảo mật (SECurity) và vận hành (OPerationS). Đó là một cách tiếp cận đối với văn hóa, tự động hóa và thiết kế nền tảng tích hợp bảo mật trong toàn bộ vòng đời CNTT.
+
+Một trong những chủ đề được thảo luận trong DevSecOps là **cách tiếp cận bảo mật Shift-left**. Shift Left Security là việc áp dụng các phương pháp bảo mật trong chính các giai đoạn thiết kế/phát triển.
+
+Cloud security alliance có viết [^7]
+
+> Chỉ có thể đạt được bảo mật khi nó đã được thiết kế sẵn. Việc áp dụng các biện pháp bảo mật như một phương pháp bổ sung sau cùng là một công thức dẫn đến thảm họa.
+
+Bạn có thể tham khảo [The Six Pillars of DevSecOps](https://cloudsecurityalliance.org/artifacts/devsecops-automation/) của Cloud security alliance.
+
+Dưới đây là một cuộc khảo sát bảo mật thú vị của Checkpoint năm 2022 [^8] cho thấy các cuộc tấn công mạng khác nhau theo khu vực.
+
+![Các cuộc tấn công mạng khác nhau theo khu vực](/static/images/assets/become_devops_security_report.png)
+
+Trong môi trường điện toán đám mây, đào tiền điện tử là một trong những tấn công phổ biến. Điều này chủ yếu xảy ra khi các chìa khoá truy cập vào hệ thống cloud của tổ chức được duy trì kém để tin tặc có thể chiếm quyền quản lý.
+
+Khi nói đến DevOps, secret management cho các ứng dụng và các thành phần cơ sở hạ tầng phải tuân theo các thông lệ bảo mật tiêu chuẩn. Bạn cũng có thể đọc về **các phương pháp bảo mật Zero Trust**.
+
+Hình ảnh sau đây cho thấy các phương pháp tiêu chuẩn DevSecOps chính do [Redhat khuyến nghị](https://www.redhat.com/en/topics/devops/what-is-devsecops).
+
+![Tiêu chuẩn devsecops tối thiểu](/static/images/assets/become_devops_devsecops-standards-min-768x1516.png.webp)
+
+<p align="center">
+  <small>Nguồn: Redhat.com</small>
+</p>
+
+Hashicorp Vault là một công cụ secret management rất tốt mà bạn có thể xem qua. Có nhiều quy trình công việc có sẵn để quản lý các secret của các môi trường. Bạn cũng nên đưa bước quét lỗ hổng của container image vào pipeline, ví dụ với [Trivy](https://trivy.dev/).
+
+[Báo cáo về tình trạng bảo mật API năm 2022](https://salt.security/press-releases/salt-security-state-of-api-security-report-reveals-api-attacks-increased-681-in-the-last-12-months) của Salt Security cho thấy các cuộc tấn công API đã tăng 681% trong 12 tháng.
+
+**Tài nguyên**
+
+1. [90 Ngày DevOps v2](/courses/90-ngay-devops-v2/gioi-thieu): tập trung vào DevSecOps, có bài [bảo vệ secrets với HashiCorp Vault](/courses/90-ngay-devops-v2/ngay-36-bao-ve-secrets-voi-hashicorp-vault) [VNTechies]
+2. [Vault Tutorial](https://devopscube.com/setup-hashicorp-vault-beginners-guide/)
+3. [What is container security?](https://www.redhat.com/en/topics/security/container-security)
+4. [Kubernetes vault setup guide](https://devopscube.com/vault-in-kubernetes/)
+5. [Vault Injector tutorial](https://devopscube.com/vault-agent-injector-tutorial/)
+6. [Container Scanning using Trivy](https://devopscube.com/scan-docker-images-using-trivy/) [devopscube]
+
+**Chứng chỉ liên quan**
+
+- [HashiCorp Certified: Vault Associate](https://developer.hashicorp.com/certifications)
+
+### Tìm hiểu về Coding & Scripting
+
+Scripting là một kỹ năng thiết yếu đối với Kỹ sư DevOps. Ngày nay, khi phỏng vấn cho vị trí DevOps, mọi công ty ổn đều có một vòng viết code sơ bộ.
+
+Đây là một đoạn trích từ [blog chính thức của Google](https://cloud.google.com/blog/topics/training-certifications/start-your-cloud-career-in-2023-steps-and-skills-training) nói về các kỹ năng để trở thành cloud engineer trong đó có nội dung "Code là điều không thể thiếu"
+
+![Code là điều không thể thiếu](/static/images/assets/codeisnonnegotiable.webp)
+
+Bằng cách này hay cách khác, bạn sẽ sử dụng nhiều loại scripts trong quy trình làm việc CI/CD. Bạn có thể học các ngôn ngữ script thường được sử dụng sau đây.
+
+1. Bash/Shell
+2. Python
+3. Golang
+
+Ngoài ra, để trở thành một kỹ sư DevOps thực thụ, bạn cần **hiểu rõ hơn về thế giới của các lập trình viên/kỹ sư phát triển**. Để làm được điều đó, bạn cần biết cách thức hoạt động của một quy trình phát triển.
+
+Vì vậy, điều cần thiết là phải **hiểu rõ về lập trình, API**, v.v. Nó sẽ giúp bạn khi khắc phục sự cố và cộng tác với các teams khác tốt hơn. Hiểu về API cũng là nền tảng cần có trước khi học Kubernetes.
+
+Đề xuất của tôi là **chọn một ngôn ngữ lập trình và xây dựng một ứng dụng từ đầu**. Khi tôi bắt đầu sự nghiệp của mình, tôi đã xây dựng một ứng dụng web từ đầu bằng Ruby on Rails mặc dù phát triển ứng dụng không phải là công việc chính của tôi. Cho đến hôm nay, nó đã giúp tôi hiểu nhiều khái niệm của các kỹ sư phát triển. Thậm chí nó cũng được gợi ý bởi những kỹ sư ở Google.
+
+![Thực hành các project thực tế](/static/images/assets/handonsrec.webp)
+
+Khi bạn phát triển một ứng dụng, bạn sẽ hiểu quy trình và các thành phần liên quan đến việc phát triển ứng dụng. Khi bạn biết điều này, bạn có thể tương tác hiệu quả với các kỹ sư phát triển và có thể có những trao đổi có ý nghĩa hơn.
+
+Ngoài ra, trong thế giới ngày nay, **chúng ta làm mọi thứ dưới dạng mã**. Dù có đủ các công cụ để tự động hóa mọi thứ, bạn vẫn có thể cần tuỳ chỉnh một chức năng mà công cụ không cung cấp. Trong những trường hợp như vậy, việc có kỹ năng code/scripting là rất hữu ích.
+
+Ví dụ,
+
+1. Jenkins Pipeline dưới dạng mã yêu cầu hiểu biết về Groovy
+2. Tuỳ chỉnh module Ansible yêu cầu hiểu biết về python
+3. Viết các tools vận hành Kubernetes yêu cầu kinh nghiệm Golang.
+
+Ngoài ra, nếu bạn xem xét tới các công cụ như [AWS CDK](https://aws.amazon.com/vi/cdk/) hoặc IaaC như [Pulumi](https://www.pulumi.com/), bạn có thể sử dụng ngôn ngữ lập trình để xây dựng cơ sở hạ tầng và thực hiện phát triển cơ sở hạ tầng theo hướng thử nghiệm (test-driven) giống như khi phát triển ứng dụng.
+
+Golang đang thực sự trở nên phổ biến khi nhắc tới DevOps. Ngày nay, rất nhiều công cụ DevOps sử dụng Golang. Trên thực tế, các công cụ như Kubernetes và terraform được viết bằng go.
+
+JFrog đã khảo sát việc áp dụng Golang trong GopherCon và **18% người được hỏi** cho biết họ sử dụng Golang cho công việc liên quan đến DevOps.
+
+![Khảo sát về việc sử dụng Golang](/static/images/assets/become_devops_Areas-of-Go-Development-min-768x513.png.webp)
+
+**Tài nguyên**
+
+1. [30+ websites to learn coding online](https://devopscube.com/top-websites-to-learn-programming-online/)
+2. [The Complete Python Bootcamp From Zero to Hero in Python](https://www.udemy.com/course/complete-python-bootcamp/) [Udemy]
+3. [Learn How To Code: Google's Go (golang) Programming Language](https://www.udemy.com/course/learn-how-to-code/) [Udemy]
+4. [Linux Shell Scripting: A Project-Based Approach to Learning](https://www.udemy.com/course/linux-shell-scripting-projects/) [Udemy]
+5. [Python for DevOps](https://devopscube.com/python-for-devops/) [devopscube]
+6. [API 101 - REST, RESTful API](/blog/apis/api-101-rest-restful-api) [VNTechies]
+
+### Tìm hiểu Git, GitOps & Học cách viết tài liệu
+
+Điều cần thiết là kiểm soát phiên bản mọi thứ bạn làm (ngoại trừ passwords và secrets 😛), và Git là công cụ kiểm soát phiên bản tốt nhất. Có rất nhiều hướng dẫn về git, và bạn sẽ không mất quá nhiều thời gian để học các thao tác quan trọng của git.
+
+Bạn có thể bắt đầu với Github hoặc Bitbucket làm kho lưu trữ mã của mình.
+
+> Lưu ý: Chiến lược Git Branching là một phần quan trọng của bất kỳ quy trình phát hành ứng dụng nào.
+
+Khi bạn đã hiểu về Git, hãy tìm hiểu về GitOps. Đây là **một thực hành kỹ thuật đang trên đà phát triển** nhưng không được các công ty sử dụng phổ biến. Tuy nhiên, có thể nó sẽ trở thành một thực hành được sử dụng rộng rãi trong tương lai.
+
+Vậy GitOps là gì? Đây là những gì gitops.tech giải thích về GitOps [^9]
+
+GitOps là một cách triển khai Triển khai liên tục cho các ứng dụng cloud-native. Nó tập trung vào trải nghiệm và lấy kỹ sư phát triển làm trung tâm khi vận hành cơ sở hạ tầng, bằng cách sử dụng các công cụ mà các nhà phát triển đã quen thuộc, bao gồm các công cụ Git và Triển khai liên tục (CD)
+
+**ArgoCD** là công cụ GitOps được sử dụng rộng rãi. Bạn có thể bắt đầu thực hành với [Ngày 76 - Tổng quan về ArgoCD](/courses/90-ngay-devops/ngay-76-tong-quan-ve-argocd) hoặc [tài liệu chính thức](https://argo-cd.readthedocs.io/en/stable/getting_started/).
+
+Hình ảnh sau đây cho thấy toàn bộ lịch sử của GitOps được tạo bởi Weaveworks.
+
+![Lịch sử GitOps](/static/images/assets/become_devops_gitops-history-1024x525.png)
+
+Điều quan trọng tiếp theo là **viết tài liệu cho mọi việc bạn làm**. Mọi kho lưu trữ (repository) phải có tệp README, tệp này sẽ giải thích mã của bạn tốt hơn. Tài liệu tốt sẽ giúp không chỉ bạn mà còn giúp ích những người cố gắng sử dụng mã của bạn.
+
+**Tài nguyên**
+
+1. [How to Learn Git for DevOps](https://devopscube.com/git-for-devops/) [devopscube]
+2. [Pro Git](https://git-scm.com/book/en/v2) [Sách miễn phí]
+3. [Git Basics Every Developer and Administrator Should Know](https://devopscube.com/git-basics-every-developer-and-administrator-should-know/) [devopscube]
+4. [Ngày 35 - Bức tranh toàn cảnh: Git - Quản lý phiên bản](/courses/90-ngay-devops/ngay-35-buc-tranh-toan-canh-git-quan-ly-phien-ban) [VNTechies]
+
+### Hiểu về vòng đời phát triển ứng dụng từ đầu đến cuối
+
+Khi nói đến vòng đời phát triển ứng dụng, có ba khái niệm quan trọng bạn cần phải biết.
+
+- Tích hợp liên tục - Continuous Integration
+- Phân phối liên tục - Continuous Delivery
+- Triển khai liên tục - Continuous Deployment
+
+Hãy đọc bài viết [quản lý quy trình phát hành](https://devopscube.com/release-management-explained/) để hiểu cách quy trình phát triển của một ứng dụng điển hình.
+
+Tìm hiểu cách sử dụng các công cụ CI/CD nào sau đây.
+
+| **CI Tools**   | **CD Tools** |
+| -------------- | ------------ |
+| Jenkins        | ArgoCD       |
+| GitHub Actions | FluxCD       |
+| Drone CI       | Jenkins X    |
+| Travis CI      | GoCD         |
+
+Đây là một hình ảnh thể hiện toàn bộ quy trình CI/CD do bmc thực hiện
+
+![CI/CD trong Devops](/static/images/assets/become_devops_cicd-process-min-768x289.webp)
+
+<p align="center">
+  <small>
+    Nguồn:
+    [bmc](https://www.bmc.com/blogs/continuous-delivery-continuous-deployment-continuous-integration-whats-difference/)
+  </small>
+</p>
+
+Ngoài ra, đây là danh sách các chủ đề liên quan đến vòng đời phát triển và phát hành ứng dụng. Bạn có thể kết nối với những người trong cộng đồng và hiểu cách nó được thực hiện trong mỗi tổ chức của khác nhau.
+
+1. Quy trình lập kế hoạch
+2. Quy trình phê duyệt kiến trúc và ký duyệt của Enterprise architects
+3. Enterprise Security phê duyệt cơ sở hạ tầng và thiết kế ứng dụng/công cụ
+4. Data compliance
+5. Quản lý cấu hình / secrets
+6. QA / Kiểm thử hiệu năng & Phê duyệt
+7. Giám sát tài liệu và thiết lập KPIs
+8. Quy trình quản lý thay đổi (Change management process)
+9. Quy trình phát hành lên môi trường production
+10. Hoạt động xác nhận sau môi trường production
+11. Các kịch bản và chiến lược rollback
+
+**Tài nguyên**
+
+1. [Ngày 70 - Bức tranh toàn cảnh: CI/CD Pipelines](/courses/90-ngay-devops/ngay-70-buc-tranh-toan-canh-ci-cd) [VNTechies]
+2. [Sử dụng Matrix cho Github Actions](/blog/github/su-dung-matrix-voi-github-action) [VNTechies]
+
+**Chứng chỉ liên quan**
+
+- [GitHub Actions](https://learn.microsoft.com/en-us/credentials/certifications/github-actions/)
+- [Certified Argo Project Associate (CAPA)](https://training.linuxfoundation.org/certification/certified-argo-project-associate-capa/)
+
+### Tìm hiểu về MLOps & LLMOps
+
+Các công cụ AI giúp kỹ sư DevOps bớt thời gian cho những việc lặp lại. DevOps không vì thế mà biến mất, nhưng **những kỹ năng được coi trọng đang thay đổi**. Ngoài việc triển khai ứng dụng, bạn cần hiểu cách một hệ thống AI được xây dựng, triển khai và vận hành. Đó là phần việc của MLOps và LLMOps.
+
+Bạn sẽ có thêm lợi thế nếu làm được những việc sau.
+
+1. Triển khai các mô hình ML và workload sử dụng LLM.
+2. Quản lý phiên bản, fine-tuning, pipeline và quá trình rollout của mô hình.
+3. Giám sát hiệu năng, model drift và lỗi của mô hình.
+4. Bảo mật workload và dữ liệu AI.
+5. Mở rộng hệ thống inference trên Kubernetes một cách hiệu quả.
+6. Đưa AI agent vào làm việc với các hệ thống sẵn có.
+
+Bạn không cần phải trở thành data scientist hay kỹ sư AI/ML. Hãy tìm hiểu vòng đời của hệ thống ML và LLM **từ góc nhìn vận hành**, giống như cách bạn học vòng đời của một ứng dụng Java hay Python.
+
+**Tài nguyên**
+
+1. [DevOps to MLOps](https://devopscube.com/devops-to-mlops/) [devopscube]
+2. [Data/AI/ML: từ 6% lên 18,1% việc làm IT trong 10 quý](/blog/nhu-cau-data-ai-ml-2026) [VNTechies]
+3. [Khoá học GenAI Engineer Bootcamp](/courses/genai-engineer-bootcamp/gioi-thieu) [VNTechies]
+
+**Chứng chỉ liên quan**
+
+- [Kinh nghiệm thi chứng chỉ AWS Certified AI Practitioner](/blog/aws-certs/kinh-nghiem-thi-chung-chi-aws-certified-ai-practitioner)
+- [Kinh nghiệm thi chứng chỉ AWS Certified Machine Learning Engineer Associate](/blog/aws-certs/kinh-nghiem-thi-chung-chi-aws-certified-machine-learning-engineer-associate)
+
+### Sử dụng AI agent và MCP để tăng năng suất
+
+Hãy coi AI agent là một phần bình thường trong quy trình làm việc của bạn. Bạn có thể bắt đầu dùng agent cho những việc sau.
+
+1. Tạo bản nháp Terraform hoặc Kubernetes YAML.
+2. Tạo khung cho CI/CD pipeline.
+3. Tóm tắt log và các thông báo lỗi.
+4. Giải thích những cấu hình hoặc script mà bạn chưa quen.
+
+Tuy nhiên, **bạn vẫn phải review mọi thứ** và hiểu vì sao nó hoạt động, vì bạn là người phải sửa khi agent làm sai.
+
+Tiếp theo, hãy tìm hiểu [MCP (Model Context Protocol)](https://modelcontextprotocol.io/) để kết nối agent với dữ liệu thật. Ví dụ: khi được kết nối với log và events của Kubernetes hay kết quả của CI/CD pipeline, agent có thể trả lời dựa trên trạng thái hiện tại của hệ thống, giúp bạn và team tìm lỗi nhanh hơn.
+
+Bạn có thể bắt đầu với các workflow nhỏ.
+
+- Agent đọc log và tóm tắt vấn đề.
+- Agent kiểm tra một pipeline bị lỗi và giải thích nguyên nhân.
+- Agent review Helm chart và chỉ ra các lỗi thường gặp.
+
+> **Lưu ý**: Khi cho agent truy cập hệ thống thật, hãy bắt đầu với quyền chỉ đọc. Bài [Dựng SRE agent trực đêm trên DGX Spark](/blog/ai/sre-agent-tren-dgx-spark) là một ví dụ về cách giới hạn những gì agent được phép làm.
+
+## DevOps vs SRE
+
+SRE là một chủ đề đang rất được quan tâm khác trong cộng đồng DevOps.
+
+SRE là một tập hợp các phương pháp và triết lý được bắt đầu từ Google.
+
+Đây là những gì google nói về DevOps và SRE
+
+> DevOps và SRE không phải là hai phương pháp cạnh tranh để phát triển và vận hành phần mềm, mà là những một cặp thân thiết được thiết kế để phá vỡ các rào cản của tổ chức để cung cấp phần mềm tốt hơn và nhanh hơn. "Class SRE Implements DevOps"
+
+Dưới đây là các tài liệu chính thức của Google giúp bạn hiểu thêm về SRE.
+
+**Tài nguyên**
+
+1. [What is SRE?](https://sre.google/)
+2. [How SRE relates to DevOps](https://www.oreilly.com/library/view/how-sre-relates/9781492030645/ch01.html#idm140514956622544)
+3. [SRE vs. DevOps: competing standards or close friends?](https://cloud.google.com/blog/products/devops-sre)
+
+## Các loại "Team DevOps"
+
+Ngày nay, mọi tổ chức đều gọi những người làm việc với Cơ sở hạ tầng / CI-CD là "Kỹ sư DevOps". và đưa họ trở thành một phần của "team DevOps". Tuy nhiên, nhiệm vụ của họ khác nhau tùy thuộc vào team mà họ làm việc cùng.
+
+Có một quan niệm sai lầm về "Kỹ sư DevOps" cho rằng họ chịu trách nhiệm về mọi thứ. Điều đó không đúng. Nó có thể đúng với các team nhỏ.
+
+Trên thực tế, nếu bạn được tuyển dụng với tư cách là "Kỹ sư DevOps", bạn có thể thuộc bất kỳ team nào sau đây trong một tổ chức.
+
+1. **Team Nền tảng Trung tâm (Central Platform Team - Platform engineering)**: Chịu trách nhiệm cung cấp cơ sở hạ tầng theo yêu cầu. Team này chịu trách nhiệm cung cấp một nền tảng có thể mở rộng khi được yêu cầu, thường qua một cổng tự phục vụ (self-service portal) cho các team khác. Họ sẽ không chăm sóc các ứng dụng mà là các nền tảng cơ bản. Họ sẽ đảm bảo hệ thống trên môi trường sản xuất **luôn sẵn sàng 24x7** thông qua việc hỗ trợ và giám sát nền tảng liên tục. Ngoài ra, họ sẽ làm việc trên công cụ mới và tự động hóa để đáp ứng các nhu cầu trong tương lai. Người dùng cuối cùng của team này sẽ là team phát triển hoặc team vận hành ứng dụng. Vì vậy, đây là trách nhiệm được chia sẻ giữa các team với nhau.
+2. **Team DevOps**: Mặc dù "team DevOps" không có ý nghĩa gì, nhưng các tổ chức sử dụng nó để gắn thẻ team hoạt động với tên này. Team này thường làm việc chặt chẽ với các kỹ sư phát triển và phục vụ nhiều team phát triển. Họ chịu trách nhiệm về phân phối, triển khai ứng dụng end-to-end.
+3. **Team vận hành ứng dụng**: Team này là một phần của các team kỹ thuật làm việc trên một chương trình cụ thể trong một tổ chức và có kiến thức tốt về domain cụ thể đó. Ví dụ: team thanh toán - chịu trách nhiệm triển khai và quản lý các ứng dụng thanh toán. Việc quản lý nền tảng sẽ do team nền tảng trung tâm hoặc team DevOps đảm nhận.
+4. **Team SRE**: Team này giải quyết vấn đề tự động hóa, tính sẵn sàng, độ trễ, hiệu suất, hiệu quả, quản lý thay đổi, giám sát, ứng phó khẩn cấp và lập kế hoạch năng lực. Họ làm việc chặt chẽ với các nhà phát triển để giải quyết các vấn đề hoạt động. Team này bao gồm các kỹ sư làm việc trên cơ sở hạ tầng với nền tảng phát triển.
+5. **Team support**: Team hỗ trợ có nhiệm vụ khắc phục sự cố / xử lý các ticket hỗ trợ và phân loại mức độ ưu tiên của các vấn đề dựa trên mức độ nghiêm trọng. Nhóm này có thể có thêm được phân thành L1, L2 và L3, các level support khác nhau.
+
+Đối với các ứng viên có kinh nghiệm, việc hiểu bản chất của các công việc hàng ngày trước khi gia nhập một tổ chức là rất quan trọng.
+
+## Vai trò & Trách nhiệm của Kỹ sư DevOps
+
+Với những bạn đang tìm việc liên quan tới DevOps, tốt nhất là nên hiểu vai trò và trách nhiệm của kỹ sư DevOps trước khi bạn gia nhập một tổ chức vì mỗi công ty có sẽ những vai trò và trách nhiệm khác nhau.
+
+Bạn có thể hỏi những câu hỏi sau để có một bức tranh rõ ràng về những gì bạn sẽ làm với tư cách là một kỹ sư DevOps.
+
+1. Nội dung công việc hàng ngày của các dự án là gì?
+2. Có bất kỳ công việc nào liên quan tới tự động hóa không, hay là bảo trì dự án?
+3. Những công cụ DevOps nào hiện đang được sử dụng trong dự án?
+4. Có bất kỳ sự thay đổi nào trong các pipeline hiện tại không?
+5. Lộ trình tương lai của dự án là gì?
+6. Có lịch trực on-call không và tần suất của việc đó? Có được hỗ trợ khi on-call không? (nghỉ bù, tiền lương,...)
+7. Sẽ có lịch trực theo ca đêm luân phiên nào không?
+8. Thời gian làm việc cố định hay sẽ thay đổi nếu dự án thay đổi?
+9. Có văn hóa làm việc vào cuối tuần không?
+10. Hỏi về quy mô đội. Chắc chắn là bạn không muốn bị kiệt sức!
+
+Bạn có thể hỏi thêm những câu hỏi mà bạn nghĩ để phù hợp với mục tiêu học tập và nghề nghiệp của mình. Chỉ vì tên thương hiệu tốt, không có nghĩa là bạn sẽ có công việc chất lượng.
+
+Nhìn chung, đây là những gì bạn nên biết về **công việc hàng ngày của các kỹ sư Devops.**
+
+- Các kỹ sư Devops không tạo ra pipeline và làm các task liên quan tới tự động hóa mỗi ngày. Thay vào đó, hầu hết task tự động hóa là hoạt động một lần.
+- Các kỹ sư DevOps sẽ phải tham gia vào trực on-call theo yêu cầu để hỗ trợ dự án. Tuy nhiên, vẫn có những ngoại lệ trong một số dự án.
+- Bạn có thể là một phần của nhóm nền tảng, nhóm ứng dụng, nhóm hỗ trợ
+- Nếu bạn là một phần của nhóm kỹ thuật nền tảng, sự phát triển và đổi mới liên tục là một phần của việc xây dựng các công cụ nền tảng. Đó sẽ là một trải nghiệm tuyệt vời mà bạn có thể học được nhiều thứ.
+- Nếu bạn trở thành một phần của nhóm vận hành ứng dụng, bạn sẽ phải sử dụng các công cụ được phát triển bởi các nhóm nền tảng và có thể có các tùy chọn để mở rộng nó theo yêu cầu. Nhưng bạn có thể tham gia các cuộc họp hàng ngày để hiểu những gì đang diễn ra trong dự án.
+- Nếu bạn là thành viên của nhóm hỗ trợ, bạn sẽ nhận được một cuốn sách hướng dẫn (runbook/playbook) giải quyết các vấn đề, nhưng bạn sẽ có ít cơ hội tham gia vào các cuộc thảo luận về thiết kế hơn.
+
+Cố gắng tránh ca đêm và ca luân phiên. `Sức khỏe quan trọng hơn bất cứ thứ gì.`
+
+## Phỏng vấn kỹ sư DevOps
+
+Yêu cầu phỏng vấn khác nhau tùy vào tổ chức và dự án, nhưng có thể chia thành hai nhóm chính.
+
+- **Công ty sản phẩm** thường tìm những kỹ sư có nền tảng vững. Họ tập trung vào kiến thức CNTT cốt lõi hơn là số lượng công cụ bạn biết.
+- **Công ty dịch vụ** thường tuyển theo nhu cầu của dự án nên quan tâm tới công cụ và chứng chỉ. Ví dụ: để nhận một dự án DevOps trên AWS, họ sẽ tìm người có kinh nghiệm và chứng chỉ AWS.
+
+Hầu hết các cuộc phỏng vấn đều có vòng coding/scripting. Một số công ty còn giao bài tập về nhà, yêu cầu bạn thiết kế và tự động hóa hạ tầng cho một tình huống cụ thể.
+
+Gần đây có thêm hai điểm mới mà bạn nên chuẩn bị.
+
+1. **Dùng AI trong vận hành**: nhà tuyển dụng muốn biết bạn có thể dùng công cụ AI để rút ngắn thời gian khôi phục sự cố (MTTR) hay không.
+2. **Thiết kế hệ thống cho AI agent**: ví dụ "Làm thế nào để xây dựng một môi trường sandbox, nơi AI agent có thể chạy script Python để sửa lỗi trên production mà không truy cập được vào secrets?"
+
+Kiến thức nền tảng vì vậy càng quan trọng. Khi AI đề xuất một cấu hình mạng sai, chỉ người hiểu về mạng mới nhanh chóng nhận ra.
+
+Để biết thêm về thị trường tại Việt Nam, bạn có thể xem [Lương IT Việt Nam 2026](/blog/luong-it-viet-nam-2026) và [Lộ trình nghề nghiệp IT 2027](/blog/lo-trinh-nghe-nghiep-it-2027).
+
+## Kỹ sư DevOps - Các câu hỏi thường gặp
+
+#### Làm cách nào để bắt đầu với DevOps?
+
+Không có lộ trình cụ thể nào cho DevOps. Nếu bạn đã từng là một kỹ sư phát triển, QA, hoặc hỗ trợ vận hành, bạn cần tìm hiểu về tự động hóa cơ sở hạ tầng và CI/CD. Nếu bạn là một người mới bắt đầu, bạn cần tập trung vào lập trình, các khái niệm về hệ điều hành, Cloud và container để bắt đầu với DevOps. Quan trọng nhất, bạn cần chọn một vấn đề thực tế và giải quyết chúng trước khi đến các cuộc phỏng vấn. Đây là danh sách ví dụ về [các vấn đề thực tế của DevOps](https://devopscube.com/poc-learn-devops-cloud/).
+
+#### DevOps có cần code không?
+
+Nó phụ thuộc vào dự án bạn đang làm việc. Ví dụ: có những kỹ sư DevOps tập trung vào phát triển nền tảng. Trong trường hợp đó, viết mã là điều bắt buộc. Bạn cần biết code để phát triển các yêu cầu tùy chỉnh trong tự động hóa cơ sở hạ tầng và CI/CD. Ngoài ra, đối với hầu hết các cuộc phỏng vấn DevOps, bạn cần phải hoàn thành vòng coding/scripting.
+
+#### Chính xác thì kỹ sư DevOps làm những gì?
+
+Công việc của các kỹ sư Devops là cộng tác với các kỹ sư phát triển và các team khác nhau để làm cho quá trình CI/CD trở nên dễ dàng. Quan trọng nhất là dành nhiều thời gian hơn cho việc tự động hóa các tác vụ lặp đi lặp lại. Cùng với tự động hóa cơ sở hạ tầng, các kỹ sư DevOps cần xem xét xử lý sự cố và giám sát các nền tảng và ứng dụng sản xuất và phi sản xuất.
+
+#### Những kỹ năng nào cần thiết cho DevOps?
+
+Các kỹ năng chung cần thiết cho DevOps là lập trình, khái niệm hệ điều hành, hệ thống phân tán, mạng, giám sát, khắc phục sự cố, container, tự động hóa cơ sở hạ tầng, quản lý cấu hình, kiểm soát phiên bản và các công cụ CI/CD như Jenkins, GitlabCI, GitHub action, v.v.
+
+#### Chứng chỉ nào tốt nhất cho kỹ sư DevOps?
+
+Không có chứng chỉ nào phù hợp với tất cả mọi người. Lựa chọn phụ thuộc vào công nghệ bạn quan tâm: nếu muốn làm Cloud DevOps, các chứng chỉ cloud sẽ hợp lý hơn; nếu làm việc nhiều với container, các chứng chỉ Kubernetes sẽ hữu ích. Với AWS, bạn có thể xem [Lộ trình chứng chỉ AWS](/aws-certification-paths).
+
+#### AI có thay thế kỹ sư DevOps không?
+
+Không. Các công cụ AI giúp kỹ sư DevOps học và hoàn thành dự án nhanh hơn. Bạn nên tận dụng chúng để tăng năng suất, đồng thời giữ vững kiến thức nền tảng để đánh giá được kết quả mà AI đưa ra.
+
+## DevOps Blogs
+
+Nếu bạn muốn trở thành một **kỹ sư DevOps giỏi**, hãy chịu khó học hỏi và đọc thêm. Đọc ít nhất một blog công nghệ DevOps liên quan đến kỹ thuật. Đọc các chủ đề không phải là một phần công việc hàng ngày của bạn để **mở rộng tư duy và tầm nhìn của bạn**.
+
+Theo dõi tất cả các **blog kỹ thuật như Netflix, Twitter, Google, v.v.** Tìm hiểu cách họ đang sử dụng các bộ công cụ, chiến lược triển khai phù hợp và các dự án nguồn mở mới nhất của họ.
+
+Theo dõi những người có cùng career path với bạn trên LinkedIn, Reddit, Medium, Quora, v.v.
+
+**Tài nguyên**
+
+1. [Best DevOps Blogs & Resources](https://devopscube.com/list-of-devops-blogs-and-resources/)
+2. [How they DevOps](https://github.com/bregman-arie/howtheydevops)
+3. [How they SRE](https://github.com/upgundecha/howtheysre)
+
+## Tài liệu hoá kiến thức
+
+Sẽ là điều rất tốt nếu bạn chia sẻ với những người khác kinh nghiệm và sự học hỏi của bạn. Bạn có thể viết các hướng dẫn, kiến thức và kinh nghiệm trên blog của mình.
+
+Nó sẽ giúp ích cho người khác, và nó sẽ tạo nên thương hiệu cá nhân cho chính bạn. Chỉ mất chưa đến 30 phút để thiết lập một blog bằng WordPress hoặc Medium. Bạn cũng có thể viết tài liệu ngay trong một GitHub repository.
+
+Bất cứ khi nào bạn tìm hiểu thứ gì đó mới về DevOps, bạn có thể viết về nó. Nó sẽ là tài liệu tham khảo cho bạn cũng như những người khác. Bạn có thể chia sẻ nó trong nhóm LinkedIn, Dzone, v.v.
+
+## Kết luận
+
+Các công cụ và quy trình liên quan đến DevOps không giới hạn những gì được đề cập trong bài viết này. Tuy nhiên, đây là những công cụ và công nghệ mã nguồn mở thường được sử dụng mà bạn có thể bắt đầu để trở thành một kỹ sư DevOps.
+
+Hãy đảm bảo bạn nắm vững các kiến thức CNTT nền tảng, vì chúng sẽ giúp việc học sau này dễ dàng hơn nhiều. Ngoài ra, hãy chủ động làm các [dự án DevOps](https://devopscube.com/devops-projects/). Nếu công ty hiện tại chưa có cơ hội, bạn có thể tận dụng free credits của các nhà cung cấp cloud để làm POC theo tình huống thực tế.
+
+Bây giờ tôi muốn nghe những suy nghĩ của bạn:
+
+- Điều quan trọng của bạn rút ra từ bài viết này là gì?
+
+Hoặc có thể bạn có câu hỏi về những điều ở phía trên.
+
+Dù bằng cách nào, hãy để lại bình luận ở dưới.
+
+Xin cảm ơn!
 
 ## Tham khảo
 
-- [DORA: software delivery performance metrics](https://dora.dev/guides/dora-metrics/)
-- [Google SRE Book](https://sre.google/sre-book/part-I-introduction/)
-- [AWS Well-Architected Framework](https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html)
-- [DevOpsCube: How To Become A DevOps Engineer](https://devopscube.com/become-devops-engineer/), tác giả Bibin Wilson. Các bản 2022–2024 của bài này là bản dịch có bổ sung từ bài đó. Từ 12/2026, bài được viết lại theo góc nhìn và thứ tự riêng.
+- [DevOpsCube - Become A DevOps Engineer in 2026: A Practical Roadmap](https://devopscube.com/become-devops-engineer/)
+  > Bài viết là bản dịch tiếng Việt của bài viết trên của tác giả Bibin Wilson và đã được sửa đổi, bổ sung để phù hợp với độc giả Việt Nam. Các trải nghiệm cá nhân kể ở ngôi "tôi" là của tác giả gốc. Cập nhật lần cuối: tháng 12/2026.
+
+[^1]: [DevOps](https://vi.wikipedia.org/wiki/DevOps)
+[^2]: [2017 State of Linux Kernel Development của Linux Foundation](https://www.linuxfoundation.org/resources/publications/linux-kernel-report-2017)
+[^3]: [Big Three Hold Dominant Lead in Accelerating Cloud Market](https://www.statista.com/chart/18819/worldwide-market-share-of-leading-cloud-infrastructure-service-providers/)
+[^4]: [Red Hat Global Customer Tech Outlook 2019: Automation, cloud, & security lead funding priorities](https://www.redhat.com/en/blog/red-hat-global-customer-tech-outlook-2019-automation-cloud-security-lead-funding-priorities)
+[^5]: [10 trends in real world container use | Datadog](https://www.datadoghq.com/container-report/)
+[^6]: [What is DevSecOps?](https://www.redhat.com/en/topics/devops/what-is-devsecops)
+[^7]: [The Six Pillars of DevSecOps: Automation](https://cloudsecurityalliance.org/artifacts/devsecops-automation/)
+[^8]: [CHECK POINT 2022 SECURITY REPORT](https://go.checkpoint.com/security-report/page-introduction.php)
+[^9]: [GitOps](https://www.gitops.tech/)
+
+> 🎯 Muốn trở thành kỹ sư DevOps có lộ trình rõ ràng và mentor đồng hành? Xem [Khoá học DevOps](/courses/devops/gioi-thieu) và [90 Ngày DevOps](/courses/90-ngay-devops/gioi-thieu).
+
+## VNTechies Dev Blog
+
+Kho tài nguyên mã nguồn mở với sứ mệnh đào tạo kiến thức, định hướng nghề nghiệp cho cộng đồng Cloud ☁️ DevOps 🚀
+
+[![Facebook page](https://i.imgur.com/YxfhUTS.png)](https://www.facebook.com/vntechies)
+
+Tham gia group [VNTechies - Cloud ☁️ / DevOps 🚀](https://www.facebook.com/groups/acevntechies) nếu bạn muốn giao lưu với cộng đồng và cập nhật các thông tin mới nhất về Cloud và DevOps.
+
+- Website: https://vntechies.dev
+- Github repository: https://github.com/vntechies
+- Facebook page: https://facebook.com/vntechies
+
+[![Discord banner](https://images.viblo.asia/c8c4a473-c08d-45a3-be57-821781c1c256.png)](https://discord.com/invite/k2uDgd7NZ4)
+
+Anh chị em hãy follow/ủng hộ VNTechies để cập nhật những thông tin mới nhất về Cloud và DevOps nhé!
