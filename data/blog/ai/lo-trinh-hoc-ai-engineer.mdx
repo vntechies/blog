@@ -1,0 +1,146 @@
+---
+title: 'Lộ trình học AI Engineer cho developer và người mới bắt đầu'
+date: '2026-12-24'
+tags: ['ai', 'genai', 'career', 'aws', 'python']
+draft: false
+layout: PostSimple
+authors: ['mau']
+images: ['/static/images/ogps/lo-trinh-ai-engineer.png']
+summary: 'AI Engineer làm gì, khác ML Engineer thế nào, và học theo thứ tự nào: Python và API, gọi LLM, RAG, tool và agent, đánh giá, bảo mật, vận hành. Kèm nơi học và ba dự án portfolio.'
+---
+
+<TOCInline toc={props.toc} asDisclosure />
+
+## Trả lời nhanh
+
+**AI Engineer đưa mô hình AI có sẵn vào sản phẩm chạy thật.** Nếu bạn đã là developer, bạn không cần học lại từ toán. Thứ tự mình khuyên là: Python và API → gọi LLM có kiểm soát → RAG → tool và agent → đánh giá chất lượng → bảo mật và vận hành.
+
+| Chặng | Học                                 | Thời gian ước lượng | Dấu hiệu đã xong                                         |
+| ----- | ----------------------------------- | ------------------- | -------------------------------------------------------- |
+| 1     | Python, HTTP API, Git, SQL          | 2–8 tuần            | Viết được một API nhỏ có test                            |
+| 2     | Gọi LLM, prompt, output có cấu trúc | 2–3 tuần            | LLM trả JSON đúng định dạng, có xử lý khi sai            |
+| 3     | RAG: embedding, vector search       | 4 tuần              | Trợ lý trả lời từ tài liệu của bạn, có trích dẫn nguồn   |
+| 4     | Tool use, agent, MCP                | 3–4 tuần            | Agent làm được một việc nhiều bước và biết lúc nào dừng  |
+| 5     | Đánh giá                            | 2–3 tuần            | Có bộ câu hỏi kiểm thử và con số trước, sau mỗi thay đổi |
+| 6     | Bảo mật, vận hành, chi phí          | 3–4 tuần            | Biết mỗi câu trả lời tốn bao nhiêu và ai xem được gì     |
+
+_Thời gian là ước lượng của mình cho người học 6–8 giờ mỗi tuần; chặng 1 ngắn hay dài tùy bạn đã biết lập trình chưa._
+
+## AI Engineer khác gì ML Engineer và Data Scientist?
+
+| Vai trò        | Làm gì                                                 | Cần mạnh nhất                          |
+| -------------- | ------------------------------------------------------ | -------------------------------------- |
+| AI Engineer    | Xây ứng dụng quanh mô hình có sẵn (LLM, API)           | Kỹ thuật phần mềm, đánh giá chất lượng |
+| ML Engineer    | Huấn luyện, triển khai và giám sát mô hình             | ML, dữ liệu, hạ tầng                   |
+| Data Scientist | Phân tích, thử nghiệm, xây mô hình cho bài toán cụ thể | Thống kê, hiểu nghiệp vụ               |
+
+Tin tuyển dụng ở Việt Nam dùng ba tên này khá lẫn lộn. Hãy đọc mô tả: nếu thấy "RAG, LLM, agent, API" thì đó là AI Engineer; nếu thấy "training, feature store, model serving" thì gần ML Engineer.
+
+## Thị trường Việt Nam
+
+- **Khó tuyển:** AI Engineer là vị trí IT được chọn là khó tuyển nhất trong khảo sát TopCV cho năm 2026, với 12,2% ([Tuổi Trẻ](https://tuoitre.vn/xu-huong-tuyen-dung-2026-uu-tien-hieu-suat-thay-vi-mo-rong-o-at-20251231083721431.htm), thứ cấp). Khó tuyển không có nghĩa là dễ vào: cũng khảo sát này cho biết 85% doanh nghiệp IT đặt kinh nghiệm dự án thực tế lên hàng đầu.
+- **Lương gross theo Adecco, nhóm 1–5 năm:** 40–70 triệu đồng/tháng tại TP.HCM, 25–50 triệu tại Hà Nội ([Adecco 2026](https://www.adecco.com/-/jssmedia/project/adecco/adeccovn/pdf/adecco-vietnam-salary-guide-2026.pdf)).
+- **Pháp lý:** Luật Trí tuệ nhân tạo của Việt Nam có hiệu lực từ 01/03/2026 ([Bộ KH&CN](https://mst.gov.vn/ai-la-cong-cu-ho-tro-quyet-dinh-cuoi-cung-van-la-con-nguoi-19726030111172663.htm)). Người làm sản phẩm AI nên đọc qua.
+
+Số liệu và giới hạn của từng nguồn: [Kỹ năng IT 2026](/blog/ky-nang-it-2026-ai) và [Nhu cầu Data/AI/ML](/blog/nhu-cau-data-ai-ml-2026).
+
+## Chặng 1: Nền tảng phần mềm
+
+Một ứng dụng AI vẫn là một ứng dụng. Phần gọi mô hình thường chỉ là một phần nhỏ của code. Bạn cần viết được API, dùng Git, truy vấn SQL, đóng gói bằng [Docker](/courses/90-ngay-devops/ngay-43-docker-la-gi-cai-dat).
+
+Người mới hoàn toàn nên dành phần lớn thời gian ở đây. Developer có thể đi thẳng tới chặng 2.
+
+## Chặng 2: Gọi LLM có kiểm soát
+
+- Hiểu token, cửa sổ ngữ cảnh, nhiệt độ, và vì sao cùng một câu hỏi có thể ra hai câu trả lời.
+- Viết prompt có vai trò, dữ liệu, yêu cầu và ví dụ rõ ràng.
+- Bắt mô hình trả về JSON theo schema, và **luôn kiểm tra** trước khi dùng.
+- Xử lý lỗi: hết thời gian chờ, bị giới hạn tốc độ, câu trả lời không hợp lệ.
+
+**Bài tập:** đọc 50 email giả lập, phân loại và trích thông tin thành JSON. Đếm xem sai bao nhiêu, sai kiểu gì.
+
+## Chặng 3: RAG
+
+RAG (Retrieval-Augmented Generation) nghĩa là tìm đoạn tài liệu liên quan rồi đưa cho mô hình trả lời dựa trên đó. Đây là kiểu ứng dụng phổ biến trong doanh nghiệp, vì dữ liệu nội bộ không có trong mô hình.
+
+Các phần cần học: làm sạch tài liệu, chia đoạn (chunking), embedding, tìm kiếm vector kết hợp từ khóa, và trích dẫn nguồn. Khi RAG trả lời sai, hãy kiểm tra phần **tìm kiếm** trước khi sửa prompt: nếu đoạn đúng không được tìm ra, prompt nào cũng không cứu được.
+
+Trên AWS, [Amazon Bedrock Knowledge Bases](https://docs.aws.amazon.com/bedrock/latest/userguide/knowledge-base.html) làm sẵn phần lớn các bước này. Nên tự làm một lần bằng tay trước để hiểu nó đang làm gì. Bài [Bạn cần loại AI Chatbot nào?](/blog/ai/ban-can-loai-ai-chatbot-nao) so sánh các phương án triển khai và chi phí.
+
+## Chặng 4: Tool use, agent và MCP
+
+Agent là mô hình được phép gọi công cụ và tự quyết bước tiếp theo. [MCP](https://modelcontextprotocol.io/) là chuẩn mở để nối mô hình với công cụ và dữ liệu.
+
+Hai nguyên tắc nên giữ:
+
+1. **Việc nào viết được bằng logic cố định thì đừng giao cho agent.** Rẻ hơn, nhanh hơn và dễ kiểm thử hơn.
+2. **Giới hạn quyền ở tầng code, không ở prompt.** Mô hình đề xuất sai thì hệ thống vẫn phải chặn được.
+
+Bài [Dựng SRE agent trực đêm trên DGX Spark](/blog/ai/sre-agent-tren-dgx-spark) là một ví dụ thật: agent chỉ được xử lý ba loại sự cố, và mọi hành động đi qua lớp guardrail.
+
+## Chặng 5: Đánh giá, phần phân biệt demo và sản phẩm
+
+Demo chạy được với 5 câu hỏi. Sản phẩm phải chạy được với câu hỏi bạn chưa nghĩ ra.
+
+- Soạn 50–100 câu hỏi có đáp án mong đợi, gồm cả câu **không** có trong tài liệu.
+- Đo riêng hai phần: tìm đúng tài liệu chưa, trả lời đúng chưa.
+- Mỗi lần đổi prompt, mô hình hay cách chia đoạn, chạy lại toàn bộ và so điểm.
+- Dùng LLM để chấm được, nhưng phải có người kiểm tra một phần kết quả chấm.
+
+Nếu chỉ kịp làm tốt một phần trong portfolio, hãy chọn phần này.
+
+## Chặng 6: Bảo mật, vận hành, chi phí
+
+- **Bảo mật:** đọc [OWASP Top 10 cho ứng dụng LLM](https://owasp.org/projects/top-10-for-large-language-model-applications), bắt đầu từ prompt injection. Coi mọi nội dung lấy từ web, email, tài liệu là dữ liệu không đáng tin.
+- **Quyền truy cập:** người dùng không được đọc qua trợ lý AI thứ mà họ không được mở trực tiếp.
+- **Vận hành:** ghi lại câu hỏi, tài liệu tìm được, câu trả lời, độ trễ, số token. Phiên bản hóa cả prompt.
+- **Chi phí:** tính trên mỗi câu trả lời, rồi nhân với số người dùng dự kiến.
+
+## Có cần học machine learning không?
+
+Cần hiểu, chưa cần giỏi. Bạn nên biết overfitting, tập huấn luyện và kiểm thử, precision và recall, embedding là gì. Học sâu về deep learning khi bạn muốn sang ML Engineer hoặc phải tinh chỉnh mô hình.
+
+Muốn có khung kiến thức gọn, chương trình của [AWS AI Practitioner (AIF-C01)](/blog/aws-certs/kinh-nghiem-thi-chung-chi-aws-certified-ai-practitioner) khá vừa: kỳ thi 90 phút, lệ phí 100 USD. Muốn đi sâu hơn thì xem [Machine Learning Engineer Associate](/blog/aws-certs/kinh-nghiem-thi-chung-chi-aws-certified-machine-learning-engineer-associate).
+
+## Ba dự án cho portfolio
+
+1. **Trợ lý tài liệu có trích dẫn:** RAG trên một bộ tài liệu công khai, trả lời "không biết" khi không có thông tin. Kèm bảng điểm đánh giá.
+2. **Agent có giới hạn:** làm một việc nhiều bước, có người duyệt trước khi thực hiện hành động khó hoàn tác.
+3. **Tính năng AI trong sản phẩm có sẵn:** thêm vào một ứng dụng bạn từng viết, đo xem nó giúp được gì.
+
+Trong README, ghi cả những trường hợp hệ thống trả lời sai. Người phỏng vấn sẽ hỏi đúng chỗ đó.
+
+## Học AI Engineer ở đâu?
+
+Mình làm ở VNTechies, nên hãy đối chiếu với các nguồn khác.
+
+| Nơi học                                                                                       | Chi phí                 | Hợp với                                                          |
+| --------------------------------------------------------------------------------------------- | ----------------------- | ---------------------------------------------------------------- |
+| [LLM Zoomcamp](https://github.com/DataTalksClub/llm-zoomcamp)                                 | Miễn phí                | Developer đọc tốt tiếng Anh, muốn học RAG và agent qua bài tập   |
+| [DeepLearning.AI](https://www.deeplearning.ai/courses)                                        | Tùy khóa                | Người muốn học từng chủ đề ngắn hoặc nền tảng ML                 |
+| [Khóa học AWS AI Practitioner](/courses/aws/aif/gioi-thieu) của VNTechies                     | [Xem học phí](/pricing) | Người mới, người làm sản phẩm, cần hiểu AI trước khi xây         |
+| [Khóa học GenAI Engineer Bootcamp](/courses/genai-engineer-bootcamp/gioi-thieu) của VNTechies | [Xem học phí](/pricing) | Người đã biết Python cơ bản và dùng AWS Console: 12 buổi, 6 tuần |
+
+## Câu hỏi thường gặp
+
+### Người mới bắt đầu, chưa biết lập trình có học AI Engineer được không?
+
+Được, nhưng hãy học lập trình trước. Đi thẳng vào LLM mà chưa đọc được code thì bạn sẽ không biết vì sao ứng dụng sai.
+
+### Developer chuyển sang AI Engineer mất bao lâu?
+
+Cộng chặng 2 đến 6 ở trên là khoảng 4 tháng học bán thời gian. Đó là ước lượng để làm được sản phẩm nhỏ có đánh giá, không phải lời hứa có việc.
+
+### Nên dùng Python hay TypeScript?
+
+Python có nhiều thư viện và ví dụ hơn. Nếu nhóm bạn đang làm sản phẩm bằng TypeScript thì cứ dùng TypeScript; khái niệm không đổi.
+
+### Có cần GPU không?
+
+Không, khi bạn gọi mô hình qua API. GPU cần khi bạn tự chạy hoặc tinh chỉnh mô hình.
+
+### AI Engineer và DevOps có liên quan không?
+
+Có, ở chặng vận hành. Phần MLOps và LLMOps trong bài [trở thành kỹ sư DevOps](/blog/devops/tro-thanh-devops-engineer) nói kỹ hơn.
+
+> 🎯 Đã biết Python và muốn xây trợ lý AI chạy trên AWS cùng mentor? Xem [Khóa học GenAI Engineer Bootcamp](/courses/genai-engineer-bootcamp/gioi-thieu).

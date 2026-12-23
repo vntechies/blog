@@ -1,0 +1,137 @@
+---
+title: 'Lộ trình học Data Engineer: từ SQL, Python đến data pipeline thực tế'
+date: '2026-12-24'
+tags: ['data engineering', 'career', 'aws', 'cloud']
+draft: false
+layout: PostSimple
+authors: ['mau']
+images: ['/static/images/ogps/lo-trinh-data-engineer.png']
+summary: 'Học Data Engineer cần gì, theo thứ tự nào và học ở đâu: SQL và Python trước, rồi mô hình dữ liệu, pipeline, Spark, streaming và cloud. Kèm lương tham khảo và ba dự án portfolio.'
+---
+
+<TOCInline toc={props.toc} asDisclosure />
+
+## Trả lời nhanh
+
+**Data Engineer xây và vận hành đường ống đưa dữ liệu từ nơi sinh ra tới nơi dùng được.** Muốn theo nghề, học theo thứ tự: SQL và Python → mô hình dữ liệu và data warehouse → pipeline và điều phối → xử lý dữ liệu lớn → cloud. Spark và Kafka học sau, không học trước.
+
+| Chặng | Học                                  | Thời gian ước lượng | Dấu hiệu đã xong                                          |
+| ----- | ------------------------------------ | ------------------- | --------------------------------------------------------- |
+| 1     | SQL, Python, Linux, Git              | 6–8 tuần            | Viết được window function và script đọc API, ghi database |
+| 2     | Mô hình dữ liệu, data warehouse, dbt | 4–6 tuần            | Thiết kế được star schema cho một bài toán bán hàng       |
+| 3     | Pipeline và điều phối (Airflow)      | 4 tuần              | Pipeline chạy lại nhiều lần vẫn ra cùng kết quả           |
+| 4     | Spark, lakehouse, streaming          | 6–8 tuần            | Giải thích được vì sao một job Spark chậm                 |
+| 5     | Cloud, chất lượng dữ liệu, giám sát  | 4–6 tuần            | Biết dữ liệu sai trước khi người dùng báo cáo hỏi         |
+
+_Thời gian là ước lượng của mình cho người đã biết lập trình cơ bản, học 6–8 giờ mỗi tuần. Đây không phải số liệu khảo sát._
+
+## Data Engineer khác gì Data Analyst và Data Scientist?
+
+| Vai trò        | Câu hỏi chính                                                  | Công cụ thường dùng                |
+| -------------- | -------------------------------------------------------------- | ---------------------------------- |
+| Data Analyst   | Chuyện gì đã xảy ra, vì sao?                                   | SQL, Excel, Power BI, Tableau      |
+| Data Scientist | Điều gì có thể xảy ra, nên thử gì?                             | Python, thống kê, mô hình ML       |
+| Data Engineer  | Dữ liệu có đến đúng giờ, đúng, đủ và với chi phí hợp lý không? | SQL, Python, Airflow, Spark, cloud |
+
+Nếu bạn thích xây hệ thống hơn là làm báo cáo, Data Engineer hợp hơn. Nếu bạn thích trả lời câu hỏi kinh doanh, hãy cân nhắc Data Analyst trước.
+
+## Thị trường Việt Nam
+
+- **Nhu cầu:** nhóm Data/AI/ML chiếm 18,1% việc làm IT trên ITviec quý 3/2026, tăng từ 6,0% đầu 2024 ([ITviec](https://itviec.com/blog/diem-tin-thi-truong-tuyen-dung-it-quy-3-2026/)). Con số này gồm cả AI và ML, không riêng Data Engineer.
+- **Lương:** trung vị Data Engineer là 41,3 triệu đồng/tháng, so với 37,8 triệu của Back-end. Khảo sát 2025, 1.839 người tự khai, không nêu gross hay net ([ITviec](https://itviec.com/bao-cao/luong-it-va-thi-truong-tuyen-dung-it-vietnam)).
+- **Khoảng lương gross theo Adecco, nhóm 1–5 năm:** 35–70 triệu tại TP.HCM, 25–50 triệu tại Hà Nội ([Adecco 2026](https://www.adecco.com/-/jssmedia/project/adecco/adeccovn/pdf/adecco-vietnam-salary-guide-2026.pdf)).
+
+Trung vị ở trên tính cho mọi mức kinh nghiệm, nên người mới sẽ thấp hơn. Phân tích đầy đủ: [Data/AI/ML từ 6% lên 18,1% việc làm IT](/blog/nhu-cau-data-ai-ml-2026).
+
+## Chặng 1: SQL và Python
+
+**SQL là kỹ năng dùng nhiều nhất trong nghề.** Đừng dừng ở `SELECT` và `JOIN`. Bạn cần:
+
+- `GROUP BY`, CTE, window function (`ROW_NUMBER`, `LAG`, tổng lũy kế);
+- hiểu index và đọc được kế hoạch thực thi;
+- viết câu lệnh cập nhật chạy lại nhiều lần mà không sinh dòng trùng.
+
+**Python** thì tập trung vào phần thực dụng: đọc và ghi file, gọi API, xử lý lỗi, viết hàm có test. Bài [10 tips để code Python sạch hơn](/courses/python/10-tips-de-code-python-sach-hon) giúp code của bạn dễ đọc hơn.
+
+**Bài tập:** viết script lấy tỷ giá mỗi ngày, lưu vào PostgreSQL, chạy hai lần trong ngày vẫn chỉ có một dòng. Tham khảo cách làm bằng serverless ở bài [Crawl dữ liệu tỷ giá với Lambda và DynamoDB](/blog/crawl-du-lieu-ty-gia-hoi-doai).
+
+## Chặng 2: Mô hình dữ liệu và data warehouse
+
+Công cụ thay đổi liên tục, còn mô hình dữ liệu thì không. Học ba thứ:
+
+1. **Bảng fact và dimension,** star schema, và độ mịn (grain) của bảng.
+2. **Dữ liệu thay đổi theo thời gian:** khách hàng đổi địa chỉ thì báo cáo năm ngoái hiện địa chỉ nào?
+3. **ELT với dbt:** biến đổi dữ liệu bằng SQL, có test và tài liệu ([tài liệu dbt](https://docs.getdbt.com/docs/introduction)).
+
+**Câu hỏi tự kiểm tra:** "một dòng trong bảng này đại diện cho cái gì?" Nếu không trả lời được trong một câu, mô hình chưa xong.
+
+## Chặng 3: Pipeline và điều phối
+
+Một script chạy được trên máy bạn chưa phải là pipeline. Pipeline cần bốn tính chất:
+
+- **Chạy lại an toàn (idempotent):** chạy hai lần không sinh dữ liệu trùng.
+- **Chạy bù được:** hôm qua lỗi, hôm nay chạy lại riêng ngày hôm qua.
+- **Báo lỗi rõ:** hỏng ở bước nào, ai nhận cảnh báo.
+- **Có kiểm tra dữ liệu:** số dòng, giá trị rỗng, khóa trùng.
+
+[Apache Airflow](https://airflow.apache.org/docs/) là công cụ phổ biến để học phần này. Hiểu nguyên tắc rồi thì chuyển sang công cụ khác không khó.
+
+## Chặng 4: Dữ liệu lớn, lakehouse, streaming
+
+- **[Spark](https://spark.apache.org/docs/latest/):** hiểu partition, shuffle và vì sao dữ liệu lệch làm job chậm.
+- **Lakehouse:** định dạng bảng mở như Iceberg, Delta trên object storage. Site có [hướng dẫn xây lakehouse trên AWS](/blog/aws/aws-lakehouse-architecture-guide) từ S3, Iceberg, Glue tới Athena.
+- **Streaming:** Kafka và khái niệm xử lý trễ. Chỉ học khi đã vững batch.
+
+Nhiều công ty chưa cần Spark. Vài chục GB dữ liệu thì PostgreSQL, DuckDB hoặc BigQuery thường đủ. Biết khi nào **không** cần công cụ lớn cũng là một kỹ năng.
+
+## Chặng 5: Cloud và vận hành
+
+Với AWS, bộ dịch vụ thường gặp là S3, Glue, Athena, Redshift, Kinesis và Step Functions. Bắt đầu nhẹ bằng [lab tra sao kê chi tiêu với Athena](/courses/100-lab-thieu-nhi/lab-007-tra-sao-ke-athena): 30 phút, dưới 0,01 USD.
+
+Sau đó học thêm phân quyền dữ liệu và quản trị ([Data governance với DataZone](/blog/aws/data-governance-tren-aws-voi-datazone)). Nếu muốn có chứng chỉ, xem [hướng dẫn ôn thi AWS Data Engineer Associate (DEA-C01)](/blog/aws-certs/kinh-nghiem-thi-chung-chi-aws-certified-data-engineer-associate).
+
+## Ba dự án cho portfolio
+
+1. **Batch:** API công khai → object storage → warehouse → dashboard, chạy hằng ngày bằng Airflow, có dbt test.
+2. **Streaming:** sự kiện giả lập từ Kafka → xử lý → bảng tổng hợp theo phút. Viết rõ bạn xử lý sự kiện đến trễ thế nào.
+3. **Sửa một pipeline hỏng:** cố tình đưa dữ liệu lỗi vào, cho thấy hệ thống phát hiện và bạn chạy bù ra sao.
+
+Dự án số 3 ít người làm, và gần với công việc hằng ngày nhất.
+
+## Học Data Engineer ở đâu?
+
+Mình làm ở VNTechies, nên hãy so sánh bảng này với các nguồn khác nữa.
+
+| Nơi học                                                                                     | Chi phí                 | Hợp với                                                                                |
+| ------------------------------------------------------------------------------------------- | ----------------------- | -------------------------------------------------------------------------------------- |
+| [Data Engineering Zoomcamp](https://github.com/DataTalksClub/data-engineering-zoomcamp)     | Miễn phí                | Người đọc tốt tiếng Anh; học theo nhịp riêng hoặc theo lớp, đợt mới bắt đầu 18/01/2027 |
+| [AWS Skill Builder](https://skillbuilder.aws/)                                              | Có phần miễn phí        | Người đã chọn AWS                                                                      |
+| Khóa video trả phí                                                                          | Tùy khóa                | Người cần học từng công cụ riêng                                                       |
+| [Khóa học Data Engineer Bootcamp](/courses/data-engineer-bootcamp/gioi-thieu) của VNTechies | [Xem học phí](/pricing) | Người đã biết lập trình, cần lịch tối và mentor: 18 buổi trong 9 tuần                  |
+| [Khóa học AWS Data Engineer (DEA-C01)](/courses/aws/dea/gioi-thieu) của VNTechies           | [Xem học phí](/pricing) | Người đã có nền SQL hoặc cloud, muốn làm trên AWS và thi chứng chỉ                     |
+
+Trước khi trả tiền cho bất kỳ khóa nào, hãy hỏi: có dự án cuối khóa không, ai chấm bài, và dữ liệu dùng trong lớp có đủ "bẩn" để giống thực tế không.
+
+## Câu hỏi thường gặp
+
+### Học Data Engineer cần giỏi toán không?
+
+Không nhiều. Bạn cần logic tốt và thống kê cơ bản để kiểm tra dữ liệu. Toán nặng hơn nằm ở Data Scientist và ML Engineer.
+
+### Data Analyst chuyển sang Data Engineer thì bù gì?
+
+Bạn đã có SQL và hiểu nghiệp vụ. Phần cần bù là Python viết thành chương trình, Git, Docker, và cách vận hành một pipeline khi nó lỗi.
+
+### Back-end chuyển sang Data Engineer có dễ không?
+
+Đây là hướng có bằng chứng mạnh nhất trong bảy hướng chuyển vai trò mà VNTechies đánh giá ở bài [Lộ trình nghề nghiệp IT 2027](/blog/lo-trinh-nghe-nghiep-it-2027). Bạn cần bù mô hình dữ liệu và tư duy xử lý theo lô.
+
+### Người trái ngành học Data Engineer được không?
+
+Được, nhưng đường dài hơn vì phải học lập trình trước. Một cách thực tế là vào bằng Data Analyst, dùng SQL mỗi ngày, rồi chuyển dần sang làm pipeline.
+
+### Bao lâu thì đi làm được?
+
+Cộng các chặng ở trên là khoảng 6–8 tháng cho người đã biết lập trình. Con số thật phụ thuộc vào nền của bạn và số giờ mỗi tuần, nên đừng tin lời hứa "3 tháng có việc".
+
+> 🎯 Muốn học cùng mentor và có dự án cuối khóa? Xem [Khóa học Data Engineer Bootcamp](/courses/data-engineer-bootcamp/gioi-thieu).
