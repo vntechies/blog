@@ -1066,7 +1066,8 @@ export default function CourseSpecial({ frontMatter, mentorDetails, otherCourses
                   <div className="flex items-start gap-3">
                     <FaCheckCircle className="mt-1 h-4 w-4 text-purple-600" />
                     <span>
-                      <strong>Career Center:</strong> Giới thiệu việc làm từ Mentor và cộng đồng
+                      <strong>Career Center (đang xây dựng):</strong> Giới thiệu việc làm từ Mentor
+                      và cộng đồng
                     </span>
                   </div>
                   <div className="flex items-start gap-3">

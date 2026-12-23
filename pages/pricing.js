@@ -567,7 +567,7 @@ export default function Pricing() {
                 <div className="flex items-start gap-3">
                   <span className="mt-1.5 h-1.5 w-1.5 flex-shrink-0 rounded-full bg-green-500"></span>
                   <span className="text-gray-700 dark:text-gray-300">
-                    Cơ hội thực tập và việc làm qua Career Center của VNTechies
+                    Cơ hội thực tập và việc làm qua Career Center của VNTechies (đang xây dựng)
                   </span>
                 </div>
               </div>
