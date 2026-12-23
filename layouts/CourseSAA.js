@@ -31,7 +31,7 @@ import {
 import { pickTestimonials } from '@/data/testimonials'
 
 const courseInfo = {
-  title: 'Khoá học AWS Certified Solutions Architect – Associate (SAA-C03)',
+  title: 'Khóa học AWS Certified Solutions Architect – Associate (SAA-C03)',
   subtitle: 'Luyện thi & thực chiến AWS cùng chuyên gia',
   image: '/static/images/ogps/courses/aws-saa-ogp.png',
   startDate: 'Khai giảng hàng tháng',
@@ -68,7 +68,7 @@ const audience = {
       </Link>
       , chỉ cần cọc từ 40% khi đăng ký
     </>,
-    'Chưa dùng AWS bao giờ vẫn theo được: tài khoản AWS thực hành miễn phí suốt khoá, 12 buổi lab có mentor hướng dẫn',
+    'Chưa dùng AWS bao giờ vẫn theo được: tài khoản AWS thực hành miễn phí suốt khóa, 12 buổi lab có mentor hướng dẫn',
     'Có chứng chỉ quốc tế và project lab để đưa vào CV trước khi đi thực tập, ra trường',
   ],
   working: [
@@ -112,7 +112,7 @@ const faq = [
     q: 'Bao giờ khai giảng lớp tiếp theo?',
     a: (
       <>
-        Khoá học khai giảng hàng tháng. Bạn đăng ký trước, tư vấn viên sẽ xếp bạn vào lớp gần nhất
+        Khóa học khai giảng hàng tháng. Bạn đăng ký trước, tư vấn viên sẽ xếp bạn vào lớp gần nhất
         và gửi lịch học cụ thể. Muốn biết ngay lịch lớp tới, nhắn Zalo{' '}
         <a
           href={siteMetadata.zalo}
@@ -128,7 +128,7 @@ const faq = [
   },
   {
     q: 'Mình là sinh viên / chưa từng làm với AWS, có theo kịp không?',
-    a: 'Có. Khoá học bắt đầu từ các dịch vụ nền tảng (IAM, EC2, VPC, S3...) và có 12 buổi lab với tài khoản AWS thực hành miễn phí. AWS khuyến nghị khoảng 1 năm kinh nghiệm trước khi thi; các buổi lab và luyện đề trong khoá được thiết kế để bù phần thực hành đó.',
+    a: 'Có. Khóa học bắt đầu từ các dịch vụ nền tảng (IAM, EC2, VPC, S3...) và có 12 buổi lab với tài khoản AWS thực hành miễn phí. AWS khuyến nghị khoảng 1 năm kinh nghiệm trước khi thi; các buổi lab và luyện đề trong khóa được thiết kế để bù phần thực hành đó.',
   },
   {
     q: 'Đi làm cả ngày thì học thế nào? Lỡ buổi thì sao?',
@@ -162,7 +162,7 @@ const faq = [
   },
   {
     q: 'Học xong có được hỗ trợ tìm việc không?',
-    a: 'Cuối khoá có seminar hướng nghiệp (CV, phỏng vấn, định hướng vị trí Cloud/DevOps). Sau khoá bạn vẫn ở trong cộng đồng VNTechies và Career Center (đang xây dựng), nơi mentor và cộng đồng giới thiệu việc làm.',
+    a: 'Cuối khóa có seminar hướng nghiệp (CV, phỏng vấn, định hướng vị trí Cloud/DevOps). Sau khóa bạn vẫn ở trong cộng đồng VNTechies và Career Center (đang xây dựng), nơi mentor và cộng đồng giới thiệu việc làm.',
   },
 ]
 
@@ -197,7 +197,7 @@ export default function CourseSpecial({ frontMatter, mentorDetails, otherCourses
           <div className="mx-auto max-w-6xl px-4">
             <div className="mb-12 text-center">
               <h2 className="mb-4 text-3xl font-bold text-gray-900 dark:text-gray-100">
-                Thông tin khoá học
+                Thông tin khóa học
               </h2>
             </div>
             <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-4">
@@ -261,7 +261,7 @@ export default function CourseSpecial({ frontMatter, mentorDetails, otherCourses
                     </h4>
                     <p className="text-sm opacity-90">
                       Định hướng nghề nghiệp, tips viết CV, phỏng vấn cho các vị trí Cloud/DevOps
-                      thông qua seminar cuối khoá học.
+                      thông qua seminar cuối khóa học.
                     </p>
                   </div>
                   <div className="flex flex-wrap gap-4">
@@ -341,7 +341,7 @@ export default function CourseSpecial({ frontMatter, mentorDetails, otherCourses
           <div className="mx-auto max-w-6xl px-4">
             <div className="mb-16 text-center">
               <h2 className="mb-4 text-4xl font-bold text-gray-900 dark:text-gray-100">
-                Mục tiêu khoá học
+                Mục tiêu khóa học
               </h2>
               <p className="text-xl text-gray-600 dark:text-gray-300">
                 4 trụ cột chính giúp bạn thành công với AWS SAA-C03
@@ -395,7 +395,7 @@ export default function CourseSpecial({ frontMatter, mentorDetails, otherCourses
                   Định hướng nghề nghiệp Cloud/DevOps
                 </h3>
                 <p className="text-gray-700 dark:text-gray-300">
-                  Tư vấn lộ trình, hỗ trợ CV, phỏng vấn, kết nối cộng đồng và mentor sau khoá học.
+                  Tư vấn lộ trình, hỗ trợ CV, phỏng vấn, kết nối cộng đồng và mentor sau khóa học.
                 </p>
               </div>
             </div>
@@ -407,10 +407,10 @@ export default function CourseSpecial({ frontMatter, mentorDetails, otherCourses
           <div className="mx-auto max-w-6xl px-4">
             <div className="mb-16 text-center">
               <h2 className="mb-4 text-4xl font-bold text-gray-900 dark:text-gray-100">
-                Khoá học dành cho ai?
+                Khóa học dành cho ai?
               </h2>
               <p className="text-xl text-gray-600 dark:text-gray-300">
-                3 nhóm đối tượng phù hợp nhất với khoá học này
+                3 nhóm đối tượng phù hợp nhất với khóa học này
               </p>
             </div>
 
@@ -461,7 +461,7 @@ export default function CourseSpecial({ frontMatter, mentorDetails, otherCourses
         <section className="bg-white py-20 dark:bg-gray-900">
           <div className="mx-auto max-w-6xl px-4">
             <h2 className="mb-12 text-center text-4xl font-bold text-gray-900 dark:text-gray-100">
-              Nội dung khoá học
+              Nội dung khóa học
             </h2>
             <Collapsible label="Xem đủ 16 buổi học">
               <div className="overflow-x-auto">
@@ -780,7 +780,7 @@ export default function CourseSpecial({ frontMatter, mentorDetails, otherCourses
                           <div className="font-semibold text-orange-700 dark:text-orange-300">
                             Module: Ôn tập
                           </div>
-                          <div>Ôn tập khoá học</div>
+                          <div>Ôn tập khóa học</div>
                           <div>Thi thử với bộ đề SAA-C03</div>
                         </div>
                       </td>
@@ -995,7 +995,7 @@ export default function CourseSpecial({ frontMatter, mentorDetails, otherCourses
                 <p className="text-xl text-orange-600">
                   🎁 Giảm 50% chi phí đăng ký thi chứng chỉ AWS SAA-C03 (Tiết kiệm $75)
                   <br />
-                  🎁 Tài khoản AWS thực hành miễn phí toàn khoá học
+                  🎁 Tài khoản AWS thực hành miễn phí toàn khóa học
                 </p>
               </div>
             </div>

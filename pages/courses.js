@@ -57,7 +57,7 @@ export default function Courses({ courses }) {
   const courseListSchema = {
     '@context': 'https://schema.org',
     '@type': 'ItemList',
-    name: 'Khoá học tại VNTechies',
+    name: 'Khóa học tại VNTechies',
     url: `${siteMetadata.siteUrl}/courses`,
     itemListElement: courses.map((c, i) => ({
       '@type': 'ListItem',
@@ -71,9 +71,9 @@ export default function Courses({ courses }) {
     <>
       <PageSEO
         title={`Khóa học AWS, DevOps, Data Engineer, GenAI | ${siteMetadata.siteName}`}
-        description={`Học lộ trình Cloud, DevOps, Data và AI cùng mentor thực chiến. ${courseCount} khoá từ ${formatVnd(
+        description={`${courseCount} khóa học Cloud (AWS), DevOps, Data Engineer và GenAI online cùng mentor, học buổi tối, từ ${formatVnd(
           lowestPrice
-        )}.`}
+        )}. Thêm ${freeCourses.length} khóa miễn phí bằng tiếng Việt.`}
         structuredData={courseListSchema}
         image={coursesSocialImage}
       />
@@ -81,10 +81,10 @@ export default function Courses({ courses }) {
         <header className="pt-2">
           <span className="page-eyebrow">Học tập có hướng dẫn</span>
           <h1 className="page-heading text-slate-900 dark:text-slate-100">
-            Khóa học Cloud, DevOps &amp; Data Engineering
+            Khóa học Cloud (AWS), DevOps, Data Engineer và GenAI
           </h1>
           <p className="page-lead">
-            Chọn lộ trình phù hợp với mục tiêu của bạn. Các khoá premium chuyên sâu và các khóa miễn
+            Chọn lộ trình phù hợp với mục tiêu của bạn. Các khóa premium chuyên sâu và các khóa miễn
             phí để bắt đầu nhanh.
           </p>
           <ReportLine location="courses" className="mt-4" />
@@ -118,10 +118,10 @@ export default function Courses({ courses }) {
         {activeTab === 'premium' && (
           <section aria-labelledby="course-picker" className="surface-panel p-5 sm:p-6">
             <h2 id="course-picker" className="text-lg font-extrabold">
-              Mình nên học khoá nào?
+              Mình nên học khóa nào?
             </h2>
             <p className="mt-1 text-sm text-fg-muted">
-              Chọn tình huống gần nhất với bạn. Lịch khai giảng ghi trên từng khoá.
+              Chọn tình huống gần nhất với bạn. Lịch khai giảng ghi trên từng khóa.
             </p>
             <div className="mt-4 flex flex-wrap gap-2" role="group" aria-label="Bạn đang là">
               {audiences.map((a) => (

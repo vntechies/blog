@@ -33,7 +33,7 @@ const FreeCourses = () => {
     <section className="page-section">
       <div className="mb-10 text-center sm:mb-12">
         <span className="page-eyebrow">100% Miễn phí</span>
-        <h2 className="page-heading">Khoá học DevOps miễn phí</h2>
+        <h2 className="page-heading">Khóa học DevOps miễn phí</h2>
         <p className="page-lead mx-auto max-w-2xl">
           Hành trình học tập DevOps toàn diện từ cơ bản đến nâng cao, hoàn toàn miễn phí
         </p>
@@ -47,7 +47,7 @@ const FreeCourses = () => {
 
       <div className="mt-10 text-center sm:mt-12">
         <Link href="/courses#mien-phi" className="action-btn-secondary">
-          <span>Toàn bộ các khoá học miễn phí</span>
+          <span>Toàn bộ các khóa học miễn phí</span>
           <svg
             xmlns="http://www.w3.org/2000/svg"
             className="h-5 w-5"

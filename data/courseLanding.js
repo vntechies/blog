@@ -2,7 +2,7 @@
 export const courseLanding = {
   'aws/saa': {
     title: 'AWS Solutions Architect',
-    headline: 'Khoá học AWS Solutions Architect (SAA-C03): thiết kế kiến trúc và luyện thi',
+    headline: 'Khóa học AWS Solutions Architect (SAA-C03): thiết kế kiến trúc và luyện thi',
     summary: 'Đi từ dịch vụ cốt lõi đến lựa chọn kiến trúc, thực hành và luyện đề cùng mentor.',
     fit: 'Dành cho developer, kỹ sư IT và người muốn chuyển hướng sang Cloud.',
     outcomes: [
@@ -15,7 +15,7 @@ export const courseLanding = {
   },
   devops: {
     title: 'DevOps Engineer Bootcamp',
-    headline: 'Khoá học DevOps Engineer Bootcamp (VDE-C01): từ code đến vận hành hệ thống',
+    headline: 'Khóa học DevOps Engineer Bootcamp (VDE-C01): từ code đến vận hành hệ thống',
     summary:
       'Xây nền tảng Linux, container và CI/CD; thực hành tự động hóa hạ tầng và vận hành ứng dụng.',
     fit: 'Dành cho developer, IT engineer và người muốn xây nền tảng để chuyển sang DevOps.',
@@ -30,7 +30,7 @@ export const courseLanding = {
   'aws/clf': {
     title: 'AWS Cloud Practitioner',
     headline:
-      'Khoá học AWS Cloud Practitioner (CLF-C02): nền tảng Cloud và luyện thi cho người mới',
+      'Khóa học AWS Cloud Practitioner (CLF-C02): nền tảng Cloud và luyện thi cho người mới',
     summary:
       'Hiểu các khái niệm, dịch vụ và mô hình chi phí AWS trước khi đi sâu vào kỹ thuật hoặc chuẩn bị CLF-C02.',
     fit: 'Dành cho người mới với AWS, sinh viên và người làm việc cùng các đội Cloud.',
@@ -44,7 +44,7 @@ export const courseLanding = {
   },
   'aws/aif': {
     title: 'AWS AI Practitioner',
-    headline: 'Khoá học AWS AI Practitioner (AIF-C01): nền tảng AI và generative AI trên AWS',
+    headline: 'Khóa học AWS AI Practitioner (AIF-C01): nền tảng AI và generative AI trên AWS',
     summary:
       'Xây nền tảng AI, machine learning và generative AI trên AWS, kết hợp lộ trình chuẩn bị AIF-C01.',
     fit: 'Dành cho người muốn hiểu AI trên AWS từ nền tảng đến tình huống ứng dụng.',
@@ -58,7 +58,7 @@ export const courseLanding = {
   },
   'aws/dva': {
     title: 'AWS Developer Associate',
-    headline: 'Khoá học AWS Developer Associate (DVA-C03): xây dựng và triển khai ứng dụng',
+    headline: 'Khóa học AWS Developer Associate (DVA-C03): xây dựng và triển khai ứng dụng',
     summary:
       'Học cách xây dựng, triển khai và xử lý sự cố ứng dụng Cloud, đồng thời chuẩn bị cho DVA-C03.',
     fit: 'Dành cho developer có nền tảng lập trình muốn phát triển ứng dụng trên AWS.',
@@ -72,7 +72,7 @@ export const courseLanding = {
   },
   'aws/dea': {
     title: 'AWS Data Engineer Associate',
-    headline: 'Khoá học AWS Data Engineer Associate (DEA-C01): xây data pipeline trên AWS',
+    headline: 'Khóa học AWS Data Engineer Associate (DEA-C01): xây data pipeline trên AWS',
     summary:
       'Lộ trình 12 module với data lake, Glue, Athena, EMR, Redshift và xử lý luồng dữ liệu, hướng tới DEA-C01.',
     fit: 'Dành cho engineer và analyst có nền tảng SQL hoặc Cloud muốn đi sâu vào data engineering.',
@@ -86,7 +86,7 @@ export const courseLanding = {
   },
   'data-engineer-bootcamp': {
     title: 'Data Engineer Bootcamp',
-    headline: 'Khoá học Data Engineer Bootcamp (VDT-C01): từ nền tảng đến data pipeline thực tế',
+    headline: 'Khóa học Data Engineer Bootcamp (VDT-C01): từ nền tảng đến data pipeline thực tế',
     summary: 'Học qua lộ trình từ nền tảng engineering đến xử lý dữ liệu và xây pipeline thực tế.',
     fit: 'Dành cho người có nền tảng lập trình, developer và analyst muốn chuyển sang Data Engineering.',
     outcomes: [
@@ -100,7 +100,7 @@ export const courseLanding = {
   'genai-engineer-bootcamp': {
     title: 'GenAI Engineer Bootcamp',
     headline:
-      'Khoá học GenAI Engineer Bootcamp (VGE-C01): từ prompt đến ứng dụng AI chạy được trong doanh nghiệp.',
+      'Khóa học GenAI Engineer Bootcamp (VGE-C01): từ prompt đến ứng dụng AI chạy được trong doanh nghiệp.',
     summary:
       'Xây ứng dụng RAG trên Amazon Bedrock, đo chất lượng câu trả lời, kiểm soát dữ liệu nhạy cảm và chi phí vận hành.',
     fit: 'Dành cho developer, data engineer và cloud engineer đã biết Python, muốn đưa GenAI từ demo vào sử dụng thật.',

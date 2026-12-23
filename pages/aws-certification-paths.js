@@ -183,8 +183,8 @@ export default function AWSCertificationPaths() {
   return (
     <>
       <PageSEO
-        title="Lộ trình chứng chỉ AWS 2026 theo vai trò | VNTechies"
-        description={`Chọn chứng chỉ AWS theo vai trò: thứ tự nên thi, thời lượng, lệ phí, điểm đạt của ${openExams.length} kỳ thi. Cập nhật SAP-C03, DVA-C03, MLA-C02 và kỳ thi sắp ngừng.`}
+        title="Lộ trình học AWS và chứng chỉ AWS 2026 theo vai trò | VNTechies"
+        description={`Lộ trình học AWS theo vai trò: nên thi chứng chỉ nào trước, thời lượng, lệ phí, điểm đạt của ${openExams.length} kỳ thi. Cập nhật SAP-C03, DVA-C03, MLA-C02 và kỳ thi sắp ngừng.`}
         image="/static/images/aws.png"
         structuredData={breadcrumbList([
           { name: 'Trang chủ', item: siteMetadata.siteUrl },
@@ -200,13 +200,13 @@ export default function AWSCertificationPaths() {
               Lộ trình chứng chỉ AWS · cập nhật {formatDate(UPDATED_AT)}
             </span>
             <h1 className="page-display">
-              <span className="block">Chọn đúng chứng chỉ AWS</span>
-              <span className="page-highlight block">cho vai trò của bạn</span>
+              <span className="block">Lộ trình học AWS</span>{' '}
+              <span className="page-highlight block">và chứng chỉ theo vai trò</span>
             </h1>
             <p className="page-lead max-w-xl">
               {openExams.length} kỳ thi, {LEVEL_ORDER.length} cấp độ, {roles.length} lộ trình theo
               vai trò. Chọn vai trò để biết nên thi gì trước, tốn bao nhiêu thời gian và lệ phí, kèm
-              khoá học và kinh nghiệm thi bằng tiếng Việt.
+              khóa học và kinh nghiệm thi bằng tiếng Việt.
             </p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:gap-4">
               <a href="#lo-trinh" className="action-btn-primary action-btn-lg">
@@ -394,11 +394,11 @@ export default function AWSCertificationPaths() {
       <section id="khoa-hoc" className="page-section border-t border-line">
         <SectionHeader
           eyebrow="Học cùng VNTechies"
-          title="Khoá luyện thi và bootcamp có mentor"
+          title="Khóa luyện thi và bootcamp có mentor"
           lead="Học theo lớp, làm lab trên tài khoản AWS thực hành và hỏi trực tiếp mentor đang làm việc với AWS."
         >
           <Link href="/courses" className="action-btn-secondary shrink-0">
-            Xem tất cả khoá học →
+            Xem tất cả khóa học →
           </Link>
         </SectionHeader>
 
@@ -416,7 +416,7 @@ export default function AWSCertificationPaths() {
                 {exam.short}
               </p>
               <p className="mt-1 text-xs text-fg-subtle">
-                Khoá luyện thi {exam.code.split('-')[0]}
+                Khóa luyện thi {exam.code.split('-')[0]}
               </p>
               <div className="mt-auto flex items-center justify-between gap-3 pt-5">
                 <span className="text-xs text-fg-muted">{duration}</span>

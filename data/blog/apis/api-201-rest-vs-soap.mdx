@@ -18,7 +18,7 @@ Trong bài viết này mình sẽ so sánh trực tiếp `REST` và `SOAP` để
 
 _ps: bạn nào chưa rõ về SOAP có thể đọc thêm ở [đây](https://vi.wikipedia.org/wiki/SOAP)._
 
-# Ưu điểm
+## Ưu điểm
 
 ![](/static/images/assets/29472802_10213888263114999_1471996776805302272_o.jpg)
 
@@ -37,7 +37,7 @@ _ps: bạn nào chưa rõ về SOAP có thể đọc thêm ở [đây](https://v
    - Bảo mật và xác thực luôn được đảm bảo trong giao thức (nhờ stateful).
    - Có thể được miêu tả bằng `WSDL`.
 
-# Nhược điểm
+## Nhược điểm
 
 ![](/static/images/assets/29472578_10213888610963695_2986071309554810880_n.jpg)
 
@@ -121,7 +121,7 @@ Các bạn có thể đánh giá độ phức tạp qua ví dụ một API lấy
 </SOAP-ENV:Envelope>
 ```
 
-# Tại sao SOAP được sử dụng?
+## Tại sao SOAP được sử dụng?
 
 1. **WS-Security:** `SOAP` và `REST` đều hỗ trợ `SSL` (point-to-point sercurity) như với `SOAP` có hỗ trợ thêm một số tính năng enterprise security và được chuẩn hoá → hỗ trợ định danh, bảo mật qua các bên trung gian, bảo đảm an toàn, sự toàn vẹn và tính tin cậy của thông điệp.
 2. **WS-AtomicTransaction:** Các giao dịch [ACID](https://en.wikipedia.org/wiki/ACID) với WebService cần sử dụng `SOAP`. `REST` có hỗ trợ transactions nhưng nó không phù hợp với các giao dịch ACID. `REST` bị hạn chế rất lớn bởi chỉ sử dụng `HTTP`, khó sử dụng trong các hệ thống phân tán yêu cầu [2 phase-commit protocol](https://en.wikipedia.org/wiki/Two-phase_commit_protocol).Với các dịch vụ tài chính, ngân hàng hay đòi hỏi tính tin cậy và sự toàn vẹn dữ liệu, điều này là bắt buộc.

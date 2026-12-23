@@ -399,7 +399,7 @@ export default function AuthorLayout({
               Học trực tiếp với {name} và đội ngũ mentor VNTechies
             </h2>
             {courses.length > 0 && (
-              <ul className="mt-4 flex flex-wrap gap-2" aria-label="Khoá học có mentor tham gia">
+              <ul className="mt-4 flex flex-wrap gap-2" aria-label="Khóa học có mentor tham gia">
                 {courses.map((course) => (
                   <li key={course.href}>
                     <Link
@@ -419,7 +419,7 @@ export default function AuthorLayout({
               Nhận tư vấn lộ trình →
             </Link>
             <Link href="/courses" className="action-btn-on-brand">
-              Xem khoá học
+              Xem khóa học
             </Link>
           </div>
         </section>

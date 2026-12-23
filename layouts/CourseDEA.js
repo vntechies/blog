@@ -31,7 +31,7 @@ import {
 } from '@/components/course/SalesSections'
 
 const courseInfo = {
-  title: 'Khoá học AWS Certified Data Engineer – Associate (DEA-C01)',
+  title: 'Khóa học AWS Certified Data Engineer – Associate (DEA-C01)',
   subtitle:
     'Pipeline dữ liệu trên AWS: thu thập, lưu trữ, xử lý, phân tích, trực quan hóa — chuẩn bị thi DEA-C01',
   image: '/static/images/ogps/courses/aws-dea-ogp.png',
@@ -46,7 +46,7 @@ const courseInfo = {
 
 const stats = [
   { number: '12', label: 'Module trong chương trình' },
-  { number: '32h', label: 'Thời lượng khoá học' },
+  { number: '32h', label: 'Thời lượng khóa học' },
   { number: 'Lab+', label: 'Bài lab & demo thực hành' },
   { number: 'DEA', label: 'Định hướng DEA-C01' },
 ]
@@ -285,7 +285,7 @@ const faq = [
     q: 'Bao giờ khai giảng lớp tiếp theo?',
     a: (
       <>
-        Khoá học khai giảng hàng tháng. Bạn đăng ký trước, tư vấn viên sẽ xếp bạn vào lớp gần nhất
+        Khóa học khai giảng hàng tháng. Bạn đăng ký trước, tư vấn viên sẽ xếp bạn vào lớp gần nhất
         và gửi lịch học cụ thể. Muốn biết ngay lịch lớp tới, nhắn Zalo{' '}
         <a
           href={siteMetadata.zalo}
@@ -301,7 +301,7 @@ const faq = [
   },
   {
     q: 'Mình cần nền tảng gì?',
-    a: 'Khoá phù hợp với engineer hoặc analyst đã có nền tảng cloud hoặc SQL, muốn làm data pipeline trên AWS và thi chứng chỉ DEA-C01.',
+    a: 'Khóa phù hợp với engineer hoặc analyst đã có nền tảng cloud hoặc SQL, muốn làm data pipeline trên AWS và thi chứng chỉ DEA-C01.',
   },
   {
     q: 'Lệ phí thi DEA-C01 là bao nhiêu?',
@@ -312,7 +312,7 @@ const faq = [
     a: (
       <>
         Có. Gói Comfort 2 đợt (cọc 50%, phí hỗ trợ 3%) hoặc gói Flexible 3 đợt (cọc 40%, phí hỗ trợ
-        5%), áp dụng cho khoá từ 3.000.000₫. Chi tiết tại{' '}
+        5%), áp dụng cho khóa từ 3.000.000₫. Chi tiết tại{' '}
         <Link href="/pricing#tra-gop" className="underline underline-offset-2">
           chính sách trả góp
         </Link>

@@ -32,7 +32,7 @@ import {
 import { pickTestimonials } from '@/data/testimonials'
 
 const courseInfo = {
-  title: 'ĐỘC QUYỀN: Khoá học DevOps Engineer Bootcamp',
+  title: 'ĐỘC QUYỀN: Khóa học DevOps Engineer Bootcamp',
   subtitle: 'Từ Zero đến Hero với DevOps - Lộ trình đào tạo toàn diện',
   image: '/static/images/ogps/courses/devops-ogp.png',
   startDate: 'Khai giảng hàng tháng',
@@ -300,7 +300,7 @@ const audience = {
     'Học online buổi tối 19:00–21:00, 2 buổi/tuần: không ảnh hưởng giờ làm',
     'Hơn 50% thời lượng là lab với công cụ doanh nghiệp đang dùng: Docker, Kubernetes, Jenkins, Prometheus, Grafana',
     'Rủ đồng nghiệp đăng ký nhóm 2+ người để nhận giá Group',
-    'Hỗ trợ CV và phỏng vấn cuối khoá cho vị trí DevOps, từ mentor Senior/Lead/Manager tại công ty đa quốc gia',
+    'Hỗ trợ CV và phỏng vấn cuối khóa cho vị trí DevOps, từ mentor Senior/Lead/Manager tại công ty đa quốc gia',
   ],
 }
 
@@ -327,7 +327,7 @@ const faq = [
     q: 'Bao giờ khai giảng lớp tiếp theo?',
     a: (
       <>
-        Khoá học khai giảng hàng tháng. Bạn đăng ký trước, tư vấn viên sẽ xếp bạn vào lớp gần nhất
+        Khóa học khai giảng hàng tháng. Bạn đăng ký trước, tư vấn viên sẽ xếp bạn vào lớp gần nhất
         và gửi lịch học cụ thể. Muốn biết ngay lịch lớp tới, nhắn Zalo{' '}
         <a
           href={siteMetadata.zalo}
@@ -343,7 +343,7 @@ const faq = [
   },
   {
     q: 'Mình chưa biết gì về DevOps, cần chuẩn bị gì?',
-    a: 'Không cần kinh nghiệm DevOps. Khoá đi từ Linux, shell scripting và Git (Module 2) trước khi vào Docker, Kubernetes, AWS và CI/CD. Biết dùng dòng lệnh cơ bản sẽ giúp bạn theo nhanh hơn.',
+    a: 'Không cần kinh nghiệm DevOps. Khóa đi từ Linux, shell scripting và Git (Module 2) trước khi vào Docker, Kubernetes, AWS và CI/CD. Biết dùng dòng lệnh cơ bản sẽ giúp bạn theo nhanh hơn.',
   },
   {
     q: 'Đi làm cả ngày thì học thế nào?',
@@ -429,7 +429,7 @@ export default function CourseDevOps({ frontMatter, mentorDetails, otherCourses 
           <div className="mx-auto max-w-6xl px-4">
             <div className="mb-12 text-center">
               <h2 className="mb-4 text-3xl font-bold text-gray-900 dark:text-gray-100">
-                Thông tin khoá học
+                Thông tin khóa học
               </h2>
             </div>
             <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-4">

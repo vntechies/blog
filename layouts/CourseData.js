@@ -248,7 +248,7 @@ const audience = {
       </Link>
       , chỉ cần cọc từ 40% khi đăng ký
     </>,
-    'Có nền tảng lập trình là đủ: khoá bắt đầu từ Linux, Bash và Python cho Data Engineering',
+    'Có nền tảng lập trình là đủ: khóa bắt đầu từ Linux, Bash và Python cho Data Engineering',
     '20+ công nghệ thực tế qua 3 phase đào tạo',
   ],
   working: [
@@ -283,7 +283,7 @@ const faq = [
     q: 'Bao giờ khai giảng lớp tiếp theo?',
     a: (
       <>
-        Khoá học khai giảng hàng tháng. Bạn đăng ký trước, tư vấn viên sẽ xếp bạn vào lớp gần nhất
+        Khóa học khai giảng hàng tháng. Bạn đăng ký trước, tư vấn viên sẽ xếp bạn vào lớp gần nhất
         và gửi lịch học cụ thể. Muốn biết ngay lịch lớp tới, nhắn Zalo{' '}
         <a
           href={siteMetadata.zalo}
@@ -310,7 +310,7 @@ const faq = [
     a: (
       <>
         Có. Gói Comfort 2 đợt (cọc 50%, phí hỗ trợ 3%) hoặc gói Flexible 3 đợt (cọc 40%, phí hỗ trợ
-        5%), áp dụng cho khoá từ 3.000.000₫. Chi tiết tại{' '}
+        5%), áp dụng cho khóa từ 3.000.000₫. Chi tiết tại{' '}
         <Link href="/pricing#tra-gop" className="underline underline-offset-2">
           chính sách trả góp
         </Link>
@@ -410,7 +410,7 @@ export default function CourseData({ frontMatter, mentorDetails, otherCourses = 
           <div className="mx-auto max-w-6xl px-4">
             <div className="mb-12 text-center">
               <h2 className="mb-4 text-3xl font-bold text-gray-900 dark:text-gray-100">
-                Thông tin khoá học
+                Thông tin khóa học
               </h2>
             </div>
             <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-4">

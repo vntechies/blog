@@ -3,6 +3,9 @@ import Link from '@/components/Link'
 import { PageSEO } from '@/components/SEO'
 import siteMetadata from '@/data/siteMetadata'
 import { getAllFilesFrontMatter } from '@/lib/mdx'
+import { ORG_ID } from '@/lib/schema'
+import { premiumCatalog } from '@/data/courseCatalog'
+import { formatVnd } from '@/components/course/offer'
 
 const SOCIAL_FIELDS = [
   { key: 'linkedin', label: 'LinkedIn' },
@@ -46,6 +49,7 @@ const sortByName = (a, b) => (a.name || '').localeCompare(b.name || '', 'vi')
 export async function getStaticProps() {
   const authors = await getAllFilesFrontMatter('authors')
   const posts = await getAllFilesFrontMatter('blog')
+  const courses = await getAllFilesFrontMatter('courses')
 
   const postCountMap = posts.reduce((acc, post) => {
     const postAuthors = post.authors || ['default']
@@ -82,6 +86,10 @@ export async function getStaticProps() {
         mentorCount: mentors.length,
         authorCount: normalizedAuthors.length,
         totalStudents,
+        postCount: posts.length,
+        paidCourseCount: premiumCatalog.length,
+        freeCourseCount: courses.filter((c) => c.index === 0 && c.isFree).length,
+        lowestPrice: Math.min(...premiumCatalog.map((c) => c.fromPrice).filter(Boolean)),
       },
     },
   }
@@ -167,11 +175,38 @@ function ProfileCard({ person, isMentor = false }) {
 }
 
 export default function About({ mentors, contributors, stats }) {
+  const pageUrl = `${siteMetadata.siteUrl}/about`
+  const facts = [
+    ['Lĩnh vực', 'Cloud (AWS), DevOps, Data Engineering và GenAI'],
+    [
+      'Khóa học có mentor',
+      `${stats.paidCourseCount} khóa, học online buổi tối qua Google Meet, từ ${formatVnd(
+        stats.lowestPrice
+      )}`,
+    ],
+    [
+      'Tài liệu miễn phí',
+      `${stats.freeCourseCount} khóa tự học và ${stats.postCount} bài viết bằng tiếng Việt`,
+    ],
+    ['Đội ngũ', `${stats.mentorCount} mentor đang làm Cloud, DevOps và Data`],
+    ['Trụ sở', 'Hà Nội, Việt Nam'],
+    ['Liên hệ', `${siteMetadata.email} · Zalo 0905 068 885`],
+  ]
+
   return (
     <>
       <PageSEO
-        title={`Giới thiệu đội ngũ - ${siteMetadata.siteName}`}
-        description="Danh sách đầy đủ mentor và tác giả tại VNTechies. Kết nối cùng đội ngũ giàu kinh nghiệm Cloud, DevOps và Data."
+        title={`VNTechies là gì? Đội ngũ mentor Cloud, DevOps, Data | ${siteMetadata.siteName}`}
+        description={`VNTechies là cộng đồng công nghệ của người Việt, dạy Cloud (AWS), DevOps, Data và GenAI: ${stats.paidCourseCount} khóa có mentor, ${stats.freeCourseCount} khóa tự học miễn phí. Xem đội ngũ và cách liên hệ.`}
+        structuredData={{
+          '@context': 'https://schema.org',
+          '@type': 'AboutPage',
+          '@id': pageUrl,
+          url: pageUrl,
+          name: 'Giới thiệu VNTechies',
+          inLanguage: siteMetadata.language,
+          mainEntity: { '@id': ORG_ID },
+        }}
       />
 
       <section className="pb-8 pt-8 sm:pb-10 sm:pt-10">
@@ -194,8 +229,27 @@ export default function About({ mentors, contributors, stats }) {
               </h2>
               <p className="mt-3 text-sm leading-6 text-slate-600 dark:text-slate-300">
                 VNTechies là cộng đồng chia sẻ kiến thức công nghệ cho người Việt, tập trung vào
-                Cloud, DevOps, Data và AI. Chúng tôi xuất bản bài viết kỹ thuật và tổ chức các khoá
+                Cloud, DevOps, Data và AI. Chúng tôi xuất bản bài viết kỹ thuật và tổ chức các khóa
                 học do đội ngũ mentor giàu kinh nghiệm thực chiến trực tiếp đồng hành.
+              </p>
+              <dl className="mt-5 divide-y divide-line border-t border-line text-sm">
+                {facts.map(([label, value]) => (
+                  <div key={label} className="grid gap-1 py-3 sm:grid-cols-[11rem,1fr] sm:gap-4">
+                    <dt className="font-semibold text-fg">{label}</dt>
+                    <dd className="text-fg-muted">{value}</dd>
+                  </div>
+                ))}
+              </dl>
+              <p className="mt-4 text-sm leading-6 text-fg-muted">
+                Xem thêm{' '}
+                <Link href="/pricing" className="action-link">
+                  học phí từng khóa
+                </Link>{' '}
+                và{' '}
+                <Link href="/courses#mien-phi" className="action-link">
+                  các khóa miễn phí
+                </Link>
+                .
               </p>
             </div>
           </div>

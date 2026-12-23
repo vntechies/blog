@@ -74,7 +74,7 @@ export default function CourseGenAI({ frontMatter, mentorDetails, otherCourses =
           <div className="mx-auto max-w-6xl px-4">
             <div className="mb-12 text-center">
               <h2 className="mb-4 text-3xl font-bold text-gray-900 dark:text-gray-100">
-                Thông tin khoá học
+                Thông tin khóa học
               </h2>
             </div>
             <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-4">
@@ -554,7 +554,7 @@ export default function CourseGenAI({ frontMatter, mentorDetails, otherCourses =
             <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
               <div>
                 <span className="page-eyebrow">Học tiếp</span>
-                <h2 className="page-heading">Khoá học liên quan</h2>
+                <h2 className="page-heading">Khóa học liên quan</h2>
               </div>
               <Link href="/courses/register" className="action-btn-secondary action-btn-sm">
                 <FaGraduationCap className="mr-2" /> Đăng ký tư vấn
@@ -567,14 +567,14 @@ export default function CourseGenAI({ frontMatter, mentorDetails, otherCourses =
                   <li key={code} className="bg-surface p-5">
                     <p className="panel-label">{code}</p>
                     <p className="mt-2 font-bold">
-                      {related?.title?.replace(/^(ĐỘC QUYỀN|Khoá học):\s*/i, '') || code}
+                      {related?.title?.replace(/^(ĐỘC QUYỀN|Khóa học):\s*/i, '') || code}
                     </p>
                     {related && (
                       <Link
                         href={`/courses/${related.slug}`}
                         className="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-brand-strong hover:underline"
                       >
-                        Xem khoá học <FaArrowRight className="h-3 w-3" />
+                        Xem khóa học <FaArrowRight className="h-3 w-3" />
                       </Link>
                     )}
                   </li>

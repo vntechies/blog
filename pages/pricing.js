@@ -1,6 +1,9 @@
 import Link from '@/components/Link'
 import { PageSEO } from '@/components/SEO'
 import siteMetadata from '@/data/siteMetadata'
+import { premiumCatalog } from '@/data/courseCatalog'
+import { formatVnd } from '@/components/course/offer'
+import { getAllFilesFrontMatter } from '@/lib/mdx'
 
 const packages = [
   {
@@ -47,25 +50,100 @@ const packages = [
   },
 ]
 
-export default function Pricing() {
+// One row per paid course, from the same data as the catalog and the course pages
+export async function getStaticProps() {
+  const courses = await getAllFilesFrontMatter('courses')
+  const fees = premiumCatalog
+    .filter((entry) => entry.fromPrice != null)
+    .map((entry) => {
+      const course = courses.find((c) => c.slug === entry.slug)
+      return {
+        slug: entry.slug,
+        name: course.title.replace(/^Khóa học\s*/, ''),
+        duration: entry.duration,
+        standard: Number(String(course.price).replace(/[^0-9]/g, '')),
+        from: entry.fromPrice,
+      }
+    })
+  return { props: { fees } }
+}
+
+export default function Pricing({ fees }) {
   return (
     <>
       <PageSEO
-        title={`Chính sách giá - ${siteMetadata.siteName}`}
-        description="Chính sách giá, combo, trả góp và ưu đãi cho các khóa học AWS, DevOps, Data Engineering và GenAI tại VNTechies."
+        title={`Học phí khóa học AWS, DevOps, Data Engineer, GenAI | ${siteMetadata.siteName}`}
+        description={`Học phí ${
+          fees.length
+        } khóa học AWS, DevOps, Data Engineer và GenAI tại VNTechies, từ ${formatVnd(
+          Math.min(...fees.map((fee) => fee.from))
+        )}. Kèm chính sách combo, trả góp, giới thiệu bạn bè và hoàn tiền.`}
       />
 
       <div className="mx-auto max-w-5xl px-6 py-12">
         {/* Header */}
         <div className="mb-20 text-center">
           <h1 className="mb-6 text-3xl font-bold text-gray-900 dark:text-white md:text-4xl">
-            Chính sách giá VNTechies
+            Học phí và chính sách giá VNTechies
           </h1>
           <p className="text-lg text-gray-600 dark:text-gray-300">
             VNTechies cam kết cung cấp các khóa học chất lượng cao với mức giá hợp lý và các chính
             sách linh hoạt để hỗ trợ học viên trong việc tiếp cận kiến thức.
           </p>
         </div>
+
+        {/* Fee per course */}
+        <section id="hoc-phi" className="mb-20">
+          <h2 className="mb-6 text-center text-2xl font-bold text-gray-900 dark:text-white">
+            Học phí từng khóa
+          </h2>
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[36rem] text-left text-sm">
+              <thead>
+                <tr className="border-b border-line text-fg-muted">
+                  <th scope="col" className="py-3 pr-4 font-semibold">
+                    Khóa học
+                  </th>
+                  <th scope="col" className="py-3 pr-4 font-semibold">
+                    Thời lượng
+                  </th>
+                  <th scope="col" className="py-3 pr-4 text-right font-semibold">
+                    Học phí tiêu chuẩn
+                  </th>
+                  <th scope="col" className="py-3 text-right font-semibold">
+                    Mức thấp nhất
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {fees.map((fee) => (
+                  <tr key={fee.slug} className="border-b border-line">
+                    <th scope="row" className="py-3 pr-4 font-semibold">
+                      <Link
+                        href={`/courses/${fee.slug}`}
+                        className="text-fg hover:text-brand-strong"
+                      >
+                        {fee.name}
+                      </Link>
+                    </th>
+                    <td className="py-3 pr-4 text-fg-muted">{fee.duration}</td>
+                    <td className="py-3 pr-4 text-right tabular-nums text-fg-muted">
+                      {formatVnd(fee.standard)}
+                    </td>
+                    <td className="py-3 text-right font-semibold tabular-nums text-fg">
+                      {formatVnd(fee.from)}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p className="mt-4 text-sm text-fg-muted">
+            Học phí tiêu chuẩn áp dụng cho người đi làm đăng ký một khóa. Mức thấp nhất tùy đối
+            tượng và hình thức đăng ký, ví dụ sinh viên, đăng ký sớm hoặc theo nhóm. Xem điều kiện ở
+            trang từng khóa.
+          </p>
+        </section>
 
         {/* Combo Policy */}
         <section id="combo" className="mb-20">
@@ -485,7 +563,7 @@ export default function Pricing() {
                     3
                   </div>
                   <p className="text-gray-700 dark:text-gray-300">
-                    Nhận thưởng sau khi bạn bè hoàn thành thanh toán toàn bộ khoá học (áp dụng cả
+                    Nhận thưởng sau khi bạn bè hoàn thành thanh toán toàn bộ khóa học (áp dụng cả
                     với trả góp)
                   </p>
                 </div>
@@ -618,7 +696,7 @@ export default function Pricing() {
                 <ul className="space-y-3 text-red-800 dark:text-red-200">
                   <li className="flex items-start gap-3">
                     <span className="mt-1.5 h-1.5 w-1.5 flex-shrink-0 rounded-full bg-red-500"></span>
-                    <span>Đã khởi tạo khoá học (tài khoản lab)</span>
+                    <span>Đã khởi tạo khóa học (tài khoản lab)</span>
                   </li>
                   <li className="flex items-start gap-3">
                     <span className="mt-1.5 h-1.5 w-1.5 flex-shrink-0 rounded-full bg-red-500"></span>
