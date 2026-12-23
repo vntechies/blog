@@ -1,0 +1,152 @@
+---
+title: 'Hướng dẫn ôn thi AWS Cloud Practitioner (CLF-C02) cho người mới'
+date: '2026-12-24'
+tags: ['cloud', 'aws', 'certificate', 'practitioner']
+series: ['chung-chi-aws']
+draft: false
+layout: PostSimple
+authors: ['mau']
+images: ['/static/images/ogps/courses/aws-clf-ogp.png']
+summary: 'CLF-C02 hỏi gì, ai nên thi và ai nên bỏ qua, kế hoạch ôn 4 tuần, cùng cách đọc câu hỏi theo tư duy của một Solution Architect.'
+---
+
+<TOCInline toc={props.toc} asDisclosure />
+
+## Tóm tắt nhanh
+
+| Thuộc tính    | Giá trị                                           |
+| ------------- | ------------------------------------------------- |
+| Mã kỳ thi     | CLF-C02                                           |
+| Cấp độ        | Foundational                                      |
+| Số câu hỏi    | 65 câu (50 câu tính điểm, 15 câu không tính điểm) |
+| Thời gian thi | 90 phút                                           |
+| Chi phí       | 100 USD                                           |
+| Điểm đỗ       | 700/1000                                          |
+| Dạng câu hỏi  | Chọn một hoặc nhiều đáp án                        |
+| Hình thức     | Trung tâm Pearson VUE hoặc online có giám thị     |
+| Ngôn ngữ      | Có tiếng Anh, tiếng Nhật; chưa có tiếng Việt      |
+| Hiệu lực      | 3 năm                                             |
+
+_Kiểm tra ngày 2026-12-24, theo [trang chính thức của AWS](https://aws.amazon.com/certification/certified-cloud-practitioner/) và [exam guide](https://docs.aws.amazon.com/aws-certification/latest/cloud-practitioner-02/cloud-practitioner-02.html)._
+
+AWS Certified Cloud Practitioner (CLF) là chứng chỉ nhập môn của AWS. Nó kiểm tra xem bạn có **hiểu cloud đủ để trao đổi và ra quyết định** hay không. Exam guide ghi rõ: viết code, thiết kế kiến trúc, xử lý lỗi và triển khai đều nằm ngoài phạm vi.
+
+Bài này dựa trên đề cương chính thức và góc nhìn của người làm Solution Architect, không phải tường thuật một lần thi.
+
+## Ai nên thi, ai nên bỏ qua?
+
+| Bạn là                                              | Mình khuyên                                                   |
+| --------------------------------------------------- | ------------------------------------------------------------- |
+| Sales, presales, PM, BA, kế toán làm việc với cloud | **Nên thi.** Đúng đối tượng nhất                              |
+| Sinh viên, người trái ngành chưa biết gì về cloud   | **Nên thi**, để có mục tiêu ngắn và quen với kiểu thi của AWS |
+| Developer, sysadmin đã đi làm                       | **Cân nhắc bỏ qua**, thi thẳng Solutions Architect Associate  |
+| Người đã có một chứng chỉ Associate                 | **Bỏ qua**                                                    |
+
+Lý do mình khuyên người đã làm kỹ thuật đi thẳng lên SAA: phần lớn kiến thức CLF sẽ gặp lại ở đó, sâu hơn. Ngược lại, ai chưa quen thi bằng tiếng Anh thì CLF là lần chạy thử rẻ hơn. Đỗ một chứng chỉ AWS, bạn còn được giảm 50% cho kỳ thi tiếp theo.
+
+## Đề thi hỏi gì?
+
+| Domain                        | Tỷ trọng | Hiểu nhanh                                                       |
+| ----------------------------- | -------- | ---------------------------------------------------------------- |
+| Cloud Concepts                | 24%      | Vì sao dùng cloud, chi phí cố định và biến đổi, Well-Architected |
+| Security and Compliance       | 30%      | Ai chịu trách nhiệm phần nào, IAM, dịch vụ bảo mật               |
+| Cloud Technology and Services | 34%      | Dịch vụ nào dùng cho việc gì                                     |
+| Billing, Pricing, and Support | 12%      | Cách mua, cách theo dõi chi phí, gói hỗ trợ                      |
+
+Hai domain giữa chiếm 64% điểm. Nếu ít thời gian, hãy dồn vào đó trước. Nhưng đừng bỏ phần Billing: nó ngắn, ít khái niệm và dễ lấy điểm.
+
+## Đọc câu hỏi như một Solution Architect
+
+Một buổi tư vấn và một câu hỏi CLF giống nhau ở chỗ: khách nói một câu dài, trong đó chỉ có một hai chi tiết quyết định đáp án. Trước khi nhìn các lựa chọn, bạn xếp câu hỏi vào một trong bốn loại.
+
+**1. "Ai chịu trách nhiệm?"** Dùng mô hình trách nhiệm chung. Dịch vụ càng được quản lý nhiều, phần của AWS càng lớn. Dữ liệu và quyền truy cập thì luôn là của bạn.
+
+**2. "Dùng dịch vụ nào?"** Tìm động từ trong câu: lưu file, chạy container, gửi thông báo, chuyển database. Mỗi động từ dẫn tới một nhóm nhỏ dịch vụ.
+
+**3. "Cách nào rẻ nhất?"** Tìm đặc điểm của workload: chạy đều hay thất thường, ngắt giữa chừng có sao không, dùng mấy năm.
+
+**4. "Xem ở đâu, hỏi ai?"** Phân biệt công cụ ghi lại hành động, công cụ theo dõi chỉ số, công cụ báo chi phí và kênh hỗ trợ.
+
+### Bốn câu tự luyện
+
+Đây là câu mình tự soạn để minh hoạ cách nghĩ, không phải câu trong đề thật.
+
+**Câu 1.** Công ty chạy database trên Amazon RDS. Ai vá hệ điều hành của máy chủ database?
+
+→ **AWS.** RDS là dịch vụ quản lý. Nếu tự cài database trên EC2 thì việc vá là của bạn.
+
+**Câu 2.** Một job xử lý ảnh chạy ban đêm, bị ngắt giữa chừng thì chạy lại được. Cách mua EC2 nào tiết kiệm nhất?
+
+→ **Spot Instances.** Chi tiết quyết định là "ngắt được". Bỏ chi tiết đó đi, đáp án sẽ khác.
+
+**Câu 3.** Kế toán muốn được báo khi chi phí tháng dự kiến vượt 500 USD.
+
+→ **AWS Budgets.** Cost Explorer dùng để phân tích chi phí, còn Budgets đặt ngưỡng và gửi cảnh báo.
+
+**Câu 4.** Ai đó đã xoá một security group. Xem ở đâu để biết là ai?
+
+→ **AWS CloudTrail**, nơi ghi lại lời gọi API. CloudWatch theo dõi chỉ số và log ứng dụng, còn AWS Config cho biết cấu hình đã thay đổi thế nào.
+
+## Cẩn thận với tài liệu cũ
+
+Mã đề vẫn là CLF-C02 nhưng nội dung được chỉnh dần. [Lịch sử exam guide](https://docs.aws.amazon.com/aws-certification/latest/cloud-practitioner-02/clf-02-revisions.html) ghi phiên bản 1.3 ngày 29/10/2026. Hai chỗ tài liệu cũ dễ lệch:
+
+- **Gói hỗ trợ.** Exam guide hiện nêu Basic Support, AWS Business Support+, AWS Enterprise Support và AWS Unified Operations. Nếu tài liệu của bạn còn dạy bảng Basic, Developer, Business, Enterprise thì hãy học lại phần đó theo exam guide.
+- **Free Tier.** Tài khoản mới có gói Free với tối đa 200 USD credit trong 6 tháng, khác với mô tả "12 tháng miễn phí" trong nhiều khoá học ([AWS Free Tier](https://aws.amazon.com/free/)).
+
+Cách kiểm tra nhanh: mở exam guide, dò từng dòng "Skills in" và đánh dấu dòng nào bạn chưa giải thích được bằng lời của mình.
+
+## Kế hoạch ôn 4 tuần
+
+Ước lượng cho người mới, mỗi tuần 5–6 giờ. Đã làm IT thì có thể rút còn 1–2 tuần.
+
+| Tuần | Học                                                            | Làm                                                                                |
+| ---- | -------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| 1    | Lợi ích của cloud, Region, Availability Zone, Well-Architected | Tạo tài khoản, bật MFA cho root, đặt cảnh báo trong AWS Budgets                    |
+| 2    | IAM, mô hình trách nhiệm chung, mã hoá, dịch vụ bảo mật        | Tạo user và group với quyền tối thiểu; xem lại hành động của mình trong CloudTrail |
+| 3    | Compute, storage, database, network                            | Đưa một trang web tĩnh lên S3; chạy rồi tắt một EC2; vẽ VPC có hai AZ              |
+| 4    | Cách mua EC2, công cụ chi phí, gói hỗ trợ                      | Ước tính chi phí bằng Pricing Calculator; làm đề mẫu; ôn lại phần sai              |
+
+CLF không yêu cầu thực hành, nhưng tạo và xoá một tài nguyên thật giúp bạn nhớ lâu hơn đọc định nghĩa. Làm xong nhớ dọn.
+
+### Tài liệu
+
+- [Exam guide CLF-C02](https://docs.aws.amazon.com/aws-certification/latest/cloud-practitioner-02/cloud-practitioner-02.html): đọc đầu tiên, và đọc lại trước ngày thi.
+- [AWS Skill Builder cho Cloud Practitioner](https://skillbuilder.aws/category/exam-prep/cloud-practitioner): có bộ câu hỏi mẫu chính thức miễn phí; đề thi thử đầy đủ cần gói trả phí.
+- [Khoá học AWS Cloud Practitioner](/courses/aws/clf/gioi-thieu) của VNTechies: 8 buổi, 16 giờ online cùng mentor, nếu bạn muốn có người hỏi bài.
+
+Đừng dùng dump. Ngoài chuyện vi phạm quy định thi, CLF là nền cho mọi thứ học sau đó, nên học vẹt ở đây sẽ phải trả lại ở SAA.
+
+## Đăng ký và ngày thi
+
+1. Đăng nhập tài khoản AWS Certification, chọn kỳ thi rồi chọn thi online hoặc tại trung tâm Pearson VUE.
+2. **Trước khi đặt lịch**, xin thêm 30 phút nếu tiếng Anh không phải tiếng mẹ đẻ và bạn thi bằng tiếng Anh. Mục này tên là "ESL +30 MINUTES", chỉ cần xin một lần cho các kỳ thi sau ([hướng dẫn của AWS](https://aws.amazon.com/certification/policies/before-testing/)).
+3. Không bỏ trống câu nào: AWS không trừ điểm câu sai, còn câu bỏ trống tính là sai.
+4. Không cần đạt từng domain, chỉ cần tổng điểm từ 700.
+5. Kết quả có trong tài khoản trong vòng 5 ngày làm việc. Nếu trượt, chờ 14 ngày rồi thi lại và trả lại lệ phí ([chính sách sau thi](https://aws.amazon.com/certification/policies/after-testing/)).
+
+## Câu hỏi thường gặp
+
+### Nên thi Cloud Practitioner trước hay thi thẳng SAA?
+
+Đã làm kỹ thuật thì thi thẳng [Solutions Architect Associate](/blog/aws-certs/kinh-nghiem-thi-chung-chi-aws-certified-solutions-architect-associate). Chưa biết gì về cloud, hoặc không làm kỹ thuật, thì thi CLF trước. CLF không phải điều kiện để thi SAA.
+
+### Chưa biết gì về IT có thi được không?
+
+Được. AWS mô tả đối tượng của kỳ thi gồm cả người không có nền IT. Bạn sẽ cần thêm thời gian cho phần mạng và database.
+
+### Có chứng chỉ CLF thì xin được việc không?
+
+Chỉ riêng CLF thì khó tạo khác biệt cho vị trí kỹ thuật. Nó có ích khi bạn đã có chuyên môn khác, như bán hàng, quản lý dự án hay phân tích nghiệp vụ, và cần chứng minh mình hiểu cloud.
+
+### CLF khác gì AI Practitioner (AIF)?
+
+Cùng cấp Foundational. CLF nói về cloud nói chung, còn [AI Practitioner](/blog/aws-certs/kinh-nghiem-thi-chung-chi-aws-certified-ai-practitioner) nói về AI và các dịch vụ AI trên AWS.
+
+## Thi xong rồi học gì?
+
+- Theo hướng kỹ thuật: SAA, rồi xem [Lộ trình chứng chỉ AWS](/aws-certification-paths).
+- Theo hướng kinh doanh, sản phẩm: AI Practitioner.
+- Muốn làm DevOps: đọc [lộ trình trở thành kỹ sư DevOps](/blog/devops/tro-thanh-devops-engineer) trước khi chọn chứng chỉ tiếp theo.
+
+> 🎯 Muốn ôn CLF-C02 cùng mentor? Xem [Khoá học AWS Cloud Practitioner](/courses/aws/clf/gioi-thieu).
