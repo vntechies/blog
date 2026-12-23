@@ -6,3 +6,7 @@
 
 # Blog page 1 -> canonical /blog
 /blog/page/1 /blog 301
+
+# Two SAA exam posts merged into one evergreen URL
+/blog/aws-certs/kinh-nghiem-thi-chung-chi-aws-certified-solutions-architect-associate-saa-c03 /blog/aws-certs/kinh-nghiem-thi-chung-chi-aws-certified-solutions-architect-associate 301
+/blog/aws-certs/kinh-nghiem-thi-chung-chi-aws-certified-solutions-architect-associate-saa-c03/ /blog/aws-certs/kinh-nghiem-thi-chung-chi-aws-certified-solutions-architect-associate 301
