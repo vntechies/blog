@@ -55,11 +55,13 @@
     ],
     "fee": "Miễn phí",
     "headline": "Dựng data pipeline trên AWS",
-    "image": "/static/images/events/workshop-dea-2026-12-30.jpg",
-    "imageAlt": "Ảnh bìa workshop Dựng data pipeline trên AWS cùng Mai Văn An, ngày 30/12/2026",
+    "image": "/static/images/events/workshop-dea-2026-12-30-benefits-v2.jpg",
+    "imageAlt": "Workshop Dựng data pipeline trên AWS với Mai Văn An, ngày 30/12/2026: coupon 10% và bốc thăm một học bổng 50% trị giá lên tới 5.000.000 đồng cho người tham gia.",
     "benefits": [
       "Nhận coupon giảm 10% học phí khóa AWS DEA của VNTechies.",
       "Bốc thăm ngẫu nhiên trong số người tham gia: 01 suất học bổng 50% học phí khóa AWS DEA của VNTechies, trị giá lên tới 5.000.000 đồng."
-    ]
+    ],
+    "imageWidth": 1600,
+    "imageHeight": 900
   }
 ]

@@ -209,8 +209,8 @@ export default function Events() {
                     <Image
                       src={event.image}
                       alt={event.imageAlt || `Ảnh sự kiện ${event.headline || event.title}`}
-                      width={1920}
-                      height={1005}
+                      width={event.imageWidth || 1920}
+                      height={event.imageHeight || 1005}
                       className="h-auto w-full border border-line"
                       sizes="(min-width: 1024px) 700px, 100vw"
                       priority
