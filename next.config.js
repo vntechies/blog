@@ -6,6 +6,7 @@ const withBundleAnalyzer = require('@next/bundle-analyzer')({
 const ContentSecurityPolicy = `
   default-src 'self';
   script-src 'self' 'unsafe-eval' 'unsafe-inline' 
+    https://challenges.cloudflare.com
     https://*.google.com 
     https://*.googleapis.com 
     https://*.googletagmanager.com 
@@ -28,6 +29,7 @@ const ContentSecurityPolicy = `
   connect-src * https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://*.googlesyndication.com https://*.doubleclick.net;
   font-src 'self' https://fonts.gstatic.com https://fonts.googleapis.com;
   frame-src 'self' 
+    https://challenges.cloudflare.com
     https://*.google.com 
     https://*.doubleclick.net 
     https://googleads.g.doubleclick.net 
@@ -40,7 +42,7 @@ const ContentSecurityPolicy = `
   object-src 'none';
   base-uri 'self';
   form-action 'self' https://script.google.com;
-  child-src https://*.google.com https://*.googlesyndication.com;
+  child-src https://challenges.cloudflare.com https://*.google.com https://*.googlesyndication.com;
   worker-src 'self' blob: https://*.googlesyndication.com;
 `
 
