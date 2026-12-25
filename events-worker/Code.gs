@@ -1,3 +1,4 @@
+// @OnlyCurrentDoc
 // Bound to the dedicated Sheet. Set Script Property RECEIVER_SECRET before deployment.
 const HEADERS = ['Request ID', 'Event ID', 'Event', 'Received at (Asia/Ho_Chi_Minh)', 'Name', 'Email', 'Phone (text)', 'Source', 'UTM / source', 'Conversation link', 'Responsible staff', 'Follow-up status', 'Meet link sent', 'Meet link sent at', 'Notes'];
 function doPost(e) {
