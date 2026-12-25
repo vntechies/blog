@@ -96,29 +96,28 @@ export default function Events() {
         onReady={() => setReady(true)}
       />
       <div className="mx-auto max-w-6xl space-y-8 pb-12">
-        <header className="border-b border-line pb-8">
-          <span className="page-eyebrow">VNTechies / events</span>
-          <h1 className="page-heading">Sự kiện & workshop</h1>
-          <p className="page-lead">
-            Gặp gỡ cộng đồng, học hỏi từ người làm thực tế và cùng khám phá công nghệ.
-          </p>
-        </header>
+        <nav aria-label="Điều hướng" className="pt-2 text-xs text-fg-muted">
+          <Link href="/" className="hover:text-brand">
+            VNTechies
+          </Link>
+          <span aria-hidden="true"> / </span>
+          <span>Sự kiện</span>
+        </nav>
         {orderedEvents.length === 0 ? (
-          <p className="surface-panel p-6">Chưa có sự kiện để hiển thị. Hãy quay lại sau nhé.</p>
+          <div className="surface-panel p-6">
+            <h1 className="text-2xl font-bold">Sự kiện & workshop</h1>
+            <p className="mt-3 text-fg-muted">Chưa có sự kiện để hiển thị. Hãy quay lại sau nhé.</p>
+          </div>
         ) : (
-          <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_22rem]">
-            <div className="min-w-0 space-y-8">
-              <section aria-label="Danh sách sự kiện">
-                <div className="mb-3 flex items-center justify-between gap-3">
-                  <h2 className="text-sm font-bold uppercase tracking-wide text-brand">
+          event && (
+            <>
+              {orderedEvents.length > 1 && (
+                <section aria-label="Chọn sự kiện">
+                  <h2 className="mb-3 text-xs font-bold uppercase tracking-wide text-brand">
                     {'// Lịch sự kiện'}
                   </h2>
-                  <span className="text-xs text-fg-muted">Giờ Việt Nam (GMT+7)</span>
-                </div>
-                <div className="grid gap-3 sm:grid-cols-2">
-                  {orderedEvents.map((item) => {
-                    const isOpen = item.open && now !== null && now < Date.parse(item.startsAt)
-                    return (
+                  <div className="flex gap-3 overflow-x-auto pb-2">
+                    {orderedEvents.map((item) => (
                       <button
                         key={item.id}
                         type="button"
@@ -128,29 +127,84 @@ export default function Events() {
                           setMessage('')
                         }}
                         aria-pressed={selected === item.id}
-                        className={`min-w-0 border p-4 text-left transition-colors disabled:opacity-60 ${
+                        className={`min-w-[14rem] border px-4 py-3 text-left text-sm disabled:opacity-60 ${
                           selected === item.id
                             ? 'border-brand bg-brand/5'
                             : 'border-line bg-surface hover:border-brand'
                         }`}
                       >
-                        <span className="flex flex-wrap items-center justify-between gap-2 text-xs font-bold">
-                          <span className="text-brand">{item.type || 'Sự kiện'}</span>
-                          <span className="text-fg-muted">
-                            {now === null ? ' ' : isOpen ? 'Đang mở đăng ký' : 'Đã đóng đăng ký'}
-                          </span>
-                        </span>
-                        <strong className="mt-3 block text-base">
-                          {item.headline || item.title}
-                        </strong>
-                        <span className="mt-2 block text-sm text-fg-muted">{item.displayTime}</span>
+                        <strong className="block">{item.headline || item.title}</strong>
+                        <span className="mt-1 block text-xs text-fg-muted">{item.displayTime}</span>
                       </button>
-                    )
-                  })}
-                </div>
-              </section>
-              {event && (
-                <article className="space-y-8">
+                    ))}
+                  </div>
+                </section>
+              )}
+              <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_23rem] lg:gap-8">
+                <div className="min-w-0 space-y-6">
+                  <header className="space-y-5">
+                    <div className="flex flex-wrap items-center gap-2 text-xs font-bold uppercase tracking-wide">
+                      <span className="bg-brand px-3 py-1.5 text-brand-on">
+                        {event.type || 'Sự kiện'}
+                      </span>
+                      {now !== null && (
+                        <span className="border border-line px-3 py-1.5 text-fg-muted">
+                          {open ? 'Đang mở đăng ký' : 'Đã đóng đăng ký'}
+                        </span>
+                      )}
+                    </div>
+                    <div>
+                      <p className="text-sm font-semibold text-brand">VNTechies / sự kiện</p>
+                      <h1 className="mt-2 text-3xl font-bold leading-tight sm:text-4xl">
+                        {event.headline || event.title}
+                      </h1>
+                      <p className="mt-4 max-w-2xl text-base text-fg-prose sm:text-lg">
+                        {event.description}
+                      </p>
+                    </div>
+                    <div className="flex flex-wrap gap-x-6 gap-y-2 border-y border-line py-4 text-sm">
+                      <span>
+                        <strong className="text-brand">Thời gian:</strong> {event.displayTime}{' '}
+                        (GMT+7)
+                      </span>
+                      {event.speaker && (
+                        <span>
+                          <strong className="text-brand">Diễn giả:</strong> {event.speaker}
+                          {event.speakerRole && ` · ${event.speakerRole}`}
+                        </span>
+                      )}
+                    </div>
+                    <a
+                      href="#dang-ky"
+                      className="inline-flex items-center justify-center bg-brand px-6 py-3 text-sm font-bold text-brand-on hover:bg-brand-hover"
+                    >
+                      {now === null
+                        ? 'Thông tin đăng ký →'
+                        : open
+                        ? event.fee === 'Miễn phí'
+                          ? 'Đăng ký miễn phí →'
+                          : 'Đăng ký tham gia →'
+                        : 'Xem thông tin đăng ký →'}
+                    </a>
+                  </header>
+                  {event.benefits?.length > 0 && (
+                    <section className="border border-brand bg-brand/5 p-5 sm:p-6">
+                      <p className="text-xs font-bold uppercase tracking-wide text-brand">
+                        {'// Dành cho người tham gia'}
+                      </p>
+                      <h2 className="mt-2 text-xl font-bold">Quyền lợi dành cho người tham gia</h2>
+                      <ul className="mt-4 space-y-3">
+                        {event.benefits.map((benefit) => (
+                          <li key={benefit} className="flex gap-3 text-sm text-fg-prose">
+                            <span aria-hidden="true" className="font-bold text-brand">
+                              →
+                            </span>
+                            <span>{benefit}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </section>
+                  )}
                   {event.image && (
                     <Image
                       src={event.image}
@@ -159,66 +213,83 @@ export default function Events() {
                       height={1005}
                       className="h-auto w-full border border-line"
                       sizes="(min-width: 1024px) 700px, 100vw"
+                      priority
                     />
                   )}
-                  <header className="surface-panel border-l-4 border-l-brand p-5 sm:p-8">
-                    <p className="text-xs font-bold uppercase tracking-wide text-brand">
-                      {event.type || 'Sự kiện'}
+                </div>
+                <aside
+                  id="dang-ky"
+                  className="surface-panel scroll-mt-24 border-t-4 border-t-brand p-5 sm:p-7 lg:sticky lg:top-24"
+                  aria-labelledby="registration-title"
+                >
+                  <p className="text-xs font-bold uppercase text-brand">{'// Giữ liên lạc'}</p>
+                  <h2 id="registration-title" className="mt-2 text-xl font-bold">
+                    Đăng ký tham gia
+                  </h2>
+                  <p className="mt-3 text-sm text-fg-muted">
+                    Để lại thông tin để VNTechies liên hệ và gửi hướng dẫn tham gia.
+                  </p>
+                  {now !== null && !open && (
+                    <p className="mt-4 text-sm" role="status">
+                      Sự kiện này đã đóng đăng ký.
                     </p>
-                    <h2 className="mt-3 text-2xl font-bold leading-tight sm:text-3xl">
-                      {event.headline || event.title}
-                    </h2>
-                    <p className="mt-4 max-w-2xl text-fg-prose">{event.description}</p>
-                    <dl className="mt-6 grid gap-4 border-t border-line pt-5 sm:grid-cols-2">
-                      <div>
-                        <dt className="text-xs uppercase text-fg-muted">Thời gian</dt>
-                        <dd className="mt-1 text-sm font-semibold">{event.displayTime} (GMT+7)</dd>
-                      </div>
-                      {event.format && (
-                        <div>
-                          <dt className="text-xs uppercase text-fg-muted">Tham gia</dt>
-                          <dd className="mt-1 text-sm font-semibold">{event.format}</dd>
-                        </div>
-                      )}
-                      {event.speaker && (
-                        <div>
-                          <dt className="text-xs uppercase text-fg-muted">Diễn giả</dt>
-                          <dd className="mt-1 text-sm font-semibold">
-                            {event.speaker}
-                            {event.speakerRole && (
-                              <span className="block font-normal text-fg-muted">
-                                {event.speakerRole}
-                              </span>
-                            )}
-                          </dd>
-                        </div>
-                      )}
-                      {event.authors?.length > 0 && (
-                        <div className="sm:col-span-2">
-                          <dt className="text-xs uppercase text-fg-muted">Tác giả</dt>
-                          <dd className="mt-1 text-sm font-semibold">
-                            {event.authors.join(' · ')}
-                          </dd>
-                        </div>
-                      )}
-                      {event.fee && (
-                        <div>
-                          <dt className="text-xs uppercase text-fg-muted">Chi phí</dt>
-                          <dd className="mt-1 text-sm font-semibold">{event.fee}</dd>
-                        </div>
-                      )}
-                    </dl>
-                    <a
-                      href="#dang-ky"
-                      className="mt-6 inline-flex bg-brand px-5 py-3 text-sm font-bold text-brand-on"
+                  )}
+                  {!siteKey && (
+                    <p className="mt-4 text-sm" role="status">
+                      Đăng ký đang được chuẩn bị. Vui lòng quay lại sau.
+                    </p>
+                  )}
+                  <form onSubmit={submit} className="mt-5 space-y-4">
+                    {[
+                      ['name', 'Họ và tên', 'text'],
+                      ['email', 'Email', 'email'],
+                      ['phone', 'Số điện thoại', 'tel'],
+                    ].map(([key, label, type]) => (
+                      <label className="block text-sm font-bold" key={key}>
+                        {label}
+                        <input
+                          required
+                          maxLength={key === 'email' ? 254 : key === 'phone' ? 40 : 120}
+                          type={type}
+                          value={values[key]}
+                          onChange={(e) => setValues({ ...values, [key]: e.target.value })}
+                          className="mt-2 block w-full border border-line-control bg-surface px-3 py-2 text-fg"
+                        />
+                      </label>
+                    ))}
+                    <div ref={widget} />
+                    <p className="text-xs text-fg-muted">
+                      Thông tin được dùng để liên hệ về sự kiện và chăm sóc học viên; bất kỳ ai có
+                      liên kết tới bảng đăng ký đều có thể xem. Xem{' '}
+                      <Link className="text-brand underline" href="/docs/privacy">
+                        chính sách bảo mật
+                      </Link>
+                      .
+                    </p>
+                    <button
+                      type="submit"
+                      disabled={!open || !siteKey || !token || busy}
+                      className="w-full bg-brand px-4 py-3 font-bold text-brand-on disabled:cursor-not-allowed disabled:opacity-50 hover:bg-brand-hover"
                     >
-                      {open ? 'Đăng ký tham gia →' : 'Xem thông tin đăng ký →'}
-                    </a>
-                  </header>
+                      {busy ? 'Đang gửi…' : 'Đăng ký tham gia'}
+                    </button>
+                    {message && (
+                      <p role="status" aria-live="polite" className="text-sm">
+                        {message}
+                      </p>
+                    )}
+                  </form>
+                </aside>
+              </div>
+              {(event.topics?.length > 0 || event.agenda?.length > 0) && (
+                <div className="grid gap-10 border-t border-line pt-8 lg:grid-cols-2">
                   {event.topics?.length > 0 && (
                     <section>
-                      <h3 className="text-xl font-bold">Bạn sẽ tìm hiểu gì?</h3>
-                      <ul className="mt-4 grid gap-3 sm:grid-cols-2">
+                      <p className="text-xs font-bold uppercase text-brand">
+                        {'// Nội dung workshop'}
+                      </p>
+                      <h2 className="mt-2 text-2xl font-bold">Bạn sẽ tìm hiểu gì?</h2>
+                      <ul className="mt-5 space-y-3">
                         {event.topics.map((topic) => (
                           <li key={topic} className="border border-line bg-surface p-4 text-sm">
                             <span className="mr-2 font-bold text-brand">→</span>
@@ -230,12 +301,9 @@ export default function Events() {
                   )}
                   {event.agenda?.length > 0 && (
                     <section>
-                      <div className="flex flex-wrap items-baseline justify-between gap-2">
-                        <h3 className="text-xl font-bold">Chương trình dự kiến</h3>
-                        <span className="text-xs text-fg-muted">
-                          Giờ Việt Nam · Có thể điều chỉnh
-                        </span>
-                      </div>
+                      <p className="text-xs font-bold uppercase text-brand">{'// Lịch trình'}</p>
+                      <h2 className="mt-2 text-2xl font-bold">Chương trình dự kiến</h2>
+                      <p className="mt-2 text-xs text-fg-muted">Giờ Việt Nam · Có thể điều chỉnh</p>
                       <ol className="mt-4 border-t border-line">
                         {event.agenda.map((entry) => (
                           <li
@@ -254,76 +322,10 @@ export default function Events() {
                       </ol>
                     </section>
                   )}
-                </article>
+                </div>
               )}
-            </div>
-            <aside
-              id="dang-ky"
-              className="surface-panel scroll-mt-24 p-5 sm:p-7 lg:sticky lg:top-24"
-              aria-labelledby="registration-title"
-            >
-              <p className="text-xs font-bold uppercase text-brand">{'// Đăng ký'}</p>
-              <h2 id="registration-title" className="mt-2 text-xl font-bold">
-                Đăng ký tham gia
-              </h2>
-              {event && (
-                <p className="mt-2 text-sm text-fg-muted">{event.headline || event.title}</p>
-              )}
-              <p className="mt-3 text-sm text-fg-muted">
-                Để lại thông tin để VNTechies liên hệ và gửi hướng dẫn tham gia.
-              </p>
-              {now !== null && !open && (
-                <p className="mt-4 text-sm" role="status">
-                  Sự kiện này đã đóng đăng ký.
-                </p>
-              )}
-              {!siteKey && (
-                <p className="mt-4 text-sm" role="status">
-                  Đăng ký đang được chuẩn bị. Vui lòng quay lại sau.
-                </p>
-              )}
-              <form onSubmit={submit} className="mt-5 space-y-4">
-                {[
-                  ['name', 'Họ và tên', 'text'],
-                  ['email', 'Email', 'email'],
-                  ['phone', 'Số điện thoại', 'tel'],
-                ].map(([key, label, type]) => (
-                  <label className="block text-sm font-bold" key={key}>
-                    {label}
-                    <input
-                      required
-                      maxLength={key === 'email' ? 254 : key === 'phone' ? 40 : 120}
-                      type={type}
-                      value={values[key]}
-                      onChange={(e) => setValues({ ...values, [key]: e.target.value })}
-                      className="mt-2 block w-full border border-line-control bg-surface px-3 py-2 text-fg"
-                    />
-                  </label>
-                ))}
-                <div ref={widget} />
-                <p className="text-xs text-fg-muted">
-                  Thông tin được dùng để liên hệ về sự kiện và chăm sóc học viên; bất kỳ ai có liên
-                  kết tới bảng đăng ký đều có thể xem. Xem{' '}
-                  <Link className="text-brand underline" href="/docs/privacy">
-                    chính sách bảo mật
-                  </Link>
-                  .
-                </p>
-                <button
-                  type="submit"
-                  disabled={!open || !siteKey || !token || busy}
-                  className="w-full bg-brand px-4 py-3 font-bold text-brand-on disabled:cursor-not-allowed disabled:opacity-50"
-                >
-                  {busy ? 'Đang gửi…' : 'Đăng ký'}
-                </button>
-                {message && (
-                  <p role="status" aria-live="polite" className="text-sm">
-                    {message}
-                  </p>
-                )}
-              </form>
-            </aside>
-          </div>
+            </>
+          )
         )}
       </div>
     </>

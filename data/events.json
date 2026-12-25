@@ -3,7 +3,7 @@
     "id": "dea-workshop-2026-12-30",
     "title": "Workshop Data Engineer",
     "type": "Workshop miễn phí",
-    "description": "Tìm hiểu nghề Data Engineer, khám phá data pipeline trên AWS và lộ trình ôn thi chứng chỉ DEA cùng VNTechies.",
+    "description": "Tìm hiểu cách các dịch vụ AWS kết hợp trong một data pipeline, khám phá lộ trình chứng chỉ AWS Data Engineer – Associate và đặt câu hỏi trực tiếp cùng diễn giả.",
     "displayTime": "20:00–21:30, thứ Tư 30/12/2026",
     "startsAt": "2026-12-30T20:00:00+07:00",
     "open": true,
@@ -54,9 +54,12 @@
       }
     ],
     "fee": "Miễn phí",
-    "headline": "AWS Certified Data Engineer – Associate",
+    "headline": "Dựng data pipeline trên AWS",
     "image": "/static/images/events/workshop-dea-2026-12-30.jpg",
     "imageAlt": "Ảnh bìa workshop Dựng data pipeline trên AWS cùng Mai Văn An, ngày 30/12/2026",
-    "authors": ["Mai Văn An", "Vũ Hùng", "Quang Mầu"]
+    "benefits": [
+      "Nhận coupon giảm 10% học phí khóa AWS DEA của VNTechies.",
+      "Bốc thăm ngẫu nhiên trong số người tham gia: 01 suất học bổng 50% học phí khóa AWS DEA của VNTechies, trị giá lên tới 5.000.000 đồng."
+    ]
   }
 ]
