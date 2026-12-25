@@ -90,6 +90,7 @@ export default function Events() {
       <PageSEO
         title="Sự kiện & workshop | VNTechies"
         description="Khám phá workshop và sự kiện học tập cùng VNTechies."
+        image={event?.image}
       />
       <Script
         src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"
