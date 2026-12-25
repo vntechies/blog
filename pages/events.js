@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import Script from 'next/script'
 import Link from 'next/link'
+import Image from 'next/image'
 import { PageSEO } from '@/components/SEO'
 import events from '@/data/events.json'
 
@@ -150,6 +151,16 @@ export default function Events() {
               </section>
               {event && (
                 <article className="space-y-8">
+                  {event.image && (
+                    <Image
+                      src={event.image}
+                      alt={event.imageAlt || `Ảnh sự kiện ${event.headline || event.title}`}
+                      width={1920}
+                      height={1005}
+                      className="h-auto w-full border border-line"
+                      sizes="(min-width: 1024px) 700px, 100vw"
+                    />
+                  )}
                   <header className="surface-panel border-l-4 border-l-brand p-5 sm:p-8">
                     <p className="text-xs font-bold uppercase tracking-wide text-brand">
                       {event.type || 'Sự kiện'}
@@ -179,6 +190,14 @@ export default function Events() {
                                 {event.speakerRole}
                               </span>
                             )}
+                          </dd>
+                        </div>
+                      )}
+                      {event.authors?.length > 0 && (
+                        <div className="sm:col-span-2">
+                          <dt className="text-xs uppercase text-fg-muted">Tác giả</dt>
+                          <dd className="mt-1 text-sm font-semibold">
+                            {event.authors.join(' · ')}
                           </dd>
                         </div>
                       )}

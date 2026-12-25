@@ -54,6 +54,9 @@
       }
     ],
     "fee": "Miễn phí",
-    "headline": "AWS Certified Data Engineer – Associate"
+    "headline": "AWS Certified Data Engineer – Associate",
+    "image": "/static/images/events/workshop-dea-2026-12-30.jpg",
+    "imageAlt": "Ảnh bìa workshop Dựng data pipeline trên AWS cùng Mai Văn An, ngày 30/12/2026",
+    "authors": ["Mai Văn An", "Vũ Hùng", "Quang Mầu"]
   }
 ]
