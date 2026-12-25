@@ -110,6 +110,21 @@ export default function Events() {
                 <span className="mt-2 block text-sm">{item.description}</span>
               </button>
             ))}
+            {event?.benefits?.length > 0 && (
+              <div className="border-t border-line pt-5">
+                <h2 className="text-base font-bold">Quyền lợi dành cho người tham gia workshop</h2>
+                <ul className="mt-4 space-y-3">
+                  {event.benefits.map((benefit) => (
+                    <li key={benefit} className="flex gap-3 text-sm text-fg-prose">
+                      <span aria-hidden="true" className="font-bold text-brand">
+                        →
+                      </span>
+                      <span>{benefit}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
           </section>
           <section className="surface-panel p-5 sm:p-7">
             <h2 className="text-xl font-bold">Đăng ký tham gia</h2>

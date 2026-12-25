@@ -5,6 +5,10 @@
     "description": "Workshop miễn phí cùng anh Mai Văn An.",
     "displayTime": "20:00–21:30, 30/12/2026 (giờ Việt Nam)",
     "startsAt": "2026-12-30T20:00:00+07:00",
-    "open": true
+    "open": true,
+    "benefits": [
+      "Nhận coupon giảm 10% học phí khóa AWS DEA của VNTechies.",
+      "Bốc thăm ngẫu nhiên trong số người tham gia: 01 suất học bổng 50% học phí khóa AWS DEA của VNTechies, trị giá lên tới 5.000.000 đồng."
+    ]
   }
 ]
