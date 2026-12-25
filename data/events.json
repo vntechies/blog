@@ -2,13 +2,65 @@
   {
     "id": "dea-workshop-2026-12-30",
     "title": "Workshop Data Engineer",
-    "description": "Workshop miễn phí cùng anh Mai Văn An.",
-    "displayTime": "20:00–21:30, 30/12/2026 (giờ Việt Nam)",
+    "type": "Workshop miễn phí",
+    "description": "Tìm hiểu cách các dịch vụ AWS kết hợp trong một data pipeline, khám phá lộ trình chứng chỉ AWS Data Engineer – Associate và đặt câu hỏi trực tiếp cùng diễn giả.",
+    "displayTime": "20:00–21:30, thứ Tư 30/12/2026",
     "startsAt": "2026-12-30T20:00:00+07:00",
     "open": true,
+    "speaker": "Mai Văn An",
+    "speakerRole": "Data Engineer tại MSB",
+    "format": "Thông tin tham gia sẽ được gửi sau khi đăng ký",
+    "topics": [
+      "Góc nhìn về nghề Data Engineer và giá trị của chứng chỉ AWS DEA",
+      "Demo data pipeline trên AWS với S3, Glue, Lake Formation, RDS và các tình huống thực tế",
+      "Các domain của kỳ thi DEA và gợi ý lộ trình ôn tập",
+      "Giới thiệu lớp học và hỏi đáp cùng diễn giả"
+    ],
+    "agenda": [
+      {
+        "time": "20:00",
+        "title": "Mở đầu",
+        "detail": "Giới thiệu diễn giả, VNTechies và người tham dự."
+      },
+      {
+        "time": "20:05",
+        "title": "Vì sao chọn Data Engineer?",
+        "detail": "Nhu cầu nghề nghiệp và vai trò của chứng chỉ DEA trong lộ trình AWS."
+      },
+      {
+        "time": "20:15",
+        "title": "Demo data pipeline trên AWS",
+        "detail": "Tìm hiểu các dịch vụ và cách lựa chọn theo tình huống thực tế."
+      },
+      {
+        "time": "20:55",
+        "title": "Lộ trình thi DEA",
+        "detail": "Các domain, gợi ý thời gian và nguồn ôn tập."
+      },
+      {
+        "time": "21:05",
+        "title": "Giới thiệu lớp học",
+        "detail": "Tìm hiểu giáo trình, lab và hình thức hỗ trợ học viên."
+      },
+      {
+        "time": "21:20",
+        "title": "Thông tin đăng ký lớp",
+        "detail": "Thông tin tiếp theo dành cho người quan tâm."
+      },
+      {
+        "time": "21:25",
+        "title": "Hỏi đáp",
+        "detail": "Trao đổi câu hỏi cùng diễn giả và VNTechies."
+      }
+    ],
+    "fee": "Miễn phí",
+    "headline": "Dựng data pipeline trên AWS",
+    "image": "/static/images/events/workshop-dea-2026-12-30.jpg",
+    "imageAlt": "Ảnh bìa workshop Dựng data pipeline trên AWS cùng Mai Văn An, ngày 30/12/2026",
     "benefits": [
       "Nhận coupon giảm 10% học phí khóa AWS DEA của VNTechies.",
       "Bốc thăm ngẫu nhiên trong số người tham gia: 01 suất học bổng 50% học phí khóa AWS DEA của VNTechies, trị giá lên tới 5.000.000 đồng."
-    ]
+    ],
+    "authors": ["Mai Văn An", "Vũ Hùng", "Quang Mầu"]
   }
 ]
