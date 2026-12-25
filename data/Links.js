@@ -2,6 +2,7 @@ import siteMetadata from './siteMetadata'
 
 export const headerNavLinks = [
   { href: '/courses', title: 'Khóa học' },
+  { href: '/events', title: 'Sự kiện' },
   { href: '/aws-certification-paths', title: 'AWS Paths' },
   { href: '/blog', title: 'Blog' },
   { href: '/series', title: 'Series' },
