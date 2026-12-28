@@ -12,7 +12,7 @@
     "format": "Thông tin tham gia sẽ được gửi sau khi đăng ký",
     "topics": [
       "Góc nhìn về nghề Data Engineer và giá trị của chứng chỉ AWS DEA",
-      "Demo data pipeline trên AWS với S3, Glue, Lake Formation, RDS và các tình huống thực tế",
+      "Demo data pipeline trên AWS với RDS, S3, Glue, Step Functions, Lambda, EventBridge và các tình huống thực tế",
       "Các domain của kỳ thi DEA và gợi ý lộ trình ôn tập",
       "Giới thiệu lớp học và hỏi đáp cùng diễn giả"
     ],
