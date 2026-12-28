@@ -1,3 +1,5 @@
+import { DEA_INTAKE } from './courseOffers'
+
 // Premium courses in learning-path order (Foundational → Associate → Bootcamp), with the
 // facts a buyer compares on the catalog. Prices are the lowest published tier (VND);
 // null means "ask for a quote" until the price is confirmed.
@@ -41,6 +43,7 @@ export const premiumCatalog = [
     level: 'Associate',
     duration: '~40 giờ · 8 tuần',
     fromPrice: 8300000,
+    intake: DEA_INTAKE,
     fits: ['working'],
   },
   {

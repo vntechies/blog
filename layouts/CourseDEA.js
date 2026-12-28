@@ -19,7 +19,7 @@ import Link from 'next/link'
 import siteMetadata from '@/data/siteMetadata'
 import CourseRegistrationForm from '../components/CourseRegistrationForm'
 import OtherCoursesSection from '@/components/OtherCoursesSection'
-import { MONTHLY_INTAKE } from '@/data/courseOffers'
+import { DEA_INTAKE } from '@/data/courseOffers'
 import { pickTestimonials } from '@/data/testimonials'
 import {
   AudienceFit,
@@ -35,9 +35,9 @@ const courseInfo = {
   subtitle:
     'Pipeline dữ liệu trên AWS: thu thập, lưu trữ, xử lý, phân tích, trực quan hóa — chuẩn bị thi DEA-C01',
   image: '/static/images/ogps/courses/aws-dea-ogp.png',
-  startDate: 'Khai giảng hàng tháng',
+  startDate: '19/01/2027',
   duration: 'Khoảng 40 giờ nội dung (theo outline chuẩn ~2.400 phút), tối thiểu 8 tuần triển khai',
-  schedule: 'Live online + lab thực hành trên AWS (tần suất theo từng khóa)',
+  schedule: 'Tối thứ 3 và thứ 5, 19:00–21:00 · Live online + lab thực hành trên AWS',
   location: 'Online qua Google Meet + môi trường lab AWS',
   price: '10.000.000 VNĐ',
   earlyBird: '9.000.000đ · Early Bird −10%',
@@ -67,8 +67,7 @@ const highlights = [
   {
     icon: <FaDollarSign className="text-2xl text-green-500" />,
     title: 'Ưu đãi lệ phí thi',
-    description:
-      'Hỗ trợ voucher giảm lệ phí thi chứng chỉ AWS (theo chính sách từng khóa — xác nhận khi đăng ký)',
+    description: 'Hỗ trợ 50% phí thi chứng chỉ AWS DEA-C01 khi bạn đăng ký thi qua VNTechies',
   },
 ]
 
@@ -221,7 +220,7 @@ const curriculum = [
 
 // Sales content (facts from this page and /pricing; salary figures cited)
 const courseFacts = [
-  { label: 'Lớp mới', value: MONTHLY_INTAKE },
+  { label: 'Lớp mới', value: '19/01/2027 · tối thứ 3 và thứ 5, 19:00–21:00' },
   { label: 'Thời lượng', value: '~40 giờ · tối thiểu 8 tuần' },
   { label: 'Hình thức', value: 'Live online + lab trên AWS' },
   { label: 'Học phí', value: 'Đi làm 10.000.000₫ · SV 9.500.000₫' },
@@ -249,7 +248,7 @@ const audience = {
     'Live online, lab trên môi trường AWS thật',
     'Pipeline thực tế với S3, Glue, Athena, EMR, Redshift, Kinesis, Step Functions',
     'Ưu đãi nhóm 2+ người, giảm thêm 500.000₫ khi giới thiệu học viên mới',
-    'Bận đột xuất? Xem lại video record, truy cập trọn đời',
+    'Bận đột xuất? Xem lại video record trong 24 tháng',
   ],
 }
 
@@ -285,8 +284,8 @@ const faq = [
     q: 'Bao giờ khai giảng lớp tiếp theo?',
     a: (
       <>
-        Khóa học khai giảng hàng tháng. Bạn đăng ký trước, tư vấn viên sẽ xếp bạn vào lớp gần nhất
-        và gửi lịch học cụ thể. Muốn biết ngay lịch lớp tới, nhắn Zalo{' '}
+        Lớp tiếp theo khai giảng ngày 19/01/2027, học tối thứ 3 và thứ 5, 19:00–21:00. Cần tư vấn
+        thêm, nhắn Zalo{' '}
         <a
           href={siteMetadata.zalo}
           target="_blank"
@@ -305,7 +304,7 @@ const faq = [
   },
   {
     q: 'Lệ phí thi DEA-C01 là bao nhiêu?',
-    a: 'Lệ phí thi do AWS quy định là 150 USD.',
+    a: 'Lệ phí thi do AWS quy định là 150 USD. VNTechies hỗ trợ 50% phí thi khi bạn đăng ký thi qua VNTechies.',
   },
   {
     q: 'Có trả góp không?',
@@ -819,7 +818,7 @@ export default function CourseDEA({ frontMatter, mentorDetails, otherCourses = [
                   ƯU ĐÃI LỆ PHÍ THI
                 </h3>
                 <p className="text-gray-600 dark:text-gray-300">
-                  Hỗ trợ voucher giảm lệ phí thi chứng chỉ AWS sau khóa (theo chính sách từng đợt)
+                  Hỗ trợ 50% phí thi chứng chỉ AWS DEA-C01 khi bạn đăng ký thi qua VNTechies
                 </p>
               </div>
 
@@ -828,12 +827,12 @@ export default function CourseDEA({ frontMatter, mentorDetails, otherCourses = [
                   <FaClock className="h-8 w-8 text-purple-600 dark:text-purple-400" />
                 </div>
                 <h3 className="mb-4 text-xl font-bold text-gray-900 dark:text-gray-100">
-                  TRUY CẬP TRỌN ĐỜI
+                  XEM LẠI 24 THÁNG
                 </h3>
                 <div className="space-y-3 text-sm text-gray-600 dark:text-gray-300">
                   <div className="flex items-start space-x-2">
                     <FaCheckCircle className="mt-1 h-4 w-4 text-purple-500" />
-                    <span>Tài liệu khóa học và video record trọn đời</span>
+                    <span>Video record buổi học, truy cập trong 24 tháng</span>
                   </div>
                   <div className="flex items-start space-x-2">
                     <FaCheckCircle className="mt-1 h-4 w-4 text-purple-500" />
@@ -953,7 +952,7 @@ export default function CourseDEA({ frontMatter, mentorDetails, otherCourses = [
 
         <OtherCoursesSection otherCourses={otherCourses} />
       </div>
-      <StickyEnrollBar code="AWS DEA-C01" intake={MONTHLY_INTAKE} fromPrice={8300000} />
+      <StickyEnrollBar code="AWS DEA-C01" intake={DEA_INTAKE} fromPrice={8300000} />
       <div className="h-16" aria-hidden="true" />
     </div>
   )
