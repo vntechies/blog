@@ -1,4 +1,4 @@
-import { DEA_INTAKE } from './courseOffers'
+import { DEA_INTAKE, DEA_START_DATE } from './courseOffers'
 
 // Premium courses in learning-path order (Foundational → Associate → Bootcamp), with the
 // facts a buyer compares on the catalog. Prices are the lowest published tier (VND);
@@ -44,6 +44,7 @@ export const premiumCatalog = [
     duration: '~40 giờ · 8 tuần',
     fromPrice: 8300000,
     intake: DEA_INTAKE,
+    startDate: DEA_START_DATE,
     fits: ['working'],
   },
   {

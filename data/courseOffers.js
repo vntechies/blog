@@ -3,7 +3,8 @@
 
 export const MONTHLY_INTAKE = 'Khai giảng hàng tháng'
 // AWS DEA has a fixed start date; update it when the next class is announced.
-export const DEA_INTAKE = 'Khai giảng 19/01/2027'
+export const DEA_START_DATE = '19/01/2027'
+export const DEA_INTAKE = `Khai giảng ${DEA_START_DATE}`
 
 // SAA and DevOps published tuition: [working professional, student].
 export const campaignTuition = {

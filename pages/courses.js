@@ -36,7 +36,7 @@ export default function Courses({ courses }) {
       { label: 'Học phí', value: price ? `Từ ${formatVnd(price)}` : 'Liên hệ tư vấn' },
       { label: 'Cấp độ', value: entry.level },
       { label: 'Thời lượng', value: entry.duration },
-      { label: 'Khai giảng', value: entry.intake || 'Hàng tháng' },
+      { label: 'Khai giảng', value: entry.startDate || entry.intake || 'Hàng tháng' },
     ]
   }
 
