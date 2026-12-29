@@ -1,0 +1,53 @@
+name: IndexNow
+
+# Tells Bing and other IndexNow search engines about changed pages after a deploy.
+# Run it by hand to send every page in the sitemap.
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'data/**/*.md'
+      - 'data/**/*.mdx'
+      - 'pages/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  checks: read
+
+jobs:
+  submit:
+    if: github.repository == 'vntechies/blog'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Wait for the Cloudflare Pages deploy
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for _ in $(seq 1 50); do
+            result=$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/check-runs" \
+              --jq '[.check_runs[] | select(.name == "Cloudflare Pages")][0].conclusion // ""')
+            case "$result" in
+              success) exit 0 ;;
+              '') sleep 30 ;;
+              *) echo "Deploy ended with: $result"; exit 1 ;;
+            esac
+          done
+          echo 'Timed out waiting for the deploy'
+          exit 1
+      - name: Submit changed pages
+        if: github.event_name == 'push'
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: node scripts/indexnow.mjs --since "$BEFORE"
+      - name: Submit every page
+        if: github.event_name == 'workflow_dispatch'
+        run: node scripts/indexnow.mjs --all
