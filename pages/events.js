@@ -42,7 +42,7 @@ export default function Events() {
       window.turnstile?.remove(widgetId.current)
       widgetId.current = null
     }
-  }, [ready])
+  }, [ready, open])
   async function submit(e) {
     e.preventDefault()
     if (!token || !open) return
@@ -227,59 +227,63 @@ export default function Events() {
                   <h2 id="registration-title" className="mt-2 text-xl font-bold">
                     Đăng ký tham gia
                   </h2>
-                  <p className="mt-3 text-sm text-fg-muted">
-                    Để lại thông tin để VNTechies liên hệ và gửi hướng dẫn tham gia.
-                  </p>
                   {now !== null && !open && (
                     <p className="mt-4 text-sm" role="status">
                       Sự kiện này đã đóng đăng ký.
                     </p>
                   )}
-                  {!siteKey && (
-                    <p className="mt-4 text-sm" role="status">
-                      Đăng ký đang được chuẩn bị. Vui lòng quay lại sau.
-                    </p>
-                  )}
-                  <form onSubmit={submit} className="mt-5 space-y-4">
-                    {[
-                      ['name', 'Họ và tên', 'text'],
-                      ['email', 'Email', 'email'],
-                      ['phone', 'Số điện thoại', 'tel'],
-                    ].map(([key, label, type]) => (
-                      <label className="block text-sm font-bold" key={key}>
-                        {label}
-                        <input
-                          required
-                          maxLength={key === 'email' ? 254 : key === 'phone' ? 40 : 120}
-                          type={type}
-                          value={values[key]}
-                          onChange={(e) => setValues({ ...values, [key]: e.target.value })}
-                          className="mt-2 block w-full border border-line-control bg-surface px-3 py-2 text-fg"
-                        />
-                      </label>
-                    ))}
-                    <div ref={widget} />
-                    <p className="text-xs text-fg-muted">
-                      Thông tin được dùng để liên hệ về sự kiện và chăm sóc học viên; bất kỳ ai có
-                      liên kết tới bảng đăng ký đều có thể xem. Xem{' '}
-                      <Link className="text-brand underline" href="/docs/privacy">
-                        chính sách bảo mật
-                      </Link>
-                      .
-                    </p>
-                    <button
-                      type="submit"
-                      disabled={!open || !siteKey || !token || busy}
-                      className="w-full bg-brand px-4 py-3 font-bold text-brand-on disabled:cursor-not-allowed disabled:opacity-50 hover:bg-brand-hover"
-                    >
-                      {busy ? 'Đang gửi…' : 'Đăng ký tham gia'}
-                    </button>
-                    {message && (
-                      <p role="status" aria-live="polite" className="text-sm">
-                        {message}
+                  {open && (
+                    <>
+                      <p className="mt-3 text-sm text-fg-muted">
+                        Để lại thông tin để VNTechies liên hệ và gửi hướng dẫn tham gia.
                       </p>
-                    )}
-                  </form>
+                      {!siteKey && (
+                        <p className="mt-4 text-sm" role="status">
+                          Đăng ký đang được chuẩn bị. Vui lòng quay lại sau.
+                        </p>
+                      )}
+                      <form onSubmit={submit} className="mt-5 space-y-4">
+                        {[
+                          ['name', 'Họ và tên', 'text'],
+                          ['email', 'Email', 'email'],
+                          ['phone', 'Số điện thoại', 'tel'],
+                        ].map(([key, label, type]) => (
+                          <label className="block text-sm font-bold" key={key}>
+                            {label}
+                            <input
+                              required
+                              maxLength={key === 'email' ? 254 : key === 'phone' ? 40 : 120}
+                              type={type}
+                              value={values[key]}
+                              onChange={(e) => setValues({ ...values, [key]: e.target.value })}
+                              className="mt-2 block w-full border border-line-control bg-surface px-3 py-2 text-fg"
+                            />
+                          </label>
+                        ))}
+                        <div ref={widget} />
+                        <p className="text-xs text-fg-muted">
+                          Thông tin được dùng để liên hệ về sự kiện và chăm sóc học viên; bất kỳ ai
+                          có liên kết tới bảng đăng ký đều có thể xem. Xem{' '}
+                          <Link className="text-brand underline" href="/docs/privacy">
+                            chính sách bảo mật
+                          </Link>
+                          .
+                        </p>
+                        <button
+                          type="submit"
+                          disabled={!open || !siteKey || !token || busy}
+                          className="w-full bg-brand px-4 py-3 font-bold text-brand-on disabled:cursor-not-allowed disabled:opacity-50 hover:bg-brand-hover"
+                        >
+                          {busy ? 'Đang gửi…' : 'Đăng ký tham gia'}
+                        </button>
+                        {message && (
+                          <p role="status" aria-live="polite" className="text-sm">
+                            {message}
+                          </p>
+                        )}
+                      </form>
+                    </>
+                  )}
                 </aside>
               </div>
               {(event.topics?.length > 0 || event.agenda?.length > 0) && (
