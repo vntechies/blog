@@ -15,14 +15,14 @@ function loadScript() {
 }
 
 const PDF_URL = 'https://vntechies.dev/static/docs/vntechies-ho-so-dao-tao-doanh-nghiep.pdf'
-const ZALO_URL = 'https://zalo.me/0905068885'
+const ZALO_URL = 'https://zalo.me/0979728625'
 
 function validLead(overrides = {}) {
   return {
     name: 'Lan Nguyễn',
     company: 'Acme',
     email: 'Lan.Nguyen@Acme.vn',
-    phone: '0905 068 885',
+    phone: '0979 728 625',
     teamSize: '11–30',
     interests: ['AI'],
     message: '',

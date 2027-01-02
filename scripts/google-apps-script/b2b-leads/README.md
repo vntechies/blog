@@ -33,7 +33,7 @@ Files:
    # one real submission
    curl -sL "<EXEC_URL>" \
      -H "Content-Type: text/plain;charset=utf-8" \
-     --data '{"name":"Lan","company":"Acme","email":"lan@acme.vn","phone":"0905068885","teamSize":"11–30","interests":["AI"],"message":"","consent":true,"website":"","page":"/enterprises","utm_source":"test","utm_medium":"","utm_campaign":"","deckVersion":"11/2026"}'
+     --data '{"name":"Lan","company":"Acme","email":"lan@acme.vn","phone":"0979728625","teamSize":"11–30","interests":["AI"],"message":"","consent":true,"website":"","page":"/enterprises","utm_source":"test","utm_medium":"","utm_campaign":"","deckVersion":"11/2026"}'
    # → {"ok":true}
    ```
 

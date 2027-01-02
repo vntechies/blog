@@ -11,7 +11,7 @@
 
 var PDF_URL =
   'https://vntechies.dev/static/docs/vntechies-ho-so-dao-tao-doanh-nghiep.pdf'
-var ZALO_URL = 'https://zalo.me/0905068885'
+var ZALO_URL = 'https://zalo.me/0979728625'
 var REPLY_TO = 'info@vntechies.dev'
 var SENDER_NAME = 'VNTechies'
 var DECK_VERSION = '11/2026'

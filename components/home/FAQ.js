@@ -40,12 +40,12 @@ const faqs = [
       <>
         Nhanh nhất là nhắn Zalo{' '}
         <a
-          href="https://zalo.me/0905068885"
+          href="https://zalo.me/0979728625"
           className={answerLink}
           target="_blank"
           rel="noreferrer"
         >
-          0905 068 885
+          0979 728 625
         </a>
         , hoặc facebook messenger của VNTechies tại{' '}
         <a href="https://m.me/vntechies" className={answerLink} target="_blank" rel="noreferrer">

@@ -190,7 +190,7 @@ export default function About({ mentors, contributors, stats }) {
     ],
     ['Đội ngũ', `${stats.mentorCount} mentor đang làm Cloud, DevOps và Data`],
     ['Trụ sở', 'Hà Nội, Việt Nam'],
-    ['Liên hệ', `${siteMetadata.email} · Zalo 0905 068 885`],
+    ['Liên hệ', `${siteMetadata.email} · Zalo 0979 728 625`],
   ]
 
   return (

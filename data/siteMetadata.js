@@ -28,9 +28,9 @@ const siteMetadata = {
   linkedin: 'https://linkedin.com/company/vntechies',
   messenger: 'https://m.me/vntechies',
   // Zalo is the default chat app for Vietnamese students and professionals
-  zalo: 'https://zalo.me/0905068885',
-  zaloDisplay: '0905 068 885',
-  telephone: '+84905068885',
+  zalo: 'https://zalo.me/0979728625',
+  zaloDisplay: '0979 728 625',
+  telephone: '+84979728625',
   tiktok: 'https://www.tiktok.com/@vntechies',
   discord: 'https://discord.com/invite/YecagKUqpS',
   locale: 'vi-VN',
